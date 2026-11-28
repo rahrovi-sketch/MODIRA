@@ -1,0 +1,4012 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<!-- Modira PWA -->
+<link rel="manifest" href="./manifest.json">
+
+<meta name="theme-color" content="#142B4A">
+
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مدیرا">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مدیرا | مدیریت هوشمند، آسودگی ماندگار</title>
+  <!-- اسکریپت جلوگیری از چشمک‌زدن تم در بارگذاری اولیه -->
+  <script>
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem('modira_settings_v1') || '{}');
+        var theme = saved.theme || 'system';
+        var isDark = theme === 'dark' || (theme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (isDark) document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    /* ==========================================================================
+       ۱. متغیرهای طراحی و سیستم رنگ مدیرا (Design Tokens)
+       ========================================================================== */
+    :root {
+      --navy: #142B4A;
+      --navy-light: #1e3f6b;
+      --teal: #21B8A8;
+      --teal-dark: #189688;
+      --gold: #C99B39;
+      --gold-soft: rgba(201, 155, 57, 0.14);
+      --bg-body: #F4F7FA;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EDF2F7;
+      --text-main: #142B4A;
+      --text-muted: #52647A;
+      --border-color: #DCE4EE;
+      --success: #21966F;
+      --warning: #E59A35;
+      --danger: #D9534F;
+      --shadow-sm: 0 2px 8px rgba(20, 43, 74, 0.05);
+      --shadow-md: 0 8px 24px rgba(20, 43, 74, 0.09);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --sidebar-w: 268px;
+      --sidebar-collapsed-w: 74px;
+      --header-h: 64px;
+      --transition: 0.2s ease;
+    }
+
+    html.dark {
+      --bg-body: #101B2A;
+      --bg-surface: #162438;
+      --bg-subtle: #1D2F47;
+      --text-main: #F1F5F9;
+      --text-muted: #9FB1C7;
+      --border-color: #273B56;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.38);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* ==========================================================================
+       ۲. بازنشانی و تایپوگرافی پایه
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.65;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--teal);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       ۳. ساختار چیدمان اصلی (Sidebar + Header + Main)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      background-color: var(--navy);
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      transition: width var(--transition), transform var(--transition);
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sidebar.collapsed {
+      width: var(--sidebar-collapsed-w);
+    }
+
+    .sidebar-brand {
+      height: var(--header-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+
+    .brand-logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .brand-title-box {
+      display: flex;
+      flex-direction: column;
+      white-space: nowrap;
+    }
+
+    .sidebar.collapsed .brand-title-box,
+    .sidebar.collapsed .nav-label,
+    .sidebar.collapsed .sidebar-footer-info {
+      display: none;
+    }
+
+    .brand-name {
+      font-weight: bold;
+      font-size: 16px;
+      color: #FFFFFF;
+      letter-spacing: -0.2px;
+    }
+
+    .brand-slogan {
+      font-size: 10px;
+      color: var(--teal);
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .sidebar-nav::-webkit-scrollbar {
+      width: 5px;
+    }
+    .sidebar-nav::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.2);
+      border-radius: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      color: rgba(255, 255, 255, 0.82);
+      text-align: right;
+      width: 100%;
+      min-height: 42px;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(33, 184, 168, 0.22), rgba(33, 184, 168, 0.08));
+      color: #FFFFFF;
+      border-right: 3px solid var(--teal);
+      font-weight: bold;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      padding: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 12px;
+      background: rgba(0, 0, 0, 0.15);
+    }
+
+    .main-wrapper {
+      flex: 1;
+      margin-right: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      transition: margin-right var(--transition);
+    }
+
+    .sidebar.collapsed + .main-wrapper {
+      margin-right: var(--sidebar-collapsed-w);
+    }
+
+    /* هدر بالا */
+    .topbar {
+      height: var(--header-h);
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-right, .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .building-switcher {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-subtle);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    .building-switcher select {
+      background: transparent;
+      border: none;
+      font-weight: bold;
+      max-width: 180px;
+    }
+
+    .content-area {
+      padding: 18px;
+      flex: 1;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding-bottom: 84px;
+    }
+
+    /* ==========================================================================
+       ۴. کامپوننت‌های رابط کاربری (Cards, Buttons, Forms, Tables, Badges)
+       ========================================================================== */
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: bold;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      min-height: 40px;
+      border-radius: var(--radius-sm);
+      font-weight: bold;
+      transition: all var(--transition);
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      background-color: var(--navy);
+      color: #FFFFFF;
+    }
+    html.dark .btn-primary {
+      background-color: var(--teal);
+      color: #0D1B2A;
+    }
+    .btn-primary:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-teal {
+      background-color: var(--teal);
+      color: #FFFFFF;
+    }
+    .btn-teal:hover {
+      background-color: var(--teal-dark);
+    }
+
+    .btn-gold {
+      background-color: var(--gold);
+      color: #FFFFFF;
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      border-color: var(--border-color);
+      color: var(--text-main);
+    }
+    .btn-outline:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .btn-danger {
+      background-color: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      min-height: 34px;
+      font-size: 12px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+    }
+    .icon-btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    /* گریدها و کارت‌های آمار */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--teal);
+    }
+
+    .kpi-card.gold::after { background: var(--gold); }
+    .kpi-card.danger::after { background: var(--danger); }
+    .kpi-card.success::after { background: var(--success); }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-value {
+      font-size: 19px;
+      font-weight: bold;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* فرم‌ها */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-weight: bold;
+      font-size: 12.5px;
+    }
+
+    .req {
+      color: var(--danger);
+      margin-right: 3px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="tel"],
+    input[type="file"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 12px;
+      min-height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      transition: border-color var(--transition);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--teal);
+      outline: none;
+    }
+
+    .field-error {
+      color: var(--danger);
+      font-size: 11.5px;
+      min-height: 16px;
+    }
+
+    /* جداول واکنش‌گرا */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+    }
+
+    th {
+      background-color: var(--bg-subtle);
+      font-weight: bold;
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+
+    tr:hover td {
+      background-color: rgba(33, 184, 168, 0.04);
+    }
+
+    /* نشانگرها (Badges) */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    .badge-success { background: rgba(33, 150, 111, 0.15); color: var(--success); }
+    .badge-warning { background: rgba(229, 154, 53, 0.18); color: var(--warning); }
+    .badge-danger  { background: rgba(217, 83, 79, 0.15); color: var(--danger); }
+    .badge-info    { background: rgba(33, 184, 168, 0.15); color: var(--teal-dark); }
+    html.dark .badge-info { color: var(--teal); }
+    .badge-gold    { background: var(--gold-soft); color: var(--gold); }
+    .badge-neutral { background: var(--bg-subtle); color: var(--text-muted); }
+
+    /* نوار ابزار جست‌وجو و فیلتر */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .toolbar > * {
+      flex: 1 1 170px;
+    }
+
+    .toolbar .btn {
+      flex: 0 0 auto;
+    }
+
+    /* مودال و دیالوگ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 20, 35, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: bold;
+      font-size: 15px;
+    }
+
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background: var(--bg-subtle);
+    }
+
+    /* Toast پیام زنده */
+    .toast-container {
+      position: fixed;
+      bottom: 74px;
+      left: 16px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+    }
+
+    .toast {
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 15px;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-md);
+      border-right: 4px solid var(--teal);
+      font-size: 13px;
+    }
+    .toast.error { border-right-color: var(--danger); }
+    .toast.warning { border-right-color: var(--warning); }
+    .toast.success { border-right-color: var(--success); }
+
+    /* بنر هشدار پلن و راهنما */
+    .alert-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .alert-box.warning {
+      border-color: var(--warning);
+      background: rgba(229, 154, 53, 0.12);
+    }
+    .alert-box.danger {
+      border-color: var(--danger);
+      background: rgba(217, 83, 79, 0.12);
+    }
+    .alert-box.info {
+      border-color: var(--teal);
+      background: rgba(33, 184, 168, 0.1);
+    }
+
+    /* نمودارهای SVG ساده */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    .bar-track {
+      height: 10px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--teal);
+      border-radius: 999px;
+    }
+
+    /* وضعیت خالی */
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+    }
+    .empty-state svg {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 10px;
+      opacity: 0.6;
+    }
+
+    /* ناوبری پایین موبایل */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      left: 0;
+      height: 62px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      z-index: 35;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0 4px;
+    }
+
+    .bottom-nav button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 6px;
+      min-width: 56px;
+      border-radius: var(--radius-sm);
+    }
+
+    .bottom-nav button.active {
+      color: var(--teal-dark);
+      font-weight: bold;
+    }
+    html.dark .bottom-nav button.active {
+      color: var(--teal);
+    }
+
+    .mobile-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 38;
+    }
+
+    /* واکنش‌گرایی موبایل و تبلت */
+    @media (max-width: 960px) {
+      .sidebar {
+        transform: translateX(100%);
+        width: 270px !important;
+      }
+      .sidebar.mobile-open {
+        transform: translateX(0);
+      }
+      .mobile-overlay.open {
+        display: block;
+      }
+      .main-wrapper {
+        margin-right: 0 !important;
+      }
+      .bottom-nav {
+        display: flex;
+      }
+      .desktop-only {
+        display: none !important;
+      }
+      .building-switcher select {
+        max-width: 120px;
+      }
+    }
+
+    @media (max-width: 430px) {
+      .content-area {
+        padding: 12px;
+        padding-bottom: 78px;
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .kpi-value {
+        font-size: 15px;
+      }
+    }
+
+    @media (max-width: 350px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* استایل چاپ */
+    @media print {
+      .sidebar, .topbar, .bottom-nav, .no-print, .toast-container {
+        display: none !important;
+      }
+      .main-wrapper {
+        margin-right: 0 !important;
+      }
+      .content-area {
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- پوشش تیره منوی موبایل -->
+  <div id="mobileOverlay" class="mobile-overlay" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- ======================================================================
+         سایدبار راست‌چین دسکتاپ و منوی کشویی موبایل
+         ====================================================================== -->
+    <aside id="sidebar" class="sidebar" aria-label="منوی اصلی برنامه">
+      <div class="sidebar-brand">
+        <div class="brand-logo-wrap">
+          <!-- لوگوی اختصاصی SVG مدیرا (سرمه‌ای، فیروزه‌ای، طلایی مات) -->
+          <svg width="36" height="36" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="44" height="44" rx="12" fill="#1E3F6B"/>
+            <path d="M12 38V16L24 10L36 16V38H12Z" stroke="#21B8A8" stroke-width="2.5" stroke-linejoin="round"/>
+            <rect x="17" y="19" width="4" height="4" rx="1" fill="#FFFFFF"/>
+            <rect x="27" y="19" width="4" height="4" rx="1" fill="#FFFFFF"/>
+            <rect x="17" y="26" width="4" height="4" rx="1" fill="#FFFFFF"/>
+            <rect x="27" y="26" width="4" height="4" rx="1" fill="#FFFFFF"/>
+            <path d="M21 38V32H27V38" stroke="#C99B39" stroke-width="2.5"/>
+            <circle cx="24" cy="14" r="2" fill="#C99B39"/>
+          </svg>
+          <div class="brand-title-box">
+            <span class="brand-name">مدیرا | Modira</span>
+            <span class="brand-slogan">مدیریت هوشمند، آسودگی ماندگار</span>
+          </div>
+        </div>
+        <button id="collapseSidebarBtn" class="icon-btn desktop-only" style="background:rgba(255,255,255,0.08);border:none;color:#fff" aria-label="جمع‌کردن یا بازکردن منو" title="جمع‌کردن منو">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <nav id="sidebarNav" class="sidebar-nav"></nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-info">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <span id="sidebarPlanBadge" class="badge badge-gold">پلن رایگان</span>
+            <span id="sidebarQuotaText" style="color:#CBD5E1;font-size:11px">۰ از ۱۰۰ رکورد</span>
+          </div>
+          <div style="height:5px;background:rgba(255,255,255,0.15);border-radius:99px;overflow:hidden">
+            <div id="sidebarQuotaBar" style="height:100%;width:0%;background:var(--teal)"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ======================================================================
+         بخش اصلی محتوا و هدر
+         ====================================================================== -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-right">
+          <button id="mobileMenuBtn" class="icon-btn" aria-label="باز کردن منوی اصلی">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <div class="building-switcher">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg>
+            <label for="activeBuildingSelect" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden">انتخاب ساختمان فعال</label>
+            <select id="activeBuildingSelect" title="انتخاب ساختمان فعال"></select>
+          </div>
+        </div>
+
+        <div class="topbar-left">
+          <span id="todayJalaliBadge" class="badge badge-info desktop-only"></span>
+          <button id="quickChargeBtn" class="btn btn-teal btn-sm desktop-only" title="صدور سریع شارژ">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            <span>صدور شارژ</span>
+          </button>
+          <button id="themeToggleBtn" class="icon-btn" aria-label="تغییر حالت روشن و تاریک" title="تغییر تم">
+            <svg id="themeIcon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="mainContent" class="content-area" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- ناوبری سریع پایین در موبایل -->
+  <nav class="bottom-nav" aria-label="دسترسی سریع موبایل">
+    <button data-nav="dashboard" class="active">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <span>داشبورد</span>
+    </button>
+    <button data-nav="units">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg>
+      <span>واحدها</span>
+    </button>
+    <button data-nav="charges">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+      <span>شارژ</span>
+    </button>
+    <button data-nav="transactions">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span>مالی</span>
+    </button>
+    <button id="bottomMoreBtn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+      <span>بیشتر</span>
+    </button>
+  </nav>
+
+  <!-- مودال عمومی برنامه -->
+  <div id="appModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span id="modalTitle">عنوان</span>
+        <button id="modalCloseBtn" class="icon-btn" style="width:32px;height:32px" aria-label="بستن پنجره">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalFooter" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- ناحیه اعلان‌های زنده دسترس‌پذیر -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    'use strict';
+
+    /* ==========================================================================
+       بخش ۱: توابع کمکی تاریخ شمسی، اعداد فارسی، امنیت و جست‌وجوی هوشمند
+       ========================================================================== */
+    const ModiraUtils = {
+      // تبدیل اعداد انگلیسی به فارسی و بالعکس
+      toFaDigits(val) {
+        if (val === null || val === undefined) return '';
+        const str = String(val);
+        const settings = AppStore.state.settings;
+        if (settings && settings.numberFormat === 'latin') return str;
+        const fa = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+        return str.replace(/\d/g, d => fa[Number(d)]);
+      },
+      toEnDigits(val) {
+        if (val === null || val === undefined) return '';
+        return String(val)
+          .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+          .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+      },
+      // فرمت مبلغ پولی با جداکننده هزارگان و واحد پول انتخابی
+      formatMoney(amount, includeCurrency = true) {
+        const num = Math.round(Number(amount) || 0);
+        const absFormatted = Math.abs(num).toLocaleString('en-US');
+        const sign = num < 0 ? '-' : '';
+        const formatted = this.toFaDigits(sign + absFormatted);
+        if (!includeCurrency) return formatted;
+        const unit = (AppStore.state.settings && AppStore.state.settings.currency === 'rial') ? 'ریال' : 'تومان';
+        return `${formatted} ${unit}`;
+      },
+      // نرمال‌سازی متن فارسی برای جست‌وجوی دقیق
+      normalizeFa(text) {
+        return this.toEnDigits(String(text || ''))
+          .replace(/ي/g, 'ی')
+          .replace(/ك/g, 'ک')
+          .replace(/\u200C/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .toLowerCase();
+      },
+      // تبدیل تاریخ میلادی به شمسی (الگوریتم دقیق)
+      gregorianToJalali(gy, gm, gd) {
+        const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+        let jy = (gy <= 1600) ? 0 : 979;
+        gy -= (gy <= 1600) ? 621 : 1600;
+        const gy2 = (gm > 2) ? (gy + 1) : gy;
+        let days = (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) +
+                   Math.floor((gy2 + 399) / 400) - 80 + gd + g_d_m[gm - 1];
+        jy += 33 * Math.floor(days / 12053);
+        days %= 12053;
+        jy += 4 * Math.floor(days / 1461);
+        days %= 1461;
+        jy += Math.floor((days - 1) / 365);
+        if (days > 365) days = (days - 1) % 365;
+        const jm = (days < 186) ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+        const jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
+        return `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
+      },
+      todayJalali() {
+        const d = new Date();
+        return this.gregorianToJalali(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      },
+      uid(prefix = 'id') {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      },
+      // ساخت امن عناصر DOM بدون تزریق HTML از ورودی کاربر
+      el(tag, attrs = {}, children = []) {
+        const node = document.createElement(tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          if (k === 'class') node.className = v;
+          else if (k === 'text') node.textContent = v;
+          else if (k === 'style') node.setAttribute('style', v);
+          else if (k.startsWith('on') && typeof v === 'function') {
+            node.addEventListener(k.slice(2).toLowerCase(), v);
+          } else if (v !== null && v !== undefined) {
+            node.setAttribute(k, v);
+          }
+        }
+        for (const child of (Array.isArray(children) ? children : [children])) {
+          if (child === null || child === undefined) continue;
+          if (typeof child === 'string' || typeof child === 'number') {
+            node.appendChild(document.createTextNode(String(child)));
+          } else {
+            node.appendChild(child);
+          }
+        }
+        return node;
+      },
+      svgIcon(pathD, size = 18) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('width', size);
+        svg.setAttribute('height', size);
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', pathD);
+        svg.appendChild(path);
+        return svg;
+      }
+    };
+
+    /* ==========================================================================
+       بخش ۲: مدیریت ذخیره‌سازی، قوانین پلن رایگان/طلایی و موتور داده (AppStore)
+       ========================================================================== */
+    const STORAGE_KEYS = {
+      DB: 'modira_db_v1',
+      SETTINGS: 'modira_settings_v1'
+    };
+
+    const AppStore = {
+      state: {
+        settings: {
+          setupDone: false,
+          managerName: '',
+          mobile: '',
+          accountId: 'MDR-' + Math.floor(100000 + Math.random() * 900000),
+          currency: 'toman',
+          numberFormat: 'fa',
+          theme: 'system',
+          activeBuildingId: 'ALL',
+          plan: 'free', // 'free' | 'gold'
+          // اطلاعات قابل تنظیم مدیر سامانه (بدون مقادیر جعلی ثابت)
+          goldPriceNote: 'اطلاعات پرداخت و مبلغ نهایی پلن طلایی توسط مدیر سامانه تنظیم می‌شود',
+          adminCardNumber: '',
+          adminCardOwner: '',
+          adminWhatsapp: ''
+        },
+        db: {
+          version: 1,
+          quotaConsumed: 0, // شمارنده تجمعی پلن رایگان (حذف رکورد این عدد را کم نمی‌کند)
+          buildings: [],
+          units: [],
+          people: [],
+          charges: [],
+          transactions: [],
+          accounts: [],
+          expenses: [],
+          journalEntries: [],
+          chartOfAccounts: [],
+          notices: [],
+          tasks: [],
+          repairs: [],
+          documents: [],
+          assets: [],
+          roles: [],
+          auditLogs: []
+        }
+      },
+
+      init() {
+        try {
+          const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+          if (savedSettings) {
+            this.state.settings = { ...this.state.settings, ...JSON.parse(savedSettings) };
+          }
+          const savedDb = localStorage.getItem(STORAGE_KEYS.DB);
+          if (savedDb) {
+            const parsed = JSON.parse(savedDb);
+            this.state.db = { ...this.state.db, ...parsed };
+          }
+          if (!this.state.db.chartOfAccounts || this.state.db.chartOfAccounts.length === 0) {
+            this.initDefaultChartOfAccounts();
+          }
+          if (!this.state.db.roles || this.state.db.roles.length === 0) {
+            this.initDefaultRoles();
+          }
+        } catch (err) {
+          UI.toast('خطا در بازیابی اطلاعات محلی مرورگر. لطفاً فضای ذخیره‌سازی را بررسی کنید.', 'error');
+        }
+      },
+
+      saveSettings() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(this.state.settings));
+        } catch (e) {
+          UI.toast('خطا در ذخیره تنظیمات در حافظه مرورگر.', 'error');
+        }
+      },
+
+      saveDb() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.DB, JSON.stringify(this.state.db));
+          UI.updateQuotaDisplay();
+        } catch (e) {
+          UI.toast('خطا در ذخیره‌سازی داده‌ها! ممکن است فضای مرورگر پر شده باشد.', 'error');
+        }
+      },
+
+      initDefaultChartOfAccounts() {
+        this.state.db.chartOfAccounts = [
+          { id: 'coa_101', code: '1010', name: 'صندوق نقدی ساختمان', type: 'دارایی' },
+          { id: 'coa_102', code: '1020', name: 'موجودی بانک‌ها', type: 'دارایی' },
+          { id: 'coa_103', code: '1030', name: 'حساب‌های دریافتنی (بدهی واحدها)', type: 'دارایی' },
+          { id: 'coa_201', code: '2010', name: 'بستانکاران و پیش‌دریافت شارژ', type: 'بدهی' },
+          { id: 'coa_401', code: '4010', name: 'درآمد شارژ ماهانه و عمومی', type: 'درآمد' },
+          { id: 'coa_501', code: '5010', name: 'هزینه‌های جاری و نگهداری ساختمان', type: 'هزینه' }
+        ];
+      },
+
+      initDefaultRoles() {
+        this.state.db.roles = [
+          { id: 'r_1', title: 'مدیر اصلی سامانه', desc: 'دسترسی کامل به تمام ساختمان‌ها، تنظیمات و عملیات مالی', perm: 'کامل' },
+          { id: 'r_2', title: 'مدیر ساختمان', desc: 'مدیریت واحدها، شارژ، هزینه‌ها و امور اجرایی ساختمان', perm: 'مدیریتی' },
+          { id: 'r_3', title: 'حسابدار', desc: 'ثبت اسناد حسابداری، دریافت، پرداخت و گزارش‌های مالی', perm: 'مالی' },
+          { id: 'r_4', title: 'مالک', desc: 'مشاهده وضعیت مالی واحد خود، شارژها و اطلاعیه‌ها', perm: 'محدود واحد' },
+          { id: 'r_5', title: 'مستأجر / ساکن', desc: 'مشاهده شارژ جاری، پرداخت‌ها و ثبت درخواست تعمیرات', perm: 'محدود سکونت' },
+          { id: 'r_6', title: 'نگهبان', desc: 'ثبت گزارش‌های روزانه و مشاهده وظایف محوله', perm: 'اجرایی' },
+          { id: 'r_7', title: 'کاربر فقط‌خواندنی', desc: 'مشاهده گزارش‌ها بدون مجوز تغییر یا حذف', perm: 'فقط‌خواندنی' }
+        ];
+      },
+
+      // قانون سخت‌گیرانه سهمیه ۱۰۰ رکورد پلن رایگان
+      canCreateCountableRecord() {
+        if (this.state.settings.plan === 'gold') return { allowed: true };
+        const used = Number(this.state.db.quotaConsumed) || 0;
+        if (used >= 100) {
+          return {
+            allowed: false,
+            message: 'سقف ۱۰۰ رکورد پلن رایگان تکمیل شده است. ایجاد رکورد شماره ۱۰۱ در پلن رایگان مجاز نیست.'
+          };
+        }
+        return { allowed: true, nearLimit: used >= 79 };
+      },
+
+      consumeQuota(count = 1, reason = '') {
+        if (this.state.settings.plan === 'gold') return;
+        this.state.db.quotaConsumed = (Number(this.state.db.quotaConsumed) || 0) + count;
+        if (this.state.db.quotaConsumed === 80) {
+          UI.toast('هشدار سهمیه: ۸۰ رکورد از سقف ۱۰۰ رکورد پلن رایگان مصرف شده است.', 'warning');
+        }
+        this.logAudit('مصرف سهمیه', reason);
+      },
+
+      logAudit(action, detail) {
+        // لاگ‌های فنی در سهمیه محاسبه نمی‌شوند
+        this.state.db.auditLogs.unshift({
+          id: ModiraUtils.uid('log'),
+          date: ModiraUtils.todayJalali(),
+          action,
+          detail
+        });
+        if (this.state.db.auditLogs.length > 80) this.state.db.auditLogs.length = 80;
+      },
+
+      // فیلتر داده‌ها بر اساس ساختمان فعال انتخاب‌شده
+      filterByActiveBuilding(list, buildingField = 'buildingId') {
+        const activeId = this.state.settings.activeBuildingId;
+        if (!activeId || activeId === 'ALL') return list;
+        return list.filter(item => item[buildingField] === activeId);
+      },
+
+      getBuildingName(id) {
+        if (!id) return 'عمومی / بدون ساختمان';
+        const b = this.state.db.buildings.find(x => x.id === id);
+        return b ? b.name : 'ساختمان نامشخص';
+      },
+
+      getUnitLabel(id) {
+        if (!id) return '-';
+        const u = this.state.db.units.find(x => x.id === id);
+        return u ? `واحد ${ModiraUtils.toFaDigits(u.number)} (${this.getBuildingName(u.buildingId)})` : 'واحد حذف‌شده';
+      },
+
+      // محاسبه دقیق مانده بدهی یا بستانکاری یک واحد
+      getUnitBalance(unitId) {
+        const db = this.state.db;
+        let totalCharged = 0;
+        db.charges.forEach(ch => {
+          const item = (ch.items || []).find(i => i.unitId === unitId);
+          if (item) totalCharged += Number(item.amount) || 0;
+        });
+        let totalPaid = 0;
+        db.transactions.forEach(tr => {
+          if (tr.unitId === unitId && tr.type === 'receipt' && tr.status !== 'cancelled') {
+            totalPaid += Number(tr.amount) || 0;
+          }
+        });
+        // مثبت = بدهکار، منفی = بستانکار
+        return {
+          charged: totalCharged,
+          paid: totalPaid,
+          balance: totalCharged - totalPaid
+        };
+      },
+
+      // محاسبه موجودی لحظه‌ای هر حساب بانکی یا صندوق
+      getAccountBalance(accountId) {
+        const acc = this.state.db.accounts.find(a => a.id === accountId);
+        if (!acc) return 0;
+        let bal = Number(acc.initialBalance) || 0;
+        this.state.db.transactions.forEach(tr => {
+          if (tr.status === 'cancelled') return;
+          if (tr.type === 'receipt' && tr.accountId === accountId) {
+            bal += Number(tr.amount) || 0;
+          } else if (tr.type === 'payment' && tr.accountId === accountId) {
+            bal -= Number(tr.amount) || 0;
+          } else if (tr.type === 'transfer') {
+            if (tr.fromAccountId === accountId) bal -= Number(tr.amount) || 0;
+            if (tr.toAccountId === accountId) bal += Number(tr.amount) || 0;
+          }
+        });
+        return bal;
+      },
+
+      // بارگذاری داده‌های نمونه با اجازه صریح کاربر و برچسب isSample
+      loadSampleData() {
+        const check = this.canCreateCountableRecord();
+        if (!check.allowed || (this.state.settings.plan === 'free' && this.state.db.quotaConsumed + 14 > 100)) {
+          UI.toast('ظرفیت پلن رایگان برای بارگذاری کامل داده‌های نمونه کافی نیست.', 'error');
+          return;
+        }
+        const b1Id = ModiraUtils.uid('bld');
+        const u1Id = ModiraUtils.uid('unt');
+        const u2Id = ModiraUtils.uid('unt');
+        const u3Id = ModiraUtils.uid('unt');
+        const acc1Id = ModiraUtils.uid('acc');
+        const acc2Id = ModiraUtils.uid('acc');
+        const today = ModiraUtils.todayJalali();
+
+        this.state.db.buildings.push({
+          id: b1Id, isSample: true, name: 'مجتمع مسکونی سرو (نمونه)', code: 'SRV-01',
+          type: 'مسکونی', address: 'تهران، سعادت‌آباد، خیابان سرو شرقی', floors: 4,
+          unitCount: 3, builtYear: '1398', managerName: this.state.settings.managerName || 'مدیر ساختمان',
+          phone: '09120000000', desc: 'داده نمونه جهت بررسی عملکرد سامانه', status: 'active'
+        });
+
+        this.state.db.units.push(
+          { id: u1Id, isSample: true, buildingId: b1Id, number: '101', floor: '1', area: 110, usage: 'مسکونی', occupancy: 'دارای ساکن', residentsCount: 3, ownerName: 'علی رضایی', tenantName: '', phone: '09121112233', startDate: '1402/01/01', desc: '' },
+          { id: u2Id, isSample: true, buildingId: b1Id, number: '201', floor: '2', area: 135, usage: 'مسکونی', occupancy: 'دارای ساکن', residentsCount: 4, ownerName: 'مریم کریمی', tenantName: 'سهراب نادری', phone: '09123334455', startDate: '1403/02/15', desc: '' },
+          { id: u3Id, isSample: true, buildingId: b1Id, number: '301', floor: '3', area: 95, usage: 'مسکونی', occupancy: 'خالی', residentsCount: 1, ownerName: 'حسین محمدی', tenantName: '', phone: '09125556677', startDate: '1401/06/01', desc: '' }
+        );
+
+        this.state.db.people.push(
+          { id: ModiraUtils.uid('prs'), isSample: true, buildingId: b1Id, unitId: u1Id, fullName: 'علی رضایی', mobile: '09121112233', altPhone: '', role: 'مالک', startDate: '1402/01/01', endDate: '', residentsCount: 3, desc: '' },
+          { id: ModiraUtils.uid('prs'), isSample: true, buildingId: b1Id, unitId: u2Id, fullName: 'سهراب نادری', mobile: '09123334455', altPhone: '', role: 'مستأجر', startDate: '1403/02/15', endDate: '', residentsCount: 4, desc: '' }
+        );
+
+        this.state.db.accounts.push(
+          { id: acc1Id, isSample: true, buildingId: b1Id, name: 'حساب جاری ساختمان سرو', bank: 'ملت', accountNumber: '1234567890', cardNumber: '', ownerName: 'صندوق ساختمان سرو', type: 'بانکی', initialBalance: 15000000, initialDate: today },
+          { id: acc2Id, isSample: true, buildingId: b1Id, name: 'صندوق تنخواه نقدی', bank: '-', accountNumber: '-', cardNumber: '', ownerName: 'مدیر ساختمان', type: 'صندوق نقدی', initialBalance: 2500000, initialDate: today }
+        );
+
+        const chId = ModiraUtils.uid('chg');
+        this.state.db.charges.push({
+          id: chId, isSample: true, buildingId: b1Id, title: 'شارژ ماه جاری (نمونه)',
+          method: 'area', totalAmount: 6800000, issueDate: today, dueDate: today,
+          items: [
+            { unitId: u1Id, amount: 2200000, note: '' },
+            { unitId: u2Id, amount: 2700000, note: '' },
+            { unitId: u3Id, amount: 1900000, note: '' }
+          ]
+        });
+
+        this.state.db.transactions.push({
+          id: ModiraUtils.uid('trx'), isSample: true, buildingId: b1Id, unitId: u1Id,
+          type: 'receipt', category: 'شارژ', amount: 2200000, date: today,
+          paymentMethod: 'کارت به کارت', accountId: acc1Id, trackingCode: '984512',
+          desc: 'پرداخت کامل شارژ واحد ۱۰۱', status: 'confirmed'
+        });
+
+        this.state.db.expenses.push({
+          id: ModiraUtils.uid('exp'), isSample: true, buildingId: b1Id,
+          title: 'سرویس دوره‌ای آسانسور', category: 'آسانسور', amount: 1850000,
+          date: today, payer: 'مدیر ساختمان', accountId: acc1Id,
+          vendor: 'شرکت فراز آسانبر', invoiceNo: 'F-4031', paidStatus: 'paid',
+          approved: true, desc: 'سرویس ماهانه و روغن‌کاری', attachmentName: ''
+        });
+
+        this.state.db.repairs.push({
+          id: ModiraUtils.uid('rep'), isSample: true, buildingId: b1Id, unitId: u2Id,
+          title: 'نشتی شیر اصلی موتورخانه', requester: 'سهراب نادری', category: 'تأسیسات',
+          desc: 'چکه آب در طبقه منفی یک', createdAt: today, priority: 'بالا',
+          assignee: 'تأسیسات‌کار ساختمان', contractor: 'آقای شریفی',
+          estCost: 900000, finalCost: 0, status: 'در حال بررسی', history: [{ date: today, note: 'ثبت اولیه درخواست' }]
+        });
+
+        this.state.db.tasks.push({
+          id: ModiraUtils.uid('tsk'), isSample: true, buildingId: b1Id,
+          title: 'تمدید بیمه آتش‌سوزی مشاعات', desc: 'استعلام نرخ از دو شرکت بیمه',
+          assignee: 'مدیر ساختمان', createdAt: today, dueDate: today,
+          priority: 'فوری', status: 'در حال انجام', note: ''
+        });
+
+        this.consumeQuota(12, 'بارگذاری مجموعه داده نمونه');
+        this.state.settings.activeBuildingId = b1Id;
+        this.saveSettings();
+        this.saveDb();
+        UI.refreshAll();
+        UI.toast('داده‌های نمونه با برچسب مجزا بارگذاری شدند.', 'success');
+      },
+
+      // حذف مستقل داده‌های نمونه بدون آسیب به داده‌های واقعی کاربر
+      clearSampleData() {
+        const collections = ['buildings', 'units', 'people', 'charges', 'transactions', 'accounts', 'expenses', 'journalEntries', 'notices', 'tasks', 'repairs', 'documents', 'assets'];
+        collections.forEach(col => {
+          this.state.db[col] = (this.state.db[col] || []).filter(item => !item.isSample);
+        });
+        if (this.state.settings.activeBuildingId !== 'ALL' && !this.state.db.buildings.some(b => b.id === this.state.settings.activeBuildingId)) {
+          this.state.settings.activeBuildingId = 'ALL';
+          this.saveSettings();
+        }
+        this.logAudit('حذف داده نمونه', 'تمام رکوردهای نمونه به‌صورت مستقل حذف شدند.');
+        this.saveDb();
+        UI.refreshAll();
+        UI.toast('تمام داده‌های نمونه پاک‌سازی شدند (سهمیه مصرف‌شده طبق قوانین پلن تغییر نکرد).', 'info');
+      }
+    };
+
+    /* ==========================================================================
+       بخش ۳: تعریف منوهای ۱۷گانه و ناوبری برنامه
+       ========================================================================== */
+    const NAV_ITEMS = [
+      { id: 'dashboard',    label: '۱. داشبورد',               icon: 'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z' },
+      { id: 'buildings',    label: '۲. مدیریت ساختمان‌ها',     icon: 'M3 21h18M5 21V7l8-4v18M19 21V11l-6-4' },
+      { id: 'units',        label: '۳. واحدها و ساکنان',        icon: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75' },
+      { id: 'charges',      label: '۴. شارژ ساختمان',          icon: 'M2 5h20v14H2zM2 10h20' },
+      { id: 'transactions', label: '۵. دریافت و پرداخت',       icon: 'M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6' },
+      { id: 'accounts',     label: '۶. حساب‌های بانکی و صندوق', icon: 'M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11' },
+      { id: 'expenses',     label: '۷. هزینه‌ها و فاکتورها',   icon: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8' },
+      { id: 'accounting',   label: '۸. حسابداری',              icon: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z' },
+      { id: 'reports',      label: '۹. گزارش‌ها و نمودارها',    icon: 'M18 20V10M12 20V4M6 20v-6' },
+      { id: 'notices',      label: '۱۰. پیام‌ها و اطلاع‌رسانی', icon: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z' },
+      { id: 'tasks',        label: '۱۱. یادآوری‌ها و وظایف',    icon: 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11' },
+      { id: 'repairs',      label: '۱۲. تعمیرات و درخواست‌ها', icon: 'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z' },
+      { id: 'documents',    label: '۱۳. اسناد و مدارک',        icon: 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z' },
+      { id: 'assets',       label: '۱۴. دارایی‌های ساختمان',    icon: 'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z' },
+      { id: 'users',        label: '۱۵. کاربران و دسترسی‌ها',   icon: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' },
+      { id: 'subscription', label: '۱۶. اشتراک و حساب کاربری', icon: 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z' },
+      { id: 'settings',     label: '۱۷. تنظیمات و پشتیبان‌گیری', icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z' }
+    ];
+
+    /* ==========================================================================
+       بخش ۴: مدیر رابط کاربری (UI Controller, Modals, Toasts, Theme, Export)
+       ========================================================================== */
+    const UI = {
+      currentRoute: 'dashboard',
+
+      init() {
+        this.renderSidebar();
+        this.bindGlobalEvents();
+        this.applyTheme(AppStore.state.settings.theme);
+        this.updateBuildingSwitcher();
+        this.updateQuotaDisplay();
+        document.getElementById('todayJalaliBadge').textContent = `امروز: ${ModiraUtils.toFaDigits(ModiraUtils.todayJalali())}`;
+
+        if (!AppStore.state.settings.setupDone) {
+          this.showInitialSetupModal();
+        }
+        this.navigate('dashboard');
+      },
+
+      renderSidebar() {
+        const nav = document.getElementById('sidebarNav');
+        nav.textContent = '';
+        NAV_ITEMS.forEach(item => {
+          const btn = ModiraUtils.el('button', {
+            class: `nav-item ${this.currentRoute === item.id ? 'active' : ''}`,
+            'data-route': item.id,
+            title: item.label,
+            onClick: () => {
+              this.navigate(item.id);
+              this.closeMobileMenu();
+            }
+          }, [
+            ModiraUtils.svgIcon(item.icon, 19),
+            ModiraUtils.el('span', { class: 'nav-label', text: item.label })
+          ]);
+          nav.appendChild(btn);
+        });
+      },
+
+      navigate(routeId) {
+        this.currentRoute = routeId;
+        document.querySelectorAll('.nav-item').forEach(el => {
+          el.classList.toggle('active', el.getAttribute('data-route') === routeId);
+        });
+        document.querySelectorAll('.bottom-nav button[data-nav]').forEach(el => {
+          el.classList.toggle('active', el.getAttribute('data-nav') === routeId);
+        });
+        const container = document.getElementById('mainContent');
+        container.textContent = '';
+        const renderer = Pages[routeId] || Pages.dashboard;
+        renderer(container);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      refreshAll() {
+        this.updateBuildingSwitcher();
+        this.updateQuotaDisplay();
+        this.navigate(this.currentRoute);
+      },
+
+      updateBuildingSwitcher() {
+        const sel = document.getElementById('activeBuildingSelect');
+        sel.textContent = '';
+        sel.appendChild(ModiraUtils.el('option', { value: 'ALL', text: 'نمای کلی همه ساختمان‌ها' }));
+        AppStore.state.db.buildings.forEach(b => {
+          sel.appendChild(ModiraUtils.el('option', {
+            value: b.id,
+            text: `${b.name}${b.status === 'archived' ? ' (آرشیو)' : ''}`
+          }));
+        });
+        sel.value = AppStore.state.settings.activeBuildingId || 'ALL';
+      },
+
+      updateQuotaDisplay() {
+        const isGold = AppStore.state.settings.plan === 'gold';
+        const used = Number(AppStore.state.db.quotaConsumed) || 0;
+        const badge = document.getElementById('sidebarPlanBadge');
+        const txt = document.getElementById('sidebarQuotaText');
+        const bar = document.getElementById('sidebarQuotaBar');
+        if (isGold) {
+          badge.textContent = 'پلن طلایی (دائمی)';
+          txt.textContent = 'نامحدود';
+          bar.style.width = '100%';
+          bar.style.background = 'var(--gold)';
+        } else {
+          badge.textContent = 'پلن رایگان';
+          txt.textContent = `${ModiraUtils.toFaDigits(used)} از ${ModiraUtils.toFaDigits(100)} رکورد`;
+          const pct = Math.min(100, used);
+          bar.style.width = pct + '%';
+          bar.style.background = used >= 100 ? 'var(--danger)' : (used >= 80 ? 'var(--warning)' : 'var(--teal)');
+        }
+      },
+
+      applyTheme(theme) {
+        const isDark = theme === 'dark' || (theme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', isDark);
+      },
+
+      toast(message, type = 'info') {
+        const box = document.getElementById('toastContainer');
+        const t = ModiraUtils.el('div', { class: `toast ${type}`, text: message });
+        box.appendChild(t);
+        setTimeout(() => {
+          if (t.parentNode) t.parentNode.removeChild(t);
+        }, 4200);
+      },
+
+      openModal(title, bodyNode, footerButtons = []) {
+        document.getElementById('modalTitle').textContent = title;
+        const body = document.getElementById('modalBody');
+        body.textContent = '';
+        body.appendChild(bodyNode);
+        const footer = document.getElementById('modalFooter');
+        footer.textContent = '';
+        footerButtons.forEach(btn => footer.appendChild(btn));
+        document.getElementById('appModal').classList.add('open');
+      },
+
+      closeModal() {
+        document.getElementById('appModal').classList.remove('open');
+      },
+
+      confirm(message, onConfirm) {
+        const wrap = ModiraUtils.el('div', {}, [
+          ModiraUtils.el('p', { text: message, style: 'margin:0;line-height:1.8' })
+        ]);
+        const cancelBtn = ModiraUtils.el('button', { class: 'btn btn-outline', text: 'انصراف', onClick: () => this.closeModal() });
+        const okBtn = ModiraUtils.el('button', {
+          class: 'btn btn-danger',
+          text: 'تأیید و ادامه',
+          onClick: () => {
+            this.closeModal();
+            onConfirm();
+          }
+        });
+        this.openModal('تأیید عملیات', wrap, [cancelBtn, okBtn]);
+      },
+
+      closeMobileMenu() {
+        document.getElementById('sidebar').classList.remove('mobile-open');
+        document.getElementById('mobileOverlay').classList.remove('open');
+      },
+
+      bindGlobalEvents() {
+        document.getElementById('collapseSidebarBtn').addEventListener('click', () => {
+          document.getElementById('sidebar').classList.toggle('collapsed');
+        });
+        document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+          document.getElementById('sidebar').classList.add('mobile-open');
+          document.getElementById('mobileOverlay').classList.add('open');
+        });
+        document.getElementById('bottomMoreBtn').addEventListener('click', () => {
+          document.getElementById('sidebar').classList.add('mobile-open');
+          document.getElementById('mobileOverlay').classList.add('open');
+        });
+        document.getElementById('mobileOverlay').addEventListener('click', () => this.closeMobileMenu());
+        document.getElementById('modalCloseBtn').addEventListener('click', () => this.closeModal());
+        document.getElementById('appModal').addEventListener('click', (e) => {
+          if (e.target.id === 'appModal') this.closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') this.closeModal();
+        });
+
+        document.getElementById('activeBuildingSelect').addEventListener('change', (e) => {
+          AppStore.state.settings.activeBuildingId = e.target.value;
+          AppStore.saveSettings();
+          this.navigate(this.currentRoute);
+        });
+
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+          const isDark = document.documentElement.classList.contains('dark');
+          const next = isDark ? 'light' : 'dark';
+          AppStore.state.settings.theme = next;
+          AppStore.saveSettings();
+          this.applyTheme(next);
+          this.toast(next === 'dark' ? 'حالت تاریک فعال شد.' : 'حالت روشن فعال شد.', 'info');
+        });
+
+        document.getElementById('quickChargeBtn').addEventListener('click', () => {
+          this.navigate('charges');
+          setTimeout(() => Forms.openChargeModal(), 60);
+        });
+
+        document.querySelectorAll('.bottom-nav button[data-nav]').forEach(btn => {
+          btn.addEventListener('click', () => this.navigate(btn.getAttribute('data-nav')));
+        });
+      },
+
+      // راه‌اندازی اولیه کوتاه در اولین اجرای Preview
+      showInitialSetupModal() {
+        const s = AppStore.state.settings;
+        const form = ModiraUtils.el('form', { class: 'form-grid', id: 'initSetupForm' });
+
+        const fManager = this.createField('نام و نام خانوادگی مدیر', 'text', 'setupManager', s.managerName, true, 'مثلاً: محمد احمدی');
+        const fMobile = this.createField('شماره موبایل (اختیاری در پیش‌نمایش)', 'tel', 'setupMobile', s.mobile, false, '09123456789');
+        const fBldName = this.createField('نام اولین ساختمان (اختیاری)', 'text', 'setupBld', '', false, 'مثلاً: ساختمان پارسیان');
+        const fBldType = this.createSelect('نوع ساختمان', 'setupBldType', ['مسکونی', 'اداری', 'تجاری'], 'مسکونی');
+        const fCurrency = this.createSelect('واحد پول پیش‌فرض', 'setupCurrency', [{ v: 'toman', l: 'تومان' }, { v: 'rial', l: 'ریال' }], s.currency);
+        const fNumFmt = this.createSelect('روش نمایش اعداد', 'setupNumFmt', [{ v: 'fa', l: 'فارسی (۱۲۳)' }, { v: 'latin', l: 'لاتین (123)' }], s.numberFormat);
+        const fTheme = this.createSelect('تم ظاهری', 'setupTheme', [{ v: 'system', l: 'پیروی از سیستم' }, { v: 'light', l: 'روشن' }, { v: 'dark', l: 'تاریک' }], s.theme);
+
+        form.append(fManager.wrap, fMobile.wrap, fBldName.wrap, fBldType.wrap, fCurrency.wrap, fNumFmt.wrap, fTheme.wrap);
+
+        const saveBtn = ModiraUtils.el('button', {
+          class: 'btn btn-teal',
+          text: 'شروع کار با مدیرا',
+          onClick: () => {
+            const mVal = fManager.input.value.trim();
+            const mobVal = ModiraUtils.toEnDigits(fMobile.input.value.trim());
+            const bVal = fBldName.input.value.trim();
+            let valid = true;
+
+            fManager.err.textContent = '';
+            fMobile.err.textContent = '';
+            fBldName.err.textContent = '';
+
+            if (mVal.length < 2 || mVal.length > 80) {
+              fManager.err.textContent = 'نام مدیر را به‌درستی وارد کنید.';
+              valid = false;
+            }
+            if (mobVal && !/^09\d{9}$/.test(mobVal)) {
+              fMobile.err.textContent = 'شماره موبایل معتبر وارد کنید.';
+              valid = false;
+            }
+            if (bVal.length > 100) {
+              fBldName.err.textContent = 'نام ساختمان بیش از حد طولانی است.';
+              valid = false;
+            }
+            if (!valid) return;
+
+            AppStore.state.settings.managerName = mVal;
+            AppStore.state.settings.mobile = mobVal;
+            AppStore.state.settings.currency = fCurrency.input.value;
+            AppStore.state.settings.numberFormat = fNumFmt.input.value;
+            AppStore.state.settings.theme = fTheme.input.value;
+            AppStore.state.settings.setupDone = true;
+
+            if (bVal) {
+              const newB = {
+                id: ModiraUtils.uid('bld'),
+                name: bVal,
+                code: 'BLD-01',
+                type: fBldType.input.value,
+                address: '',
+                floors: 1,
+                unitCount: 0,
+                builtYear: '',
+                managerName: mVal,
+                phone: mobVal,
+                desc: '',
+                status: 'active'
+              };
+              AppStore.state.db.buildings.push(newB);
+              AppStore.consumeQuota(1, 'ایجاد اولین ساختمان در راه‌اندازی');
+              AppStore.state.settings.activeBuildingId = newB.id;
+            }
+
+            AppStore.saveSettings();
+            AppStore.saveDb();
+            this.applyTheme(AppStore.state.settings.theme);
+            this.closeModal();
+            this.refreshAll();
+            this.toast(`خوش آمدید ${mVal} عزیز! تنظیمات اولیه ذخیره شد.`, 'success');
+          }
+        });
+
+        this.openModal('راه‌اندازی سریع مدیرا', form, [saveBtn]);
+      },
+
+      createField(labelText, type, id, val = '', required = false, placeholder = '') {
+        const lbl = ModiraUtils.el('label', { for: id }, [
+          labelText,
+          required ? ModiraUtils.el('span', { class: 'req', text: '*' }) : null
+        ]);
+        const input = ModiraUtils.el('input', { type, id, value: val ?? '', placeholder });
+        const err = ModiraUtils.el('div', { class: 'field-error' });
+        const wrap = ModiraUtils.el('div', { class: 'form-group' }, [lbl, input, err]);
+        return { wrap, input, err };
+      },
+
+      createSelect(labelText, id, options, selectedVal = '', required = false) {
+        const lbl = ModiraUtils.el('label', { for: id }, [
+          labelText,
+          required ? ModiraUtils.el('span', { class: 'req', text: '*' }) : null
+        ]);
+        const sel = ModiraUtils.el('select', { id });
+        options.forEach(opt => {
+          const v = typeof opt === 'object' ? opt.v : opt;
+          const l = typeof opt === 'object' ? opt.l : opt;
+          const o = ModiraUtils.el('option', { value: v, text: l });
+          if (String(v) === String(selectedVal)) o.selected = true;
+          sel.appendChild(o);
+        });
+        const err = ModiraUtils.el('div', { class: 'field-error' });
+        const wrap = ModiraUtils.el('div', { class: 'form-group' }, [lbl, sel, err]);
+        return { wrap, input: sel, err };
+      },
+
+      // خروجی CSV استاندارد سازگار با اکسل (UTF-8 + BOM + Escape)
+      exportCSV(filename, headers, rows) {
+        const escapeCell = (cell) => {
+          const s = String(cell ?? '').replace(/"/g, '""');
+          return /[",\n\r]/.test(s) ? `"${s}"` : s;
+        };
+        const lines = [headers.map(escapeCell).join(',')];
+        rows.forEach(r => lines.push(r.map(escapeCell).join(',')));
+        const csvContent = '\uFEFF' + lines.join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        this.toast(`فایل ${filename} با موفقیت دانلود شد.`, 'success');
+      }
+    };
+
+    /* ==========================================================================
+       بخش ۵: فرم‌ها و عملیات CRUD تمام ماژول‌ها (Forms)
+       ========================================================================== */
+    const Forms = {
+      // ۱. فرم ساختمان
+      openBuildingModal(existing = null) {
+        if (!existing) {
+          const check = AppStore.canCreateCountableRecord();
+          if (!check.allowed) { UI.toast(check.message, 'error'); return; }
+        }
+        const form = ModiraUtils.el('div', { class: 'form-grid' });
+        const fName = UI.createField('نام ساختمان', 'text', 'bName', existing?.name || '', true);
+        const fCode = UI.createField('کد یا شناسه داخلی', 'text', 'bCode', existing?.code || `BLD-${AppStore.state.db.buildings.length + 1}`);
+        const fType = UI.createSelect('نوع ساختمان', 'bType', ['مسکونی', 'اداری', 'تجاری'], existing?.type || 'مسکونی');
+        const fFloors = UI.createField('تعداد طبقات', 'number', 'bFloors', existing?.floors || 4);
+        const fUnits = UI.createField('تعداد واحدها', 'number', 'bUnits', existing?.unitCount || 0);
+        const fYear = UI.createField('سال ساخت', 'text', 'bYear', existing?.builtYear || '');
+        const fMgr = UI.createField('نام مدیر ساختمان', 'text', 'bMgr', existing?.managerName || AppStore.state.settings.managerName);
+        const fPhone = UI.createField('شماره تماس', 'tel', 'bPhone', existing?.phone || '');
+        const fStatus = UI.createSelect('وضعیت', 'bStatus', [{ v: 'active', l: 'فعال' }, { v: 'archived', l: 'آرشیوشده' }], existing?.status || 'active');
+        const fAddr = UI.createField('نشانی کامل', 'text', 'bAddr', existing?.address || '');
+        fAddr.wrap.classList.add('full');
+        const fDesc = UI.createField('توضیحات', 'text', 'bDesc', existing?.desc || '');
+        fDesc.wrap.classList.add('full');
+
+        form.append(fName.wrap, fCode.wrap, fType.wrap, fFloors.wrap, fUnits.wrap, fYear.wrap, fMgr.wrap, fPhone.wrap, fStatus.wrap, fAddr.wrap, fDesc.wrap);
+
+        const saveBtn = ModiraUtils.el('button', {
+          class: 'btn btn-teal',
+          text: existing ? 'ذخیره تغییرات' : 'ثبت ساختمان',
+          onClick: () => {
+            const name = fName.input.value.trim();
+            if (!name) { fName.err.textContent = 'نام ساختمان الزامی است.'; return; }
+            const data = {
+              id: existing ? existing.id : ModiraUtils.uid('bld'),
+              isSample: existing ? existing.isSample : false,
+              name,
+              code: fCode.input.value.trim(),
+              type: fType.input.value,
+              floors: Number(fFloors.input.value) || 0,
+              unitCount: Number(fUnits.input.value) || 0,
+              builtYear: fYear.input.value.trim(),
+              managerName: fMgr.input.value.trim(),
+              phone: ModiraUtils.toEnDigits(fPhone.input.value.trim()),
+              status: fStatus.input.value,
+              address: fAddr.input.value.trim(),
+              desc: fDesc.input.value.trim()
+            };
+            if (existing) {
+              Object.assign(existing, data);
+              UI.toast('اطلاعات ساختمان ویرایش شد.', 'success');
+            } else {
+              AppStore.state.db.buildings.push(data);
+              AppStore.consumeQuota(1, `ایجاد ساختمان ${name}`);
+              if (AppStore.state.settings.activeBuildingId === 'ALL') {
+                AppStore.state.settings.activeBuildingId = data.id;
+                AppStore.saveSettings();
+              }
+              UI.toast('ساختمان جدید ثبت شد.', 'success');
+            }
+            AppStore.saveDb();
+            UI.closeModal();
+            UI.refreshAll();
+          }
+        });
+        UI.openModal(existing ? 'ویرایش ساختمان' : 'افزودن ساختمان جدید', form, [
+          ModiraUtils.el('button', { class: 'btn btn-outline', text: 'انصراف', onClick: () => UI.closeModal() }),
+          saveBtn
+        ]);
+      },
+
+      // ۲. فرم واحد
+      openUnitModal(existing = null) {
+        if (AppStore.state.db.buildings.length === 0) {
+          UI.toast('ابتدا حداقل یک ساختمان ثبت کنید.', 'warning');
+          return;
+        }
+        if (!existing) {
+          const check = AppStore.canCreateCountableRecord();
+          if (!check.allowed) { UI.toast(check.message, 'error'); return; }
+        }
+        const bOpts = AppStore.state.db.buildings.map(b => ({ v: b.id, l: b.name }));
+        const defaultB = existing?.buildingId || (AppStore.state.settings.activeBuildingId !== 'ALL' ? AppStore.state.settings.activeBuildingId : bOpts[0].v);
+
+        const form = ModiraUtils.el('div', { class: 'form-grid' });
+        const fBld = UI.createSelect('ساختمان مرتبط', 'uBld', bOpts, defaultB, true);
+        const fNum = UI.createField('شماره واحد', 'text', 'uNum', existing?.number || '', true, 'مثلاً: ۱۰۱');
+        const fFloor = UI.createField('طبقه', 'text', 'uFloor', existing?.floor || '1');
+        const fArea = UI.createField('متراژ (متر مربع)', 'number', 'uArea', existing?.area || 100, true);
+        const fUsage = UI.createSelect('نوع کاربری', 'uUsage', ['مسکونی', 'اداری', 'تجاری'], existing?.usage || 'مسکونی');
+        const fOcc = UI.createSelect('وضعیت سکونت', 'uOcc', ['دارای ساکن', 'خالی', 'در حال تعمیر'], existing?.occupancy || 'دارای ساکن');
+        const fResCount = UI.createField('تعداد ساکنان', 'number', 'uResCount', existing?.residentsCount ?? 2);
+        const fOwner = UI.createField('نام مالک', 'text', 'uOwner', existing?.ownerName || '');
+        const fTenant = UI.createField('نام مستأجر (در صورت وجود)', 'text', 'uTenant', existing?.tenantName || '');
+        const fPhone = UI.createField('شماره تماس', 'tel', 'uPhone', existing?.phone || '');
+        const fStart = UI.createField('تاریخ شروع مالکیت/سکونت', 'text', 'uStart', existing?.startDate || ModiraUtils.todayJalali());
+        const fDesc = UI.createField('توضیحات', 'text', 'uDesc', existing?.desc || '');
+
+        form.append(fBld.wrap, fNum.wrap, fFloor.wrap, fArea.wrap, fUsage.wrap, fOcc.wrap, fResCount.wrap, fOwner.wrap, fTenant.wrap, fPhone.wrap, fStart.wrap, fDesc.wrap);
+
+        const saveBtn = ModiraUtils.el('button', {
+          class: 'btn btn-teal',
+          text: existing ? 'ذخیره تغییرات' : 'ثبت واحد',
+          onClick: () => {
+            const num = ModiraUtils.toEnDigits(fNum.input.value.trim());
+            const area = Number(fArea.input.value);
+            if (!num) { fNum.err.textContent = 'شماره واحد الزامی است.'; return; }
+            if (!area || area <= 0) { fArea.err.textContent = 'متراژ معتبر وارد کنید.'; return; }
+
+            const data = {
+              id: existing ? existing.id : ModiraUtils.uid('unt'),
+              isSample: existing ? existing.isSample : false,
+              buildingId: fBld.input.value,
+              number: num,
+              floor: ModiraUtils.toEnDigits(fFloor.input.value.trim()),
+              area,
+              usage: fUsage.input.value,
+              occupancy: fOcc.input.value,
+              residentsCount: Math.max(0, Number(fResCount.input.value) || 0),
+              ownerName: fOwner.input.value.trim(),
+              tenantName: fTenant.input.value.trim(),
+              phone: ModiraUtils.toEnDigits(fPhone.input.value.trim()),
+              startDate: fStart.input.value.trim(),
+              desc: fDesc.input.value.trim()
+            };
+            if (existing) {
+              Object.assign(existing, data);
+              UI.toast('اطلاعات واحد به‌روزرسانی شد.', 'success');
+            } else {
+              AppStore.state.db.units.push(data);
+              AppStore.consumeQuota(1, `ثبت واحد ${num}`);
+              UI.toast('واحد جدید ثبت شد.', 'success');
+            }
+            AppStore.saveDb();
+            UI.closeModal();
+            UI.refreshAll();
+          }
+        });
+        UI.openModal(existing ? 'ویرایش واحد' : 'افزودن واحد جدید', form, [
+          ModiraUtils.el('button', { class: 'btn btn-outline', text: 'انصراف', onClick: () => UI.closeModal() }),
+          saveBtn
+        ]);
+      },
+
+      // ۳. فرم اشخاص (مالکان، مستأجران و ساکنان)
+      openPersonModal(existing = null) {
+        if (AppStore.state.db.units.length === 0) {
+          UI.toast('ابتدا حداقل یک واحد تعریف کنید.', 'warning');
+          return;
+        }
+        if (!existing) {
+          const check = AppStore.canCreateCountableRecord();
+          if (!check.allowed) { UI.toast(check.message, 'error'); return; }
+        }
+        const uOpts = AppStore.state.db.units.map(u => ({ v: u.id, l: `واحد ${ModiraUtils.toFaDigits(u.number)} - ${AppStore.getBuildingName(u.buildingId)}` }));
+        const form = ModiraUtils.el('div', { class: 'form-grid' });
+        const fUnit = UI.createSelect('واحد مرتبط', 'pUnit', uOpts, existing?.unitId || uOpts[0].v, true);
+        const fName = UI.createField('نام و نام خانوادگی', 'text', 'pName', existing?.fullName || '', true);
+        const fMobile = UI.createField('شماره موبایل', 'tel', 'pMobile', existing?.mobile || '', true);
+        const fAlt = UI.createField('شماره تماس دوم', 'tel', 'pAlt', existing?.altPhone || '');
+        const fRole = UI.createSelect('نوع ارتباط', 'pRole', ['مالک', 'مستأجر', 'ساکن', 'مدیر'], existing?.role || 'مالک');
+        const fStart = UI.createField('تاریخ شروع ارتباط', 'text', 'pStart', existing?.startDate || ModiraUtils.todayJalali());
+        const fEnd = UI.createField('تاریخ پایان ارتباط (در صورت جابه‌جایی)', 'text', 'pEnd', existing?.endDate || '');
+        const fRes = UI.createField('تعداد ساکنان مرتبط', 'number', 'pRes', existing?.residentsCount ?? 1);
+        const fDesc = UI.createField('توضیحات', 'text', 'pDesc', existing?.desc || '');
+
+        form.append(fUnit.wrap, fName.wrap, fMobile.wrap, fAlt.wrap, fRole.wrap, fStart.wrap, fEnd.wrap, fRes.wrap, fDesc.wrap);
+
+        const saveBtn = ModiraUtils.el('button', {
+          class: 'btn btn-teal',
+          text: existing ? 'ذخیره تغییرات' : 'ثبت شخص',
+          onClick: () => {
+            const fullName = fName.input.value.trim();
+            const mobile = ModiraUtils.toEnDigits(fMobile.input.value.trim());
+            if (!fullName) { fName.err.textContent = 'نام شخص الزامی است.'; return; }
+            if (!mobile) { fMobile.err.textContent = 'شماره موبایل الزامی است.'; return; }
+            const unit = AppStore.state.db.units.find(u => u.id === fUnit.input.value);
+            const data = {
+              id: existing ? existing.id : ModiraUtils.uid('prs'),
+              isSample: existing ? existing.isSample : false,
+              buildingId: unit ? unit.buildingId : '',
+              unitId: fUnit.input.value,
+              fullName,
+              mobile,
+              altPhone: ModiraUtils.toEnDigits(fAlt.input.value.trim()),
+              role: fRole.input.value,
+              startDate: fStart.input.value.trim(),
+              endDate: fEnd.input.value.trim(),
+              residentsCount: Number(fRes.input.value) || 0,
+              desc: fDesc.input.value.trim()
+            };
+            if (existing) {
+              Object.assign(existing, data);
+              UI.toast('اطلاعات شخص ویرایش شد.', 'success');
+            } else {
+              AppStore.state.db.people.push(data);
+              AppStore.consumeQuota(1, `ثبت شخص ${fullName}`);
+              UI.toast('شخص جدید به واحد متصل شد.', 'success');
+            }
+            AppStore.saveDb();
+            UI.closeModal();
+            UI.refreshAll();
+          }
+        });
+        UI.openModal(existing ? 'ویرایش اطلاعات شخص' : 'افزودن مالک / مستأجر / ساکن', form, [
+          ModiraUtils.el('button', { class: 'btn btn-outline', text: 'انصراف', onClick: () => UI.closeModal() }),
+          saveBtn
+        ]);
+      },
+
+      // ۴. فرم محاسبه و صدور شارژ ساختمان (با ۵ روش دقیق + توزیع اختلاف گرد کردن)
+      openChargeModal() {
+        if (AppStore.state.db.buildings.length === 0) {
+          UI.toast('ابتدا یک ساختمان و واحدهای آن را ثبت کنید.', 'warning');
+          return;
+        }
+        const check = AppStore.canCreateCountableRecord();
+        if (!check.allowed) { UI.toast(check.message, 'error'); return; }
+
+        const bOpts = AppStore.state.db.buildings.map(b => ({ v: b.id, l: b.name }));
+        const defaultB = AppStore.state.settings.activeBuildingId !== 'ALL' ? AppStore.state.settings.activeBuildingId : bOpts[0].v;
+
+        const container = ModiraUtils.el('div');
+        const form = ModiraUtils.el('div', { class: 'form-grid' });
+        const fBld = UI.createSelect('ساختمان', 'chBld', bOpts, defaultB, true);
+        const fTitle = UI.createField('عنوان دوره شارژ', 'text', 'chTitle', `شارژ دوره ${ModiraUtils.todayJalali().slice(0, 7)}`, true);
+        const fTotal = UI.createField('مبلغ کل شارژ دوره', 'number', 'chTotal', 5000000, true);
+        const fMethod = UI.createSelect('روش محاسبه شارژ', 'chMethod', [
+          { v: 'equal', l: '۱. مساوی بین واحدهای مشمول' },
+          { v: 'area', l: '۲. بر اساس متراژ واحدها' },
+          { v: 'residents', l: '۳. بر اساس تعداد ساکنان' },
+          { v: 'hybrid', l: '۴. ترکیبی (متراژ + ساکنان + مساوی)' },
+          { v: 'custom', l: '۵. مبلغ ثابت اختصاصی برای هر واحد' }
+        ], 'area');
+        const fIssue = UI.createField('تاریخ صدور', 'text', 'chIssue', ModiraUtils.todayJalali());
+        const fDue = UI.createField('سررسید پرداخت', 'text', 'chDue', ModiraUtils.todayJalali());
+
+        // تنظیم وزن‌ها برای روش ترکیبی
+        const hybridBox = ModiraUtils.el('div', { class: 'form-grid full', style: 'display:none;background:var(--bg-subtle);padding:10px;border-radius:8px' });
+        const wArea = UI.createField('وزن متراژ (٪)', 'number', 'wArea', 50);
+        const wRes = UI.createField('وزن تعداد ساکنان (٪)', 'number', 'wRes', 30);
+        const wEq = UI.createField('وزن سهم ثابت (٪)', 'number', 'wEq', 20);
+        hybridBox.append(wArea.wrap, wRes.wrap, wEq.wrap);
+
+        form.append(fBld.wrap, fTitle.wrap, fTotal.wrap, fMethod.wrap, fIssue.wrap, fDue.wrap, hybridBox);
+        container.appendChild(form);
+
+        const previewWrap = ModiraUtils.el('div', { style: 'margin-top:14px' });
+        container.appendChild(previewWrap);
+
+        let calculatedItems = [];
+
+        const recalculate = () => {
+          const bId = fBld.input.value;
+          const method = fMethod.input.value;
+          const total = Math.max(0, Math.round(Number(fTotal.input.value) || 0));
+          hybridBox.style.display = method === 'hybrid' ? 'grid' : 'none';
+
+          const units = AppStore.state.db.units.filter(u => u.buildingId === bId);
+          previewWrap.textContent = '';
+
+          if (units.length === 0) {
+            previewWrap.appendChild(ModiraUtils.el('div', { class: 'alert-box warning', text: 'برای این ساختمان هنوز واحدی ثبت نشده است.' }));
+            calculatedItems = [];
+            return;
+          }
+
+          let rawShares = [];
+          if (method === 'equal') {
+            const each = total / units.length;
+            rawShares = units.map(u => ({ unit: u, exact: each }));
+          } else if (method === 'area') {
+            const sumArea = units.reduce((s, u) => s + (Number(u.area) || 0), 0);
+            rawShares = units.map(u => ({
+              unit: u,
+              exact: sumArea > 0 ? (total * (Number(u.area) || 0)) / sumArea : total / units.length
+            }));
+          } else if (method === 'residents') {
+            const sumRes = units.reduce((s, u) => s + (Number(u.residentsCount) || 0), 0);
+            rawShares = units.map(u => ({
+              unit: u,
+              exact: sumRes > 0 ? (total * (Number(u.residentsCount) || 0)) / sumRes : total / units.length
+            }));
+          } else if (method === 'hybrid') {
+            const wa = Number(wArea.input.value) || 0;
+            const wr = Number(wRes.input.value) || 0;
+            const we = Number(wEq.input.value) || 0;
+            const sumW = wa + wr + we;
+            if (sumW !== 100) {
+              previewWrap.appendChild(ModiraUtils.el('div', { class: 'alert-box danger', text: `مجموع وزن‌ها باید دقیقاً ۱۰۰٪ باشد (فعلی: ${ModiraUtils.toFaDigits(sumW)}٪).` }));
+              calculatedItems = [];
+              return;
+            }
+            const sumArea = units.reduce((s, u) => s + (Number(u.area) || 0), 0) || 1;
+            const sumRes = units.reduce((s, u) => s + (Number(u.residentsCount) || 0), 0) || 1;
+            const scores = units.map(u => {
+              const sA = ((Number(u.area) || 0) / sumArea) * wa;
+              const sR = ((Number(u.residentsCount) || 0) / sumRes) * wr;
+              const sE = (1 / units.length) * we;
+              return { unit: u, score: sA + sR + sE };
+            });
+            const sumScores = scores.reduce((s, x) => s + x.score, 0) || 1;
+            rawShares = scores.map(x => ({ unit: x.unit, exact: (total * x.score) / sumScores }));
+          } else if (method === 'custom') {
+            const each = Math.floor(total / units.length);
+            rawShares = units.map(u => ({ unit: u, exact: each }));
+          }
+
+          // توزیع کنترل‌شده اختلاف گرد کردن تا جمع سهم‌ها دقیقاً برابر مبلغ کل باشد
+          let sumFloored = 0;
+          calculatedItems = rawShares.map(r => {
+            const floored = Math.floor(r.exact);
+            sumFloored += floored;
+            return {
+              unitId: r.unit.id,
+              unitNumber: r.unit.number,
+              area: r.unit.area,
+              residents: r.unit.residentsCount,
+              amount: floored,
+              note: ''
+            };
+          });
+          let diff = total - sumFloored;
+          for (let i = 0; diff > 0 && i < calculatedItems.length; i++, diff--) {
+            calculatedItems[i].amount += 1;
+          }
+
+          const tblWrap = ModiraUtils.el('div', { class: 'table-wrap' });
+          const tbl = ModiraUtils.el('table');
+          tbl.appendChild(ModiraUtils.el('thead', {}, ModiraUtils.el('tr', {}, [
+            ModiraUtils.el('th', { text: 'واحد' }),
+            ModiraUtils.el('th', { text: 'متراژ / ساکن' }),
+            ModiraUtils.el('th', { text: 'سهم محاسبه‌شده (قابل اصلاح)' }),
+            ModiraUtils.el('th', { text: 'توضیح / علت اصلاح' })
+          ])));
+          const tbody = ModiraUtils.el('tbody');
+          calculatedItems.forEach((item) => {
+            const amtInput = ModiraUtils.el('input', {
+              type: 'number',
+              value: item.amount,
+              style: 'min-width:110px',
+              onInput: (e) => { item.amount = Math.round(Number(e.target.value) || 0); }
+            });
+            const noteInput = ModiraUtils.el('input', {
+              type: 'text',
+              placeholder: 'اختیاری',
+              value: item.note,
+              onInput: (e) => { item.note = e.target.value; }
+            });
+            tbody.appendChild(ModiraUtils.el('tr', {}, [
+              ModiraUtils.el('td', { text: `واحد ${ModiraUtils.toFaDigits(item.unitNumber)}` }),
+              ModiraUtils.el('td', { text: `${ModiraUtils.toFaDigits(item.area)} متر / ${ModiraUtils.toFaDigits(item.residents)} نفر` }),
+              ModiraUtils.el('td', {}, amtInput),
+              ModiraUtils.el('td', {}, noteInput)
+            ]));
+          });
+          tbl.appendChild(tbody);
+          tblWrap.appendChild(tbl);
+          previewWrap.appendChild(ModiraUtils.el('div', { style: 'font-weight:bold;margin-bottom:6px', text: 'پیش‌نمایش سهم واحدها:' }));
+          previewWrap.appendChild(tblWrap);
+        };
+
+        [fBld.input, fTotal.input, fMethod.input, wArea.input, wRes.input, wEq.input].forEach(el => {
+          el.addEventListener('change', recalculate);
+          el.addEventListener('input', recalculate);
+        });
+        recalculate();
+
+        const issueBtn = ModiraUtils.el('button', {
+          class: 'btn btn-teal',
+          text: 'تأیید و صدور شارژ',
+          onClick: () => {
+            const title = fTitle.input.value.trim();
+            if (!title) { fTitle.err.textContent = 'عنوان دوره شارژ الزامی است.'; return; }
+            if (calculatedItems.length === 0) { UI.toast('واحدی برای صدور شارژ وجود ندارد.', 'error'); return; }
+            const finalTotal = calculatedItems.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+            const chargeRecord = {
+              id: ModiraUtils.uid('chg'),
+              buildingId: fBld.input.value,
+              title,
+              method: fMethod.input.value,
+              totalAmount: finalTotal,
+              issueDate: fIssue.input.value.trim(),
+              dueDate: fDue.input.value.trim(),
+              items: calculatedItems
+            };
+            AppStore.state.db.charges.push(chargeRecord);
+            AppStore.consumeQuota(1, `صدور شارژ: ${title}`);
+            AppStore.saveDb();
+            UI.closeModal();
+            UI.refreshAll();
+            UI.toast(`شارژ «${title}» با جمع ${ModiraUtils.formatMoney(finalTotal)} صادر شد.`, 'success');
+          }
+        });
+
+        UI.openModal('محاسبه و صدور شارژ ساختمان', container, [
+          ModiraUtils.el('button', { class: 'btn btn-outline', text: 'انصراف', onClick: () => UI.closeModal() }),
+          issueBtn
+        ]);
+      },
+
+      // ۵. فرم ثبت دریافت یا پرداخت
+      openTransactionModal(defaultType = 'receipt') {
+        if (AppStore.state.db.buildings.length === 0) {
+          UI.toast('ابتدا یک ساختمان ثبت کنید.', 'warning');
+          return;
+        }
+        const check = AppStore.canCreateCountableRecord();
+        if (!check.allowed) { UI.toast(check.message, 'error'); return; }
+
+        const bOpts = AppStore.state.db.buildings.map(b => ({ v: b.id, l: b.name }));
+        const defaultB = AppStore.state.settings.activeBuildingId !== 'ALL' ? AppStore.state.settings.activeBuildingId : bOpts[0].v;
+
+        const form = ModiraUtils.el('div', { class: 'form-grid' });
+        const fType = UI.createSelect('نوع تراکنش', 'tType', [
+          { v: 'receipt', l: 'دریافت (واریز به ساختمان)' },
+          { v: 'payment', l: 'پرداخت (خروج وجه از ساختمان)' }
+        ], defaultType);
+        const fBld = UI.createSelect('ساختمان', 'tBld', bOpts, defaultB, true);
+        const fUnit = UI.createSelect('واحد مرتبط (اختیاری)', 'tUnit', [{ v: '', l: 'بدون اتصال به واحد' }], '');
+        const fCat = UI.createSelect('بابت / دسته‌بندی', 'tCat', ['شارژ', 'بدهی قبلی', 'علی‌الحساب', 'سایر'], 'شارژ');
+        const fAmt = UI.createField('مبلغ تراکنش', 'number', 'tAmt', '', true);
+        const fDate = UI.createField('تاریخ تراکنش', 'text', 'tDate', ModiraUtils.todayJalali(), true);
+        const fMethod = UI.createSelect('روش پرداخت', 'tMethod', ['کارت به کارت', 'انتقال بانکی / شبا', 'نقدی', 'کارت‌خوان', 'چک'], 'کارت به کارت');
+        const fAcc = UI.createSelect('حساب بانکی / صندوق', 'tAcc', [{ v: '', l: 'بدون انتخاب حساب' }], '');
+        const fTrack = UI.createField('شماره پیگیری / ارجاع', 'text', 'tTrack', '');
+        const fDesc = UI.createField('شرح تراکنش', 'text', 'tDesc', '');
+        fDesc.wrap.classList.add('full');
+
+        const refreshDependentSelects = () => {
+          const bId = fBld.input.value;
+          const isRec = fType.input.value === 'receipt';
+          fCat.input.textContent = '';
+          (isRec ? ['شارژ', 'بدهی قبلی', 'علی‌الحساب', 'سایر'] : ['هزینه جاری', 'تعمیرات', 'خدمات', 'پیمانکار', 'سایر'])
+            .forEach(c => fCat.input.appendChild(ModiraUtils.el('option', { value: c, text: c })));
+
+          fUnit.input.textContent = '';
+          fUnit.input.appendChild(ModiraUtils.el('option', { value: '', text: 'بدون اتصال به واحد' }));
+          AppStore.state.db.units.filter(u => u.buildingId === bId).forEach(u => {
+            const bal = AppStore.getUnitBalance(u.id).balance;
+            const balStr = bal > 0 ? ` (بدهکار: ${ModiraUtils.formatMoney(bal)})` : (bal < 0 ? ` (بستانکار: ${ModiraUtils.formatMoney(Math.abs(bal))})` : ' (تسویه)');
+            fUnit.input.appendChild(ModiraUtils.el('option', { value: u.id, text: `واحد ${ModiraUtils.toFaDigits(u.number)}${balStr}` }));
+          });
+
+          fAcc.input.textContent = '';
+          fAcc.input.appendChild(ModiraUtils.el('option', { value: '', text: 'انتخاب حساب بانکی یا صندوق' }));
+          AppStore.state.db.accounts.filter(a => a.buildingId === bId).forEach(a => {
+            fAcc.input.appendChild(ModiraUtils.el('option', { value: a.id, text: `${a.name} (${a.type})` }));
+          });
+        };
+
+        fBld.input.addEventListener('change', refreshDependentSelects);
+        fType.input.addEventListener('change', refreshDependentSelects);
+        refreshDependentSelects();
+
+        form.append(fType.wrap, fBld.wrap, fUnit.wrap, fCat.wrap, fAmt.wrap, fDate.wrap, fMethod.wrap, fAcc.wrap, fTrack.wrap, fDesc.wrap);
+
+        const saveBtn = ModiraUtils.el('button', {
+          class: 'btn btn-teal',
+          text: 'ثبت تراکنش مالی',
+          onClick: () => {
+            const amount = Math.round(Number(fAmt.input.value) || 0);
+            if (amount <= 0) { fAmt.err.textContent = 'مبلغ باید بزرگ‌تر از صفر باشد.'; return; }
+            const trx = {
+              id: ModiraUtils.uid('trx'),
+              buildingId: fBld.input.value,
+              unitId: fUnit.input.value || null,
+              type: fType.input.value,
+              category: fCat.input.value,
+              amount,
+              date: fDate.input.value.trim(),
+              paymentMethod: fMethod.input.value,
+              accountId: fAcc.input.value || null,
+              trackingCode: ModiraUtils.toEnDigits(fTrack.input.value.trim()),
+              desc: fDesc.input.value.trim(),
+              status: 'confirmed'
+            };
+            AppStore.state.db.transactions.push(trx);
+            AppStore.consumeQuota(1, `ثبت تراکنش ${trx.type === 'receipt' ? 'دریافت' : 'پرداخت'}`);
+            AppStore.saveDb();
+            UI.closeModal();
+            UI.refreshAll();
+            UI.toast('تراکنش مالی با موفقیت ثبت و در مانده حساب اعمال شد.', 'success');
+          }
+        });
+
+        UI.openModal('ثبت دریافت یا پرداخت جدید', form, [
+          ModiraUtils.el('button', { class: 'btn btn-outline', text: 'انصراف', onClick: () => UI.closeModal() }),
+          saveBtn
+        ]);
+      },
+
+      // ۶. فرم حساب بانکی / صندوق و انتقال بین حساب‌ها
+      openAccountModal(existing = null) {
+        if (AppStore.state.db.buildings.length === 0) {
+          UI.toast('ابتدا یک ساختمان ثبت کنید.', 'warning');
+          return;
+        }
+        const bOpts = AppStore.state.db.buildings.map(b => ({ v: b.id, l: b.name }));
+        const defaultB = existing?.buildingId || (AppStore.state.settings.activeBuildingId !== 'ALL' ? AppStore.state.settings.activeBuildingId : bOpts[0].v);
+
+        const form = ModiraUtils.el('div', { class: 'form-grid' });
+        const fBld = UI.createSelect('ساختمان مرتبط', 'aBld', bOpts, defaultB, true);
+        const fName = UI.createField('نام حساب یا صندوق', 'text', 'aName', existing?.name || '', true, 'مثلاً: حساب جاری بانک ملی');
+        const fType = UI.createSelect('نوع حساب', 'aType', ['بانکی', 'صندوق نقدی'], existing?.type || 'بانکی');
+        const fBank = UI.createField('نام بانک', 'text', 'aBank', existing?.bank || '');
+        const fAccNo = UI.createField('شماره حساب یا شبا', 'text', 'aAccNo', existing?.accountNumber || '');
+        const fCard = UI.createField('شماره کارت (اختیاری)', 'text', 'aCard', existing?.cardNumber || '');
+        const fOwner = UI.createField('نام صاحب حساب', 'text', 'aOwner', existing?.ownerName || '');
+        const fInit = UI.createField('موجودی اولیه', 'number', 'aInit', existing?.initialBalance ?? 0);
+        const fDate = UI.createField('تاریخ موجودی اولیه', 'text', 'aDate', existing?.initialDate || ModiraUtils.todayJalali());
+
+        form.append(fBld.wrap, fName.wrap, fType.wrap, fBank.wrap, fAccNo.wrap, fCard.wrap, fOwner.wrap, fInit.wrap, fDate.wrap);
+
+        const saveBtn = ModiraUtils.el('button', {
+          class: 'btn btn-teal',
+          text: existing ? 'ذخیره تغییرات' : 'ایجاد حساب',
+          onClick: () => {
+            const name = fName.input.value.trim();
+            if (!name) { fName.err.textContent = 'نام حساب الزامی است.'; return; }
+            const data = {
+              id: existing ? existing.id : ModiraUtils.uid('acc'),
+              buildingId: fBld.input.value,
+              name,
+              type: fType.input.value,
+              bank: fBank.input.value.trim(),
+              accountNumber: ModiraUtils.toEnDigits(fAccNo.input.value.trim()),
+              cardNumber: ModiraUtils.toEnDigits(fCard.input.value.trim()),
+              ownerName: fOwner.input.value.trim(),
+              initialBalance: Math.round(Number(fInit.input.value) || 0),
+              initialDate: fDate.input.value.trim()
+            };
+            if (existing) {
+              Object.assign(existing, data);
+              UI.toast('اطلاعات حساب ویرایش شد.', 'success');
+            } else {
+              AppStore.state.db.accounts.push(data);
+              UI.toast('حساب مالی جدید ایجاد شد.', 'success');
+            }
+            AppStore.saveDb();
+            UI.closeModal();
+            UI.refreshAll();
+          }
+        });
+        UI.openModal(existing ? 'ویرایش حساب بانکی / صندوق' : 'افزودن حساب بانکی یا صندوق', form, [
+          ModiraUtils.el('button', { class: 'btn btn-outline', text: 'انصراف', onClick: () => UI.closeModal() }),
+          saveBtn
+        ]);
+      },
+
+      openTransferModal() {
+        const accounts = AppStore.filterByActiveBuilding(AppStore.state.db.accounts);
+        if (accounts.length < 2) {
+          UI.toast('برای انتقال داخلی، حداقل دو حساب در ساختمان انتخاب‌شده لازم است.', 'warning');
+          return;
+        }
+        const opts = accounts.map(a => ({ v: a.id, l: `${a.name} (${AppStore.getBuildingName(a.buildingId)})` }));
+        const form = ModiraUtils.el('div', { class: 'form-grid' });
+        const fFrom = UI.createSelect('از حساب مبدأ', 'trFrom', opts, opts[0].v);
+        const fTo = UI.createSelect('به حساب مقصد', 'trTo', opts, opts[1].v);
+        const fAmt = UI.createField('مبلغ انتقال', 'number', 'trAmt', '', true);
+        const fDate = UI.createField('تاریخ انتقال', 'text', 'trDate', ModiraUtils.todayJalali());
+        const fDesc = UI.createField('شرح انتقال', 'text', 'trDesc', 'انتقال بین حساب‌های داخلی ساختمان');
+        form.append(fFrom.wrap, fTo.wrap, fAmt.wrap, fDate.wrap, fDesc.wrap);
+
+        const saveBtn = ModiraUtils.el('button', {
+          class: 'btn btn-teal',
+          text: 'ثبت انتقال داخلی',
+          onClick: () => {
+            const amt = Math.round(Number(fAmt.input.value) || 0);
+            if (fFrom.input.value === fTo.input.value) { UI.toast('حساب مبدأ و مقصد نباید یکسان باشند.', 'error'); return; }
+            if (amt <= 0) { fAmt.err.textContent = 'مبلغ انتقال معتبر وارد کنید.'; return; }
+            const srcAcc = accounts.find(a => a.id === fFrom.input.value);
+            AppStore.state.db.transactions.push({
+              id: ModiraUtils.uid('trx'),
+              buildingId: srcAcc.buildingId,
+              type: 'transfer',
+              category: 'انتقال داخلی',
+              fromAccountId: fFrom.input.value,
+              toAccountId: fTo.input.value,
+              amount: amt,
+              date: fDate.input.value.trim(),
+              desc: fDesc.input.value.trim(),
+              status: 'confirmed'
+            });
+            AppStore.saveDb();
+            UI.closeModal();
+            UI.refreshAll();
+            UI.toast('انتقال بین حساب‌ها ثبت شد (بدون اثر درآمدی/هزینه‌ای).', 'success');
+          }
+        });
+        UI.openModal('انتقال وجه بین حساب‌های داخلی', form, [
+          ModiraUtils.el('button', { class: 'btn btn-outline', text: 'انصراف', onClick: () => UI.closeModal() }),
+          saveBtn
+        ]);
+      },
+
+      // ۷. فرم هزینه‌ها و فاکتورها
+      openExpenseModal(existing = null) {
+        if (AppStore.state.db.buildings.length === 0) {
+          UI.toast('ابتدا یک ساختمان ثبت کنید.', 'warning');
+          return;
+        }
+        if (!existing) {
+          const check = AppStore.canCreateCountableRecord();
+          if (!check.allowed) { UI.toast(check.message, 'error'); return; }
+        }
+        const bOpts = AppStore.state.db.buildings.map(b => ({ v: b.id, l: b.name }));
+        const defaultB = existing?.buildingId || (AppStore.state.settings.activeBuildingId !== 'ALL' ? AppStore.state.settings.activeBuildingId : bOpts[0].v);
+        const cats = ['نظافت', 'نگهبانی', 'آسانسور', 'تأسیسات', 'آب', 'برق', 'گاز', 'تعمیرات', 'بیمه', 'خدمات عمومی', 'فضای سبز', 'سایر'];
+
+        const form = ModiraUtils.el('div', { class: 'form-grid' });
+        const fBld = UI.createSelect('ساختمان', 'eBld', bOpts, defaultB, true);
+        const fTitle = UI.createField('عنوان هزینه', 'text', 'eTitle', existing?.title || '', true);
+        const fCat = UI.createSelect('دسته‌بندی', 'eCat', cats, existing?.category || 'نظافت');
+        const fAmt = UI.createField('مبلغ هزینه', 'number', 'eAmt', existing?.amount || '', true);
+        const fDate = UI.createField('تاریخ فاکتور / هزینه', 'text', 'eDate', existing?.date || ModiraUtils.todayJalali());
+        const fVendor = UI.createField('نام فروشنده یا پیمانکار', 'text', 'eVendor', existing?.vendor || '');
+        const fInv = UI.createField('شماره فاکتور', 'text', 'eInv', existing?.invoiceNo || '');
+        const fAcc = UI.createSelect('حساب پرداخت‌کننده', 'eAcc', [{ v: '', l: 'بدون کسر مستقیم از حساب' }], existing?.accountId || '');
+        const fPaid = UI.createSelect('وضعیت پرداخت', 'ePaid', [{ v: 'paid', l: 'پرداخت‌شده' }, { v: 'unpaid', l: 'بدهی به فروشنده' }], existing?.paidStatus || 'paid');
+        const fFile = UI.createField('پیوست تصویر/فایل فاکتور (اختیاری)', 'file', 'eFile', '');
+        const fDesc = UI.createField('توضیحات', 'text', 'eDesc', existing?.desc || '');
+        fDesc.wrap.classList.add('full');
+
+        const updateAccs = () => {
+          fAcc.input.textContent = '';
+          fAcc.input.appendChild(ModiraUtils.el('option', { value: '', text: 'بدون کسر مستقیم از حساب' }));
+          AppStore.state.db.accounts.filter(a => a.buildingId === fBld.input.value).forEach(a => {
+            const o = ModiraUtils.el('option', { value: a.id, text: a.name });
+            if (existing?.accountId === a.id) o.selected = true;
+            fAcc.input.appendChild(o);
+          });
+        };
+        fBld.input.addEventListener('change', updateAccs);
+        updateAccs();
+
+        form.append(fBld.wrap, fTitle.wrap, fCat.wrap, fAmt.wrap, fDate.wrap, fVendor.wrap, fInv.wrap, fAcc.wrap, fPaid.wrap, fFile.wrap, fDesc.wrap);
+
+        const saveBtn = ModiraUtils.el('button', {
+          class: 'btn btn-teal',
+          text: existing ? 'ذخیره تغییرات' : 'ثبت هزینه',
+          onClick: () => {
+            const title = fTitle.input.value.trim();
+            const amount = Math.round(Number(fAmt.input.value) || 0);
+            if (!title) { fTitle.err.textContent = 'عنوان هزینه الزامی است.'; return; }
+            if (amount <= 0) { fAmt.err.textContent = 'مبلغ معتبر وارد کنید.'; return; }
+
+            const fileObj = fFile.input.files && fFile.input.files[0];
+            const data = {
+              id: existing ? existing.id : ModiraUtils.uid('exp'),
+              isSample: existing ? existing.isSample : false,
+              buildingId: fBld.input.value,
+              title,
+              category: fCat.input.value,
+              amount,
+              date: fDate.input.value.trim(),
+              vendor: fVendor.input.value.trim(),
+              invoiceNo: ModiraUtils.toEnDigits(fInv.input.value.trim()),
+              accountId: fAcc.input.value || null,
+              paidStatus: fPaid.input.value,
+              approved: true,
+              attachmentName: fileObj ? fileObj.name : (existing?.attachmentName || ''),
+              desc: fDesc.input.value.trim()
+            };
+
+            if (existing) {
+              Object.assign(existing, data);
+              UI.toast('هزینه ویرایش شد.', 'success');
+            } else {
+              AppStore.state.db.expenses.push(data);
+              AppStore.consumeQuota(1, `ثبت هزینه: ${title}`);
+              // اگر پرداخت‌شده باشد و حساب انتخاب شده باشد، خروجی در تراکنش ثبت شود
+              if (data.paidStatus === 'paid' && data.accountId) {
+                AppStore.state.db.transactions.push({
+                  id: ModiraUtils.uid('trx'),
+                  buildingId: data.buildingId,
+                  type: 'payment',
+                  category: data.category,
+                  amount: data.amount,
+                  date: data.date,
+                  paymentMethod: 'از حساب هزینه',
+                  accountId: data.accountId,
+                  desc: `پرداخت بابت هزینه: ${data.title}`,
+                  status: 'confirmed'
+                });
+              }
+              UI.toast('هزینه جدید ثبت شد.', 'success');
+            }
+            AppStore.saveDb();
+            UI.closeModal();
+            UI.refreshAll();
+          }
+        });
+
+        UI.openModal(existing ? 'ویرایش هزینه' : 'ثبت هزینه و فاکتور جدید', form, [
+          ModiraUtils.el('button', { class: 'btn btn-outline', text: 'انصراف', onClick: () => UI.closeModal() }),
+          saveBtn
+        ]);
+      },
+
+      // ۸. فرم ثبت سند حسابداری دوطرفه با کنترل تراز
+      openJournalModal() {
+        if (AppStore.state.db.buildings.length === 0) {
+          UI.toast('ابتدا یک ساختمان ثبت کنید.', 'warning');
+          return;
+        }
+        const check = AppStore.canCreateCountableRecord();
+        if (!check.allowed) { UI.toast(check.message, 'error'); return; }
+
+        const bOpts = AppStore.state.db.buildings.map(b => ({ v: b.id, l: b.name }));
+        const coaOpts = AppStore.state.db.chartOfAccounts.map(c => ({ v: c.code, l: `${ModiraUtils.toFaDigits(c.code)} - ${c.name}` }));
+
+        const wrap = ModiraUtils.el('div');
+        const headGrid = ModiraUtils.el('div', { class: 'form-grid' });
+        const fBld = UI.createSelect('ساختمان', 'jBld', bOpts, bOpts[0].v);
+        const fDate = UI.createField('تاریخ سند', 'text', 'jDate', ModiraUtils.todayJalali());
+        const fDesc = UI.createField('شرح کلی سند حسابداری', 'text', 'jDesc', '', true);
+        headGrid.append(fBld.wrap, fDate.wrap, fDesc.wrap);
+        wrap.appendChild(headGrid);
+
+        // ردیف‌های سند (در سهمیه پلن رایگان محاسبه نمی‌شوند)
+        const lines = [
+          { code: '1020', desc: '', debit: 0, credit: 0 },
+          { code: '4010', desc: '', debit: 0, credit: 0 }
+        ];
+
+        const linesBox = ModiraUtils.el('div', { style: 'margin-top:12px' });
+        const balanceInfo = ModiraUtils.el('div', { class: 'alert-box info', style: 'margin-top:10px' });
+
+        const updateBalance = () => {
+          const sumD = lines.reduce((s, l) => s + (Number(l.debit) || 0), 0);
+          const sumC = lines.reduce((s, l) => s + (Number(l.credit) || 0), 0);
+          const diff = sumD - sumC;
+          balanceInfo.className = `alert-box ${diff === 0 && sumD > 0 ? 'info' : 'warning'}`;
+          balanceInfo.textContent = `جمع بدهکار: ${ModiraUtils.formatMoney(sumD)} | جمع بستانکار: ${ModiraUtils.formatMoney(sumC)} | اختلاف تراز: ${ModiraUtils.formatMoney(Math.abs(diff))}`;
+        };
+
+        const renderLines = () => {
+          linesBox.textContent = '';
+          const tblWrap = ModiraUtils.el('div', { class: 'table-wrap' });
+          const tbl = ModiraUtils.el('table');
+          tbl.appendChild(ModiraUtils.el('thead', {}, ModiraUtils.el('tr', {}, [
+            ModiraUtils.el('th', { text: 'سرفصل حساب' }),
+            ModiraUtils.el('th', { text: 'شرح ردیف' }),
+            ModiraUtils.el('th', { text: 'بدهکار' }),
+            ModiraUtils.el('th', { text: 'بستانکار' }),
+            ModiraUtils.el('th', { text: 'حذف' })
+          ])));
+          const tbody = ModiraUtils.el('tbody');
+          lines.forEach((ln, idx) => {
+            const sel = ModiraUtils.el('select', {
+              onChange: (e) => { ln.code = e.target.value; }
+            });
+            coaOpts.forEach(o => {
+              const op = ModiraUtils.el('option', { value: o.v, text: o.l });
+              if (o.v === ln.code) op.selected = true;
+              sel.appendChild(op);
+            });
+            const dInp = ModiraUtils.el('input', { type: 'text', value: ln.desc, onInput: (e) => { ln.desc = e.target.value; } });
+            const debInp = ModiraUtils.el('input', {
+              type: 'number', value: ln.debit, style: 'min-width:100px',
+              onInput: (e) => { ln.debit = Math.round(Number(e.target.value) || 0); updateBalance(); }
+            });
+            const credInp = ModiraUtils.el('input', {
+              type: 'number', value: ln.credit, style: 'min-width:100px',
+              onInput: (e) => { ln.credit = Math.round(Number(e.target.value) || 0); updateBalance(); }
+            });
+            const delBtn = ModiraUtils.el('button', {
+              class: 'btn btn-outline btn-sm', text: '✕',
+              onClick: () => { if (lines.length > 2) { lines.splice(idx, 1); renderLines(); } }
+            });
+            tbody.appendChild(ModiraUtils.el('tr', {}, [
+              ModiraUtils.el('td', {}, sel),
+              ModiraUtils.el('td', {}, dInp),
+              ModiraUtils.el('td', {}, debInp),
+              ModiraUtils.el('td', {}, credInp),
+              ModiraUtils.el('td', {}, delBtn)
+            ]));
+          });
+          tbl.appendChild(tbody);
+          tblWrap.appendChild(tbl);
+          linesBox.appendChild(tblWrap);
+          updateBalance();
+        };
+
+        renderLines();
+        const addLineBtn = ModiraUtils.el('button', {
+          class: 'btn btn-outline btn-sm',
+          style: 'margin-top:8px',
+          text: '+ افزودن ردیف سند (بدون مصرف سهمیه)',
+          onClick: () => { lines.push({ code: '5010', desc: '', debit: 0, credit: 0 }); renderLines(); }
+        });
+
+        wrap.append(linesBox, addLineBtn, balanceInfo);
+
+        const saveBtn = ModiraUtils.el('button', {
+          class: 'btn btn-teal',
+          text: 'تأیید و ثبت سند تراز',
+          onClick: () => {
+            const desc = fDesc.input.value.trim();
+            if (!desc) { fDesc.err.textContent = 'شرح سند الزامی است.'; return; }
+            const sumD = lines.reduce((s, l) => s + (Number(l.debit) || 0), 0);
+            const sumC = lines.reduce((s, l) => s + (Number(l.credit) || 0), 0);
+            if (sumD <= 0 || sumD !== sumC) {
+              UI.toast('سند نامتوازن است! مجموع بدهکار و بستانکار باید برابر و بزرگ‌تر از صفر باشد.', 'error');
+              return;
+            }
+            AppStore.state.db.journalEntries.push({
+              id: ModiraUtils.uid('jrn'),
+              number: AppStore.state.db.journalEntries.length + 1,
+              buildingId: fBld.input.value,
+              date: fDate.input.value.trim(),
+              desc,
+              status: 'confirmed',
+              lines: lines.map(l => ({ ...l }))
+            });
+            // فقط خود سند مستقل ۱ سهمیه مصرف می‌کند، نه ردیف‌های جزئی آن
+            AppStore.consumeQuota(1, `ثبت سند حسابداری: ${desc}`);
+            AppStore.saveDb();
+            UI.closeModal();
+            UI.refreshAll();
+            UI.toast('سند حسابداری تراز با موفقیت ثبت شد.', 'success');
+          }
+        });
+
+        UI.openModal('ثبت سند حسابداری جدید', wrap, [
+          ModiraUtils.el('button', { class: 'btn btn-outline', text: 'انصراف', onClick: () => UI.closeModal() }),
+          saveBtn
+        ]);
+      },
+
+      // فرم عمومی برای اطلاعیه‌ها، وظایف، تعمیرات، اسناد و دارایی‌ها
+      openGenericEntityModal(entityType) {
+        const bOpts = AppStore.state.db.buildings.map(b => ({ v: b.id, l: b.name }));
+        if (bOpts.length === 0) { UI.toast('ابتدا یک ساختمان ثبت کنید.', 'warning'); return; }
+        const defaultB = AppStore.state.settings.activeBuildingId !== 'ALL' ? AppStore.state.settings.activeBuildingId : bOpts[0].v;
+
+        // بررسی سهمیه برای رکوردهای قابل‌شمارش
+        if (['task', 'repair', 'document', 'asset'].includes(entityType)) {
+          const check = AppStore.canCreateCountableRecord();
+          if (!check.allowed) { UI.toast(check.message, 'error'); return; }
+        }
+
+        const form = ModiraUtils.el('div', { class: 'form-grid' });
+        const fBld = UI.createSelect('ساختمان', 'gBld', bOpts, defaultB);
+        const fTitle = UI.createField('عنوان', 'text', 'gTitle', '', true);
+        form.append(fBld.wrap, fTitle.wrap);
+
+        let extra = {};
+        if (entityType === 'notice') {
+          extra.cat = UI.createSelect('دسته‌بندی پیام', 'gCat', ['اطلاعیه عمومی', 'شارژ و مالی', 'تعمیرات و قطعی', 'جلسه مجمع'], 'اطلاعیه عمومی');
+          extra.audience = UI.createSelect('گروه مخاطبان', 'gAud', ['تمام ساکنان و مالکان', 'فقط مالکان', 'فقط مستأجران'], 'تمام ساکنان و مالکان');
+          extra.body = UI.createField('متن اطلاعیه', 'text', 'gBody', '', true);
+          extra.body.wrap.classList.add('full');
+          form.append(extra.cat.wrap, extra.audience.wrap, extra.body.wrap);
+        } else if (entityType === 'task') {
+          extra.assignee = UI.createField('مسئول انجام', 'text', 'gAss', 'مدیر ساختمان');
+          extra.due = UI.createField('تاریخ سررسید', 'text', 'gDue', ModiraUtils.todayJalali());
+          extra.prio = UI.createSelect('اولویت', 'gPrio', ['عادی', 'مهم', 'فوری'], 'مهم');
+          extra.desc = UI.createField('شرح وظیفه', 'text', 'gDesc', '');
+          form.append(extra.assignee.wrap, extra.due.wrap, extra.prio.wrap, extra.desc.wrap);
+        } else if (entityType === 'repair') {
+          extra.cat = UI.createSelect('دسته‌بندی خرابی', 'gCat', ['آسانسور', 'تأسیسات', 'برق', 'آب', 'گاز', 'نظافت', 'مشاعات', 'سایر'], 'تأسیسات');
+          extra.reqName = UI.createField('درخواست‌کننده', 'text', 'gReq', '');
+          extra.prio = UI.createSelect('اولویت', 'gPrio', ['عادی', 'بالا', 'اضطراری'], 'بالا');
+          extra.est = UI.createField('هزینه احتمالی', 'number', 'gEst', 0);
+          extra.desc = UI.createField('شرح مشکل', 'text', 'gDesc', '', true);
+          extra.desc.wrap.classList.add('full');
+          form.append(extra.cat.wrap, extra.reqName.wrap, extra.prio.wrap, extra.est.wrap, extra.desc.wrap);
+        } else if (entityType === 'document') {
+          extra.cat = UI.createSelect('دسته‌بندی سند', 'gCat', ['قرارداد', 'فاکتور', 'رسید', 'بیمه', 'صورت‌جلسه', 'مجوز', 'سایر'], 'قرارداد');
+          extra.date = UI.createField('تاریخ سند', 'text', 'gDate', ModiraUtils.todayJalali());
+          extra.file = UI.createField('انتخاب فایل محلی', 'file', 'gFile', '');
+          extra.desc = UI.createField('توضیحات', 'text', 'gDesc', '');
+          form.append(extra.cat.wrap, extra.date.wrap, extra.file.wrap, extra.desc.wrap);
+        } else if (entityType === 'asset') {
+          extra.cat = UI.createSelect('دسته‌بندی تجهیز', 'gCat', ['آسانسور', 'پمپ آب', 'موتورخانه', 'دوربین مداربسته', 'تجهیزات آتش‌نشانی', 'درب اتوماتیک', 'تجهیزات روشنایی', 'تجهیزات عمومی'], 'آسانسور');
+          extra.code = UI.createField('کد اموال', 'text', 'gCode', `AST-${AppStore.state.db.assets.length + 1}`);
+          extra.buyDate = UI.createField('تاریخ خرید', 'text', 'gBDate', ModiraUtils.todayJalali());
+          extra.cost = UI.createField('مبلغ خرید', 'number', 'gCost', 0);
+          extra.warranty = UI.createField('وضعیت گارانتی', 'text', 'gWar', 'دارای گارانتی');
+          extra.loc = UI.createField('محل استقرار', 'text', 'gLoc', 'مشاعات');
+          form.append(extra.cat.wrap, extra.code.wrap, extra.buyDate.wrap, extra.cost.wrap, extra.warranty.wrap, extra.loc.wrap);
+        }
+
+        const titlesMap = {
+          notice: 'ثبت اطلاعیه داخلی جدید',
+          task: 'افزودن وظیفه و یادآوری',
+          repair: 'ثبت درخواست تعمیرات',
+          document: 'ثبت سند و مدرک جدید',
+          asset: 'ثبت دارایی و تجهیزات ساختمان'
+        };
+
+        const saveBtn = ModiraUtils.el('button', {
+          class: 'btn btn-teal',
+          text: 'ذخیره اطلاعات',
+          onClick: () => {
+            const title = fTitle.input.value.trim();
+            if (!title) { fTitle.err.textContent = 'عنوان الزامی است.'; return; }
+            const today = ModiraUtils.todayJalali();
+
+            if (entityType === 'notice') {
+              AppStore.state.db.notices.unshift({
+                id: ModiraUtils.uid('ntc'), buildingId: fBld.input.value, title,
+                category: extra.cat.input.value, audience: extra.audience.input.value,
+                body: extra.body.input.value.trim(), date: today, status: 'منتشرشده در پنل محلی'
+              });
+            } else if (entityType === 'task') {
+              AppStore.state.db.tasks.unshift({
+                id: ModiraUtils.uid('tsk'), buildingId: fBld.input.value, title,
+                assignee: extra.assignee.input.value.trim(), createdAt: today,
+                dueDate: extra.due.input.value.trim(), priority: extra.prio.input.value,
+                desc: extra.desc.input.value.trim(), status: 'در حال انجام'
+              });
+              AppStore.consumeQuota(1, `ایجاد وظیفه: ${title}`);
+            } else if (entityType === 'repair') {
+              AppStore.state.db.repairs.unshift({
+                id: ModiraUtils.uid('rep'), buildingId: fBld.input.value, title,
+                category: extra.cat.input.value, requester: extra.reqName.input.value.trim() || 'مدیر',
+                priority: extra.prio.input.value, estCost: Number(extra.est.input.value) || 0,
+                finalCost: 0, desc: extra.desc.input.value.trim(), createdAt: today,
+                status: 'جدید', history: [{ date: today, note: 'ثبت درخواست' }]
+              });
+              AppStore.consumeQuota(1, `ثبت درخواست تعمیرات: ${title}`);
+            } else if (entityType === 'document') {
+              const fObj = extra.file.input.files && extra.file.input.files[0];
+              AppStore.state.db.documents.unshift({
+                id: ModiraUtils.uid('doc'), buildingId: fBld.input.value, title,
+                category: extra.cat.input.value, date: extra.date.input.value.trim(),
+                fileName: fObj ? fObj.name : 'بدون فایل پیوست', desc: extra.desc.input.value.trim()
+              });
+              AppStore.consumeQuota(1, `ثبت سند: ${title}`);
+            } else if (entityType === 'asset') {
+              AppStore.state.db.assets.unshift({
+                id: ModiraUtils.uid('ast'), buildingId: fBld.input.value, title,
+                category: extra.cat.input.value, code: extra.code.input.value.trim(),
+                buyDate: extra.buyDate.input.value.trim(), cost: Number(extra.cost.input.value) || 0,
+                warranty: extra.warranty.input.value.trim(), location: extra.loc.input.value.trim(),
+                status: 'سالم و فعال'
+              });
+              AppStore.consumeQuota(1, `ثبت دارایی: ${title}`);
+            }
+
+            AppStore.saveDb();
+            UI.closeModal();
+            UI.refreshAll();
+            UI.toast('اطلاعات با موفقیت ثبت شد.', 'success');
+          }
+        });
+
+        UI.openModal(titlesMap[entityType], form, [
+          ModiraUtils.el('button', { class: 'btn btn-outline', text: 'انصراف', onClick: () => UI.closeModal() }),
+          saveBtn
+        ]);
+      }
+    };
+
+    /* ==========================================================================
+       بخش ۶: رندرکننده‌های صفحات ۱۷گانه برنامه (Pages)
+       ========================================================================== */
+    const Pages = {
+      // صفحه ۱: داشبورد جامع
+      dashboard(root) {
+        const db = AppStore.state.db;
+        const activeB = AppStore.state.settings.activeBuildingId;
+        const buildings = activeB === 'ALL' ? db.buildings : db.buildings.filter(b => b.id === activeB);
+        const units = AppStore.filterByActiveBuilding(db.units);
+        const charges = AppStore.filterByActiveBuilding(db.charges);
+        const transactions = AppStore.filterByActiveBuilding(db.transactions).filter(t => t.status !== 'cancelled');
+        const expenses = AppStore.filterByActiveBuilding(db.expenses);
+        const accounts = AppStore.filterByActiveBuilding(db.accounts);
+        const repairs = AppStore.filterByActiveBuilding(db.repairs);
+
+        const totalCharged = charges.reduce((s, c) => s + (Number(c.totalAmount) || 0), 0);
+        const totalReceipts = transactions.filter(t => t.type === 'receipt').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const totalExpenses = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const totalUnitDebt = units.reduce((s, u) => s + Math.max(0, AppStore.getUnitBalance(u.id).balance), 0);
+        const totalBankCash = accounts.reduce((s, a) => s + AppStore.getAccountBalance(a.id), 0);
+        const openRepairs = repairs.filter(r => r.status !== 'انجام‌شده' && r.status !== 'ردشده').length;
+
+        // هدر و میانبرهای عملیات سریع
+        const headerCard = ModiraUtils.el('div', { class: 'card' }, [
+          ModiraUtils.el('div', { class: 'card-header' }, [
+            ModiraUtils.el('div', {}, [
+              ModiraUtils.el('h1', { class: 'card-title', text: `داشبورد مدیریتی — ${activeB === 'ALL' ? 'نمای کلی تمام ساختمان‌ها' : AppStore.getBuildingName(activeB)}` }),
+              ModiraUtils.el('div', { style: 'font-size:12px;color:var(--text-muted)', text: 'تمام ارقام زیر به‌صورت لحظه‌ای از داده‌های ثبت‌شده محاسبه می‌شوند.' })
+            ]),
+            ModiraUtils.el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px' }, [
+              ModiraUtils.el('button', { class: 'btn btn-primary btn-sm', text: '+ ساختمان', onClick: () => Forms.openBuildingModal() }),
+              ModiraUtils.el('button', { class: 'btn btn-outline btn-sm', text: '+ واحد', onClick: () => Forms.openUnitModal() }),
+              ModiraUtils.el('button', { class: 'btn btn-teal btn-sm', text: '+ صدور شارژ', onClick: () => Forms.openChargeModal() }),
+              ModiraUtils.el('button', { class: 'btn btn-outline btn-sm', text: '+ دریافت', onClick: () => Forms.openTransactionModal('receipt') }),
+              ModiraUtils.el('button', { class: 'btn btn-outline btn-sm', text: '+ هزینه', onClick: () => Forms.openExpenseModal() }),
+              ModiraUtils.el('button', { class: 'btn btn-outline btn-sm', text: '+ تعمیرات', onClick: () => Forms.openGenericEntityModal('repair') })
+            ])
+          ])
+        ]);
+
+        // اگر هیچ ساختمانی ثبت نشده باشد، دعوت به بارگذاری داده نمونه با اجازه صریح کاربر
+        if (db.buildings.length === 0) {
+          headerCard.appendChild(ModiraUtils.el('div', { class: 'alert-box info' }, [
+            ModiraUtils.el('div', { style: 'flex:1' }, [
+              ModiraUtils.el('strong', { text: 'محیط کاری شما در حال حاضر خالی است. ' }),
+              ModiraUtils.el('span', { text: 'می‌توانید با دکمه «+ ساختمان» اطلاعات واقعی خود را وارد کنید یا برای بررسی سریع امکانات، داده‌های نمونه مجزا را بارگذاری نمایید.' })
+            ]),
+            ModiraUtils.el('button', { class: 'btn btn-teal btn-sm', text: 'بارگذاری داده نمونه', onClick: () => AppStore.loadSampleData() })
+          ]));
+        }
+        root.appendChild(headerCard);
+
+        // کارت‌های شاخص کلیدی (KPI)
+        const kpis = [
+          { label: 'تعداد ساختمان‌ها', val: ModiraUtils.toFaDigits(buildings.length), sub: 'ساختمان‌های تحت پوشش', cls: '' },
+          { label: 'تعداد واحدها', val: ModiraUtils.toFaDigits(units.length), sub: 'واحدهای ثبت‌شده', cls: '' },
+          { label: 'مجموع شارژ صادرشده', val: ModiraUtils.formatMoney(totalCharged), sub: 'کل دوره‌های شارژ', cls: 'gold' },
+          { label: 'مجموع دریافت‌ها', val: ModiraUtils.formatMoney(totalReceipts), sub: 'وجوه واریزی ثبت‌شده', cls: 'success' },
+          { label: 'مجموع هزینه‌ها', val: ModiraUtils.formatMoney(totalExpenses), sub: 'فاکتورها و مخارج', cls: 'danger' },
+          { label: 'مانده بدهی واحدها', val: ModiraUtils.formatMoney(totalUnitDebt), sub: 'مطالبات معوق از واحدها', cls: 'danger' },
+          { label: 'موجودی بانک و صندوق', val: ModiraUtils.formatMoney(totalBankCash), sub: `${ModiraUtils.toFaDigits(accounts.length)} حساب فعال`, cls: 'success' },
+          { label: 'تعمیرات باز', val: ModiraUtils.toFaDigits(openRepairs), sub: 'درخواست‌های در جریان', cls: 'gold' }
+        ];
+
+        const kpiGrid = ModiraUtils.el('div', { class: 'kpi-grid' });
+        kpis.forEach(k => {
+          kpiGrid.appendChild(ModiraUtils.el('div', { class: `kpi-card ${k.cls}` }, [
+            ModiraUtils.el('div', { class: 'kpi-label', text: k.label }),
+            ModiraUtils.el('div', { class: 'kpi-value', text: k.val }),
+            ModiraUtils.el('div', { class: 'kpi-sub', text: k.sub })
+          ]));
+        });
+        root.appendChild(kpiGrid);
+
+        // نمودارهای تحلیلی داشبورد
+        const collectionPct = totalCharged > 0 ? Math.min(100, Math.round((totalReceipts / totalCharged) * 100)) : 0;
+        const maxFlow = Math.max(totalReceipts, totalExpenses, 1);
+
+        const charts = ModiraUtils.el('div', { class: 'chart-grid' }, [
+          ModiraUtils.el('div', { class: 'card' }, [
+            ModiraUtils.el('h2', { class: 'card-title', text: 'مقایسه دریافت‌ها و هزینه‌ها', style: 'margin-bottom:14px' }),
+            this.buildProgressBar('مجموع دریافت‌ها', ModiraUtils.formatMoney(totalReceipts), (totalReceipts / maxFlow) * 100, 'var(--success)'),
+            this.buildProgressBar('مجموع هزینه‌ها', ModiraUtils.formatMoney(totalExpenses), (totalExpenses / maxFlow) * 100, 'var(--danger)'),
+            this.buildProgressBar('درصد وصول شارژ صادرشده', `${ModiraUtils.toFaDigits(collectionPct)}٪`, collectionPct, 'var(--teal)')
+          ]),
+          ModiraUtils.el('div', { class: 'card' }, [
+            ModiraUtils.el('h2', { class: 'card-title', text: 'بدهکاران مهم واحدها', style: 'margin-bottom:12px' }),
+            (() => {
+              const debtors = units
+                .map(u => ({ unit: u, bal: AppStore.getUnitBalance(u.id).balance }))
+                .filter(x => x.bal > 0)
+                .sort((a, b) => b.bal - a.bal)
+                .slice(0, 4);
+              if (debtors.length === 0) {
+                return ModiraUtils.el('div', { style: 'color:var(--text-muted);font-size:13px', text: 'در حال حاضر هیچ واحد بدهکاری ثبت نشده است.' });
+              }
+              const list = ModiraUtils.el('div');
+              debtors.forEach(d => {
+                list.appendChild(ModiraUtils.el('div', {
+                  style: 'display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-color)'
+                }, [
+                  ModiraUtils.el('span', { text: `واحد ${ModiraUtils.toFaDigits(d.unit.number)} (${d.unit.ownerName || 'بدون نام مالک'})` }),
+                  ModiraUtils.el('strong', { style: 'color:var(--danger)', text: ModiraUtils.formatMoney(d.bal) })
+                ]));
+              });
+              return list;
+            })()
+          ])
+        ]);
+        root.appendChild(charts);
+
+        // آخرین تراکنش‌ها و تعمیرات باز
+        const bottomGrid = ModiraUtils.el('div', { class: 'chart-grid' }, [
+          ModiraUtils.el('div', { class: 'card' }, [
+            ModiraUtils.el('h2', { class: 'card-title', text: 'آخرین تراکنش‌های مالی', style: 'margin-bottom:10px' }),
+            transactions.length === 0
+              ? ModiraUtils.el('p', { style: 'color:var(--text-muted)', text: 'تراکنشی ثبت نشده است.' })
+              : ModiraUtils.el('div', {}, transactions.slice(-4).reverse().map(t =>
+                  ModiraUtils.el('div', { style: 'display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border-color);font-size:13px' }, [
+                    ModiraUtils.el('span', { text: `${t.type === 'receipt' ? 'دریافت' : (t.type === 'payment' ? 'پرداخت' : 'انتقال')} — ${t.category}` }),
+                    ModiraUtils.el('strong', { style: `color:${t.type === 'receipt' ? 'var(--success)' : 'var(--danger)'}`, text: ModiraUtils.formatMoney(t.amount) })
+                  ])
+                ))
+          ]),
+          ModiraUtils.el('div', { class: 'card' }, [
+            ModiraUtils.el('h2', { class: 'card-title', text: 'یادآوری‌ها و وظایف نزدیک', style: 'margin-bottom:10px' }),
+            AppStore.filterByActiveBuilding(db.tasks).length === 0
+              ? ModiraUtils.el('p', { style: 'color:var(--text-muted)', text: 'وظیفه ثبت‌شده‌ای وجود ندارد.' })
+              : ModiraUtils.el('div', {}, AppStore.filterByActiveBuilding(db.tasks).slice(0, 4).map(tsk =>
+                  ModiraUtils.el('div', { style: 'display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border-color);font-size:13px' }, [
+                    ModiraUtils.el('span', { text: tsk.title }),
+                    ModiraUtils.el('span', { class: 'badge badge-warning', text: tsk.status })
+                  ])
+                ))
+          ])
+        ]);
+        root.appendChild(bottomGrid);
+      },
+
+      buildProgressBar(label, valueText, pct, color) {
+        return ModiraUtils.el('div', { class: 'bar-row' }, [
+          ModiraUtils.el('div', { class: 'bar-meta' }, [
+            ModiraUtils.el('span', { text: label }),
+            ModiraUtils.el('strong', { text: valueText })
+          ]),
+          ModiraUtils.el('div', { class: 'bar-track' }, [
+            ModiraUtils.el('div', { class: 'bar-fill', style: `width:${Math.min(100, Math.max(0, pct))}%;background:${color}` })
+          ])
+        ]);
+      },
+
+      // صفحه ۲: مدیریت ساختمان‌ها
+      buildings(root) {
+        let search = '';
+        let statusFilter = 'ALL';
+
+        const card = ModiraUtils.el('div', { class: 'card' });
+        card.appendChild(ModiraUtils.el('div', { class: 'card-header' }, [
+          ModiraUtils.el('h1', { class: 'card-title', text: 'مدیریت ساختمان‌ها' }),
+          ModiraUtils.el('button', { class: 'btn btn-teal', text: '+ افزودن ساختمان جدید', onClick: () => Forms.openBuildingModal() })
+        ]));
+
+        const toolbar = ModiraUtils.el('div', { class: 'toolbar' });
+        const sInp = ModiraUtils.el('input', { type: 'text', placeholder: 'جست‌وجو بر اساس نام یا کد ساختمان...' });
+        const stSel = ModiraUtils.el('select', {}, [
+          ModiraUtils.el('option', { value: 'ALL', text: 'همه وضعیت‌ها' }),
+          ModiraUtils.el('option', { value: 'active', text: 'فقط ساختمان‌های فعال' }),
+          ModiraUtils.el('option', { value: 'archived', text: 'آرشیوشده' })
+        ]);
+        toolbar.append(sInp, stSel);
+        card.appendChild(toolbar);
+
+        const listArea = ModiraUtils.el('div');
+        card.appendChild(listArea);
+        root.appendChild(card);
+
+        const renderList = () => {
+          listArea.textContent = '';
+          const q = ModiraUtils.normalizeFa(search);
+          const filtered = AppStore.state.db.buildings.filter(b => {
+            if (statusFilter !== 'ALL' && b.status !== statusFilter) return false;
+            if (q && !ModiraUtils.normalizeFa(b.name + ' ' + b.code).includes(q)) return false;
+            return true;
+          });
+
+          if (filtered.length === 0) {
+            listArea.appendChild(ModiraUtils.el('div', { class: 'empty-state', text: 'هیچ ساختمانی مطابق فیلتر فعلی یافت نشد.' }));
+            return;
+          }
+
+          const tblWrap = ModiraUtils.el('div', { class: 'table-wrap' });
+          const tbl = ModiraUtils.el('table');
+          tbl.appendChild(ModiraUtils.el('thead', {}, ModiraUtils.el('tr', {}, [
+            ModiraUtils.el('th', { text: 'نام ساختمان' }),
+            ModiraUtils.el('th', { text: 'نوع / طبقات' }),
+            ModiraUtils.el('th', { text: 'مدیر / تماس' }),
+            ModiraUtils.el('th', { text: 'وضعیت' }),
+            ModiraUtils.el('th', { text: 'عملیات' })
+          ])));
+          const tbody = ModiraUtils.el('tbody');
+          filtered.forEach(b => {
+            const unitCount = AppStore.state.db.units.filter(u => u.buildingId === b.id).length;
+            tbody.appendChild(ModiraUtils.el('tr', {}, [
+              ModiraUtils.el('td', {}, [
+                ModiraUtils.el('strong', { text: b.name }),
+                b.isSample ? ModiraUtils.el('span', { class: 'badge badge-gold', style: 'margin-right:6px', text: 'نمونه' }) : null,
+                ModiraUtils.el('div', { style: 'font-size:11px;color:var(--text-muted)', text: `کد: ${ModiraUtils.toFaDigits(b.code)} | واحدهای ثبت‌شده: ${ModiraUtils.toFaDigits(unitCount)}` })
+              ]),
+              ModiraUtils.el('td', { text: `${b.type} (${ModiraUtils.toFaDigits(b.floors)} طبقه)` }),
+              ModiraUtils.el('td', { text: `${b.managerName || '-'} (${ModiraUtils.toFaDigits(b.phone || '-')})` }),
+              ModiraUtils.el('td', {}, ModiraUtils.el('span', {
+                class: `badge ${b.status === 'active' ? 'badge-success' : 'badge-neutral'}`,
+                text: b.status === 'active' ? 'فعال' : 'آرشیو'
+              })),
+              ModiraUtils.el('td', {}, ModiraUtils.el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' }, [
+                ModiraUtils.el('button', {
+                  class: 'btn btn-primary btn-sm', text: 'انتخاب فعال',
+                  onClick: () => {
+                    AppStore.state.settings.activeBuildingId = b.id;
+                    AppStore.saveSettings();
+                    UI.updateBuildingSwitcher();
+                    UI.toast(`ساختمان «${b.name}» به‌عنوان ساختمان فعال انتخاب شد.`, 'success');
+                  }
+                }),
+                ModiraUtils.el('button', { class: 'btn btn-outline btn-sm', text: 'ویرایش', onClick: () => Forms.openBuildingModal(b) }),
+                ModiraUtils.el('button', {
+                  class: 'btn btn-danger btn-sm', text: 'حذف',
+                  onClick: () => {
+                    const hasDeps = AppStore.state.db.units.some(u => u.buildingId === b.id) || AppStore.state.db.transactions.some(t => t.buildingId === b.id);
+                    const msg = hasDeps
+                      ? `هشدار: ساختمان «${b.name}» دارای واحد یا سابقه مالی است. با حذف آن، اطلاعات وابسته نیز حذف می‌شوند. آیا مطمئن هستید؟`
+                      : `آیا از حذف ساختمان «${b.name}» مطمئن هستید؟`;
+                    UI.confirm(msg, () => {
+                      AppStore.state.db.buildings = AppStore.state.db.buildings.filter(x => x.id !== b.id);
+                      AppStore.state.db.units = AppStore.state.db.units.filter(x => x.buildingId !== b.id);
+                      if (AppStore.state.settings.activeBuildingId === b.id) {
+                        AppStore.state.settings.activeBuildingId = 'ALL';
+                        AppStore.saveSettings();
+                      }
+                      AppStore.saveDb();
+                      UI.refreshAll();
+                      UI.toast('ساختمان حذف شد.', 'info');
+                    });
+                  }
+                })
+              ]))
+            ]));
+          });
+          tbl.appendChild(tbody);
+          tblWrap.appendChild(tbl);
+          listArea.appendChild(tblWrap);
+        };
+
+        sInp.addEventListener('input', (e) => { search = e.target.value; renderList(); });
+        stSel.addEventListener('change', (e) => { statusFilter = e.target.value; renderList(); });
+        renderList();
+      },
+
+      // صفحه ۳ و ۴ یکپارچه با تب: واحدها و اشخاص (مالکان/مستأجران/ساکنان)
+      units(root) {
+        let tab = 'units'; // 'units' | 'people'
+        let search = '';
+        let filterVal = 'ALL';
+        let sortVal = 'num';
+
+        const card = ModiraUtils.el('div', { class: 'card' });
+        const header = ModiraUtils.el('div', { class: 'card-header' }, [
+          ModiraUtils.el('div', { style: 'display:flex;gap:8px;align-items:center' }, [
+            ModiraUtils.el('button', { id: 'tabUnitsBtn', class: 'btn btn-primary btn-sm', text: 'فهرست واحدها', onClick: () => { tab = 'units'; updateTabUI(); } }),
+            ModiraUtils.el('button', { id: 'tabPeopleBtn', class: 'btn btn-outline btn-sm', text: 'مالکان، مستأجران و ساکنان', onClick: () => { tab = 'people'; updateTabUI(); } })
+          ]),
+          ModiraUtils.el('div', { style: 'display:flex;gap:8px' }, [
+            ModiraUtils.el('button', { class: 'btn btn-teal btn-sm', text: '+ افزودن واحد', onClick: () => Forms.openUnitModal() }),
+            ModiraUtils.el('button', { class: 'btn btn-outline btn-sm', text: '+ افزودن شخص', onClick: () => Forms.openPersonModal() })
+          ])
+        ]);
+        card.appendChild(header);
+
+        const toolbar = ModiraUtils.el('div', { class: 'toolbar' });
+        const sInp = ModiraUtils.el('input', { type: 'text', placeholder: 'جست‌وجو شماره واحد، نام مالک، مستأجر یا موبایل...' });
+        const fSel = ModiraUtils.el('select', {}, [
+          ModiraUtils.el('option', { value: 'ALL', text: 'همه وضعیت‌ها' }),
+          ModiraUtils.el('option', { value: 'دارای ساکن', text: 'دارای ساکن' }),
+          ModiraUtils.el('option', { value: 'خالی', text: 'خالی' }),
+          ModiraUtils.el('option', { value: 'debtor', text: 'فقط واحدهای بدهکار' })
+        ]);
+        const sortSel = ModiraUtils.el('select', {}, [
+          ModiraUtils.el('option', { value: 'num', text: 'مرتب‌سازی: شماره واحد' }),
+          ModiraUtils.el('option', { value: 'debtDesc', text: 'بیشترین بدهی' }),
+          ModiraUtils.el('option', { value: 'areaDesc', text: 'بیشترین متراژ' })
+        ]);
+        toolbar.append(sInp, fSel, sortSel);
+        card.appendChild(toolbar);
+
+        const bodyArea = ModiraUtils.el('div');
+        card.appendChild(bodyArea);
+        root.appendChild(card);
+
+        const updateTabUI = () => {
+          document.getElementById('tabUnitsBtn').className = `btn btn-sm ${tab === 'units' ? 'btn-primary' : 'btn-outline'}`;
+          document.getElementById('tabPeopleBtn').className = `btn btn-sm ${tab === 'people' ? 'btn-primary' : 'btn-outline'}`;
+          renderBody();
+        };
+
+        const renderBody = () => {
+          bodyArea.textContent = '';
+          const q = ModiraUtils.normalizeFa(search);
+
+          if (tab === 'units') {
+            let list = AppStore.filterByActiveBuilding(AppStore.state.db.units).filter(u => {
+              if (filterVal === 'debtor' && AppStore.getUnitBalance(u.id).balance <= 0) return false;
+              if (filterVal !== 'ALL' && filterVal !== 'debtor' && u.occupancy !== filterVal) return false;
+              if (q && !ModiraUtils.normalizeFa(`${u.number} ${u.ownerName} ${u.tenantName} ${u.phone}`).includes(q)) return false;
+              return true;
+            });
+
+            if (sortVal === 'debtDesc') {
+              list.sort((a, b) => AppStore.getUnitBalance(b.id).balance - AppStore.getUnitBalance(a.id).balance);
+            } else if (sortVal === 'areaDesc') {
+              list.sort((a, b) => (Number(b.area) || 0) - (Number(a.area) || 0));
+            } else {
+              list.sort((a, b) => String(a.number).localeCompare(String(b.number), 'fa', { numeric: true }));
+            }
+
+            if (list.length === 0) {
+              bodyArea.appendChild(ModiraUtils.el('div', { class: 'empty-state', text: 'واحدی یافت نشد.' }));
+              return;
+            }
+
+            const tblWrap = ModiraUtils.el('div', { class: 'table-wrap' });
+            const tbl = ModiraUtils.el('table');
+            tbl.appendChild(ModiraUtils.el('thead', {}, ModiraUtils.el('tr', {}, [
+              ModiraUtils.el('th', { text: 'واحد / ساختمان' }),
+              ModiraUtils.el('th', { text: 'متراژ / ساکنان' }),
+              ModiraUtils.el('th', { text: 'مالک / مستأجر' }),
+              ModiraUtils.el('th', { text: 'وضعیت مالی (مانده)' }),
+              ModiraUtils.el('th', { text: 'عملیات' })
+            ])));
+            const tbody = ModiraUtils.el('tbody');
+            list.forEach(u => {
+              const fin = AppStore.getUnitBalance(u.id);
+              const balBadge = fin.balance > 0
+                ? ModiraUtils.el('span', { class: 'badge badge-danger', text: `بدهکار: ${ModiraUtils.formatMoney(fin.balance)}` })
+                : (fin.balance < 0
+                  ? ModiraUtils.el('span', { class: 'badge badge-success', text: `بستانکار: ${ModiraUtils.formatMoney(Math.abs(fin.balance))}` })
+                  : ModiraUtils.el('span', { class: 'badge badge-info', text: 'تسویه' }));
+
+              tbody.appendChild(ModiraUtils.el('tr', {}, [
+                ModiraUtils.el('td', {}, [
+                  ModiraUtils.el('strong', { text: `واحد ${ModiraUtils.toFaDigits(u.number)} (طبقه ${ModiraUtils.toFaDigits(u.floor)})` }),
+                  ModiraUtils.el('div', { style: 'font-size:11px;color:var(--text-muted)', text: AppStore.getBuildingName(u.buildingId) })
+                ]),
+                ModiraUtils.el('td', { text: `${ModiraUtils.toFaDigits(u.area)} متر | ${ModiraUtils.toFaDigits(u.residentsCount)} نفر (${u.occupancy})` }),
+                ModiraUtils.el('td', {}, [
+                  ModiraUtils.el('div', { text: `مالک: ${u.ownerName || '-'}` }),
+                  u.tenantName ? ModiraUtils.el('div', { style: 'font-size:11px;color:var(--text-muted)', text: `مستأجر: ${u.tenantName}` }) : null
+                ]),
+                ModiraUtils.el('td', {}, balBadge),
+                ModiraUtils.el('td', {}, ModiraUtils.el('div', { style: 'display:flex;gap:6px' }, [
+                  ModiraUtils.el('button', { class: 'btn btn-outline btn-sm', text: 'ویرایش', onClick: () => Forms.openUnitModal(u) }),
+                  ModiraUtils.el('button', {
+                    class: 'btn btn-danger btn-sm', text: 'حذف',
+                    onClick: () => {
+                      UI.confirm(`آیا از حذف واحد ${ModiraUtils.toFaDigits(u.number)} مطمئن هستید؟`, () => {
+                        AppStore.state.db.units = AppStore.state.db.units.filter(x => x.id !== u.id);
+                        AppStore.saveDb();
+                        renderBody();
+                        UI.toast('واحد حذف شد.', 'info');
+                      });
+                    }
+                  })
+                ]))
+              ]));
+            });
+            tbl.appendChild(tbody);
+            tblWrap.appendChild(tbl);
+            bodyArea.appendChild(tblWrap);
+          } else {
+            const people = AppStore.filterByActiveBuilding(AppStore.state.db.people).filter(p => {
+              if (q && !ModiraUtils.normalizeFa(`${p.fullName} ${p.mobile} ${p.role}`).includes(q)) return false;
+              return true;
+            });
+            if (people.length === 0) {
+              bodyArea.appendChild(ModiraUtils.el('div', { class: 'empty-state', text: 'شخصی ثبت نشده است.' }));
+              return;
+            }
+            const tblWrap = ModiraUtils.el('div', { class: 'table-wrap' });
+            const tbl = ModiraUtils.el('table');
+            tbl.appendChild(ModiraUtils.el('thead', {}, ModiraUtils.el('tr', {}, [
+              ModiraUtils.el('th', { text: 'نام و نام خانوادگی' }),
+              ModiraUtils.el('th', { text: 'نقش' }),
+              ModiraUtils.el('th', { text: 'موبایل' }),
+              ModiraUtils.el('th', { text: 'واحد مرتبط' }),
+              ModiraUtils.el('th', { text: 'دوره ارتباط' }),
+              ModiraUtils.el('th', { text: 'عملیات' })
+            ])));
+            const tbody = ModiraUtils.el('tbody');
+            people.forEach(p => {
+              tbody.appendChild(ModiraUtils.el('tr', {}, [
+                ModiraUtils.el('td', { text: p.fullName }),
+                ModiraUtils.el('td', {}, ModiraUtils.el('span', { class: 'badge badge-info', text: p.role })),
+                ModiraUtils.el('td', { text: ModiraUtils.toFaDigits(p.mobile) }),
+                ModiraUtils.el('td', { text: AppStore.getUnitLabel(p.unitId) }),
+                ModiraUtils.el('td', { text: `${ModiraUtils.toFaDigits(p.startDate)} تا ${p.endDate ? ModiraUtils.toFaDigits(p.endDate) : 'اکنون'}` }),
+                ModiraUtils.el('td', {}, ModiraUtils.el('button', { class: 'btn btn-outline btn-sm', text: 'ویرایش / ثبت پایان دوره', onClick: () => Forms.openPersonModal(p) }))
+              ]));
+            });
+            tbl.appendChild(tbody);
+            tblWrap.appendChild(tbl);
+            bodyArea.appendChild(tblWrap);
+          }
+        };
+
+        sInp.addEventListener('input', (e) => { search = e.target.value; renderBody(); });
+        fSel.addEventListener('change', (e) => { filterVal = e.target.value; renderBody(); });
+        sortSel.addEventListener('change', (e) => { sortVal = e.target.value; renderBody(); });
+        renderBody();
+      },
+
+      // صفحه ۵: مدیریت شارژ ساختمان
+      charges(root) {
+        const card = ModiraUtils.el('div', { class: 'card' });
+        card.appendChild(ModiraUtils.el('div', { class: 'card-header' }, [
+          ModiraUtils.el('h1', { class: 'card-title', text: 'مدیریت شارژ ساختمان و دوره‌های صادرشده' }),
+          ModiraUtils.el('button', { class: 'btn btn-teal', text: '+ محاسبه و صدور شارژ جدید', onClick: () => Forms.openChargeModal() })
+        ]));
+
+        const list = AppStore.filterByActiveBuilding(AppStore.state.db.charges);
+        if (list.length === 0) {
+          card.appendChild(ModiraUtils.el('div', { class: 'empty-state', text: 'هنوز دوره شارژی صادر نشده است.' }));
+          root.appendChild(card);
+          return;
+        }
+
+        const methodNames = { equal: 'مساوی', area: 'بر اساس متراژ', residents: 'تعداد ساکنان', hybrid: 'ترکیبی', custom: 'مبلغ اختصاصی' };
+        const tblWrap = ModiraUtils.el('div', { class: 'table-wrap' });
+        const tbl = ModiraUtils.el('table');
+        tbl.appendChild(ModiraUtils.el('thead', {}, ModiraUtils.el('tr', {}, [
+          ModiraUtils.el('th', { text: 'عنوان دوره' }),
+          ModiraUtils.el('th', { text: 'ساختمان' }),
+          ModiraUtils.el('th', { text: 'روش محاسبه' }),
+          ModiraUtils.el('th', { text: 'مبلغ کل' }),
+          ModiraUtils.el('th', { text: 'تاریخ صدور / سررسید' }),
+          ModiraUtils.el('th', { text: 'جزئیات واحدها' })
+        ])));
+        const tbody = ModiraUtils.el('tbody');
+        list.slice().reverse().forEach(ch => {
+          tbody.appendChild(ModiraUtils.el('tr', {}, [
+            ModiraUtils.el('td', {}, ModiraUtils.el('strong', { text: ch.title })),
+            ModiraUtils.el('td', { text: AppStore.getBuildingName(ch.buildingId) }),
+            ModiraUtils.el('td', {}, ModiraUtils.el('span', { class: 'badge badge-info', text: methodNames[ch.method] || ch.method })),
+            ModiraUtils.el('td', { text: ModiraUtils.formatMoney(ch.totalAmount) }),
+            ModiraUtils.el('td', { text: `${ModiraUtils.toFaDigits(ch.issueDate)} — سررسید: ${ModiraUtils.toFaDigits(ch.dueDate)}` }),
+            ModiraUtils.el('td', {}, ModiraUtils.el('button', {
+              class: 'btn btn-outline btn-sm', text: `مشاهده (${ModiraUtils.toFaDigits(ch.items.length)} واحد)`,
+              onClick: () => {
+                const box = ModiraUtils.el('div', { class: 'table-wrap' });
+                const t = ModiraUtils.el('table');
+                t.appendChild(ModiraUtils.el('thead', {}, ModiraUtils.el('tr', {}, [
+                  ModiraUtils.el('th', { text: 'واحد' }),
+                  ModiraUtils.el('th', { text: 'مبلغ سهم' }),
+                  ModiraUtils.el('th', { text: 'توضیح' })
+                ])));
+                const tb = ModiraUtils.el('tbody');
+                ch.items.forEach(it => {
+                  tb.appendChild(ModiraUtils.el('tr', {}, [
+                    ModiraUtils.el('td', { text: AppStore.getUnitLabel(it.unitId) }),
+                    ModiraUtils.el('td', { text: ModiraUtils.formatMoney(it.amount) }),
+                    ModiraUtils.el('td', { text: it.note || '-' })
+                  ]));
+                });
+                t.appendChild(tb);
+                box.appendChild(t);
+                UI.openModal(`جزئیات ${ch.title}`, box, [ModiraUtils.el('button', { class: 'btn btn-primary', text: 'بستن', onClick: () => UI.closeModal() })]);
+              }
+            }))
+          ]));
+        });
+        tbl.appendChild(tbody);
+        tblWrap.appendChild(tbl);
+        card.appendChild(tblWrap);
+        root.appendChild(card);
+      },
+
+      // صفحه ۶: دریافت و پرداخت
+      transactions(root) {
+        let typeFilter = 'ALL';
+        let search = '';
+
+        const card = ModiraUtils.el('div', { class: 'card' });
+        card.appendChild(ModiraUtils.el('div', { class: 'card-header' }, [
+          ModiraUtils.el('h1', { class: 'card-title', text: 'دریافت و پرداخت‌های مالی' }),
+          ModiraUtils.el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, [
+            ModiraUtils.el('button', { class: 'btn btn-teal btn-sm', text: '+ ثبت دریافت', onClick: () => Forms.openTransactionModal('receipt') }),
+            ModiraUtils.el('button', { class: 'btn btn-primary btn-sm', text: '+ ثبت پرداخت', onClick: () => Forms.openTransactionModal('payment') }),
+            ModiraUtils.el('button', {
+              class: 'btn btn-outline btn-sm', text: 'خروجی CSV',
+              onClick: () => {
+                const rows = AppStore.filterByActiveBuilding(AppStore.state.db.transactions).map(t => [
+                  t.date, t.type === 'receipt' ? 'دریافت' : (t.type === 'payment' ? 'پرداخت' : 'انتقال'),
+                  AppStore.getBuildingName(t.buildingId), AppStore.getUnitLabel(t.unitId), t.category, t.amount, t.trackingCode || '', t.desc || ''
+                ]);
+                UI.exportCSV('modira-transactions.csv', ['تاریخ', 'نوع', 'ساختمان', 'واحد', 'دسته‌بندی', 'مبلغ', 'کد پیگیری', 'شرح'], rows);
+              }
+            })
+          ])
+        ]));
+
+        const toolbar = ModiraUtils.el('div', { class: 'toolbar' });
+        const sInp = ModiraUtils.el('input', { type: 'text', placeholder: 'جست‌وجو شرح، کد پیگیری یا دسته‌بندی...' });
+        const fSel = ModiraUtils.el('select', {}, [
+          ModiraUtils.el('option', { value: 'ALL', text: 'همه تراکنش‌ها' }),
+          ModiraUtils.el('option', { value: 'receipt', text: 'فقط دریافت‌ها' }),
+          ModiraUtils.el('option', { value: 'payment', text: 'فقط پرداخت‌ها' }),
+          ModiraUtils.el('option', { value: 'transfer', text: 'انتقال بین حساب‌ها' })
+        ]);
+        toolbar.append(sInp, fSel);
+        card.appendChild(toolbar);
+
+        const area = ModiraUtils.el('div');
+        card.appendChild(area);
+        root.appendChild(card);
+
+        const render = () => {
+          area.textContent = '';
+          const q = ModiraUtils.normalizeFa(search);
+          const list = AppStore.filterByActiveBuilding(AppStore.state.db.transactions).filter(t => {
+            if (typeFilter !== 'ALL' && t.type !== typeFilter) return false;
+            if (q && !ModiraUtils.normalizeFa(`${t.category} ${t.desc} ${t.trackingCode}`).includes(q)) return false;
+            return true;
+          }).slice().reverse();
+
+          if (list.length === 0) {
+            area.appendChild(ModiraUtils.el('div', { class: 'empty-state', text: 'تراکنشی مطابق جست‌وجو یافت نشد.' }));
+            return;
+          }
+
+          const tblWrap = ModiraUtils.el('div', { class: 'table-wrap' });
+          const tbl = ModiraUtils.el('table');
+          tbl.appendChild(ModiraUtils.el('thead', {}, ModiraUtils.el('tr', {}, [
+            ModiraUtils.el('th', { text: 'تاریخ' }),
+            ModiraUtils.el('th', { text: 'نوع / بابت' }),
+            ModiraUtils.el('th', { text: 'واحد / ساختمان' }),
+            ModiraUtils.el('th', { text: 'مبلغ' }),
+            ModiraUtils.el('th', { text: 'وضعیت' }),
+            ModiraUtils.el('th', { text: 'عملیات' })
+          ])));
+          const tbody = ModiraUtils.el('tbody');
+          list.forEach(t => {
+            const typeBadge = t.type === 'receipt'
+              ? ModiraUtils.el('span', { class: 'badge badge-success', text: `دریافت (${t.category})` })
+              : (t.type === 'payment'
+                ? ModiraUtils.el('span', { class: 'badge badge-danger', text: `پرداخت (${t.category})` })
+                : ModiraUtils.el('span', { class: 'badge badge-info', text: 'انتقال داخلی' }));
+
+            tbody.appendChild(ModiraUtils.el('tr', {}, [
+              ModiraUtils.el('td', { text: ModiraUtils.toFaDigits(t.date) }),
+              ModiraUtils.el('td', {}, [typeBadge, ModiraUtils.el('div', { style: 'font-size:11px;color:var(--text-muted)', text: t.desc || '-' })]),
+              ModiraUtils.el('td', { text: t.unitId ? AppStore.getUnitLabel(t.unitId) : AppStore.getBuildingName(t.buildingId) }),
+              ModiraUtils.el('td', {}, ModiraUtils.el('strong', { text: ModiraUtils.formatMoney(t.amount) })),
+              ModiraUtils.el('td', {}, ModiraUtils.el('span', {
+                class: `badge ${t.status === 'cancelled' ? 'badge-neutral' : 'badge-info'}`,
+                text: t.status === 'cancelled' ? 'برگشت‌خورده' : 'تأییدشده'
+              })),
+              ModiraUtils.el('td', {}, ModiraUtils.el('div', { style: 'display:flex;gap:6px' }, [
+                ModiraUtils.el('button', {
+                  class: 'btn btn-outline btn-sm', text: 'رسید / چاپ',
+                  onClick: () => {
+                    const recBox = ModiraUtils.el('div', { style: 'line-height:2' }, [
+                      ModiraUtils.el('p', { text: `شناسه تراکنش: ${t.id}` }),
+                      ModiraUtils.el('p', { text: `ساختمان: ${AppStore.getBuildingName(t.buildingId)}` }),
+                      ModiraUtils.el('p', { text: `واحد: ${AppStore.getUnitLabel(t.unitId)}` }),
+                      ModiraUtils.el('p', { text: `مبلغ: ${ModiraUtils.formatMoney(t.amount)}` }),
+                      ModiraUtils.el('p', { text: `تاریخ: ${ModiraUtils.toFaDigits(t.date)} | کد پیگیری: ${ModiraUtils.toFaDigits(t.trackingCode || '-')}` }),
+                      ModiraUtils.el('p', { text: `شرح: ${t.desc || '-'}` })
+                    ]);
+                    UI.openModal('رسید تراکنش مالی مدیرا', recBox, [
+                      ModiraUtils.el('button', { class: 'btn btn-teal', text: 'چاپ رسید', onClick: () => window.print() }),
+                      ModiraUtils.el('button', { class: 'btn btn-outline', text: 'بستن', onClick: () => UI.closeModal() })
+                    ]);
+                  }
+                }),
+                t.status !== 'cancelled' ? ModiraUtils.el('button', {
+                  class: 'btn btn-danger btn-sm', text: 'برگشت سند',
+                  onClick: () => {
+                    UI.confirm('مطابق قواعد مالی، تراکنش به‌جای حذف فیزیکی به وضعیت «برگشت‌خورده» تغییر می‌کند تا سابقه حفظ شود. ادامه می‌دهید؟', () => {
+                      t.status = 'cancelled';
+                      AppStore.logAudit('برگشت تراکنش', `تراکنش ${t.id} برگشت خورد.`);
+                      AppStore.saveDb();
+                      render();
+                      UI.toast('تراکنش برگشت داده شد و اثر آن از مانده حساب کسر شد.', 'info');
+                    });
+                  }
+                }) : null
+              ]))
+            ]));
+          });
+          tbl.appendChild(tbody);
+          tblWrap.appendChild(tbl);
+          area.appendChild(tblWrap);
+        };
+
+        sInp.addEventListener('input', (e) => { search = e.target.value; render(); });
+        fSel.addEventListener('change', (e) => { typeFilter = e.target.value; render(); });
+        render();
+      },
+
+      // صفحه ۷: حساب‌های بانکی و صندوق نقدی
+      accounts(root) {
+        const card = ModiraUtils.el('div', { class: 'card' });
+        card.appendChild(ModiraUtils.el('div', { class: 'card-header' }, [
+          ModiraUtils.el('h1', { class: 'card-title', text: 'حساب‌های بانکی و صندوق نقدی' }),
+          ModiraUtils.el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, [
+            ModiraUtils.el('button', { class: 'btn btn-teal btn-sm', text: '+ افزودن حساب / صندوق', onClick: () => Forms.openAccountModal() }),
+            ModiraUtils.el('button', { class: 'btn btn-outline btn-sm', text: 'انتقال بین حساب‌ها', onClick: () => Forms.openTransferModal() })
+          ])
+        ]));
+
+        const list = AppStore.filterByActiveBuilding(AppStore.state.db.accounts);
+        if (list.length === 0) {
+          card.appendChild(ModiraUtils.el('div', { class: 'empty-state', text: 'هنوز حساب بانکی یا صندوقی تعریف نشده است.' }));
+          root.appendChild(card);
+          return;
+        }
+
+        const grid = ModiraUtils.el('div', { class: 'kpi-grid' });
+        list.forEach(acc => {
+          const bal = AppStore.getAccountBalance(acc.id);
+          grid.appendChild(ModiraUtils.el('div', { class: `kpi-card ${acc.type === 'بانکی' ? '' : 'gold'}` }, [
+            ModiraUtils.el('div', { class: 'kpi-label' }, [
+              ModiraUtils.el('span', { text: `${acc.name} (${acc.type})` }),
+              ModiraUtils.el('button', { class: 'btn btn-outline btn-sm', text: 'ویرایش', onClick: () => Forms.openAccountModal(acc) })
+            ]),
+            ModiraUtils.el('div', { class: 'kpi-value', text: ModiraUtils.formatMoney(bal) }),
+            ModiraUtils.el('div', { class: 'kpi-sub', text: `${AppStore.getBuildingName(acc.buildingId)} | بانک: ${acc.bank || '-'} | شبا/حساب: ${ModiraUtils.toFaDigits(acc.accountNumber || '-')}` })
+          ]));
+        });
+        card.appendChild(grid);
+        root.appendChild(card);
+      },
+
+      // صفحه ۸: هزینه‌ها و فاکتورها
+      expenses(root) {
+        let catFilter = 'ALL';
+        let search = '';
+
+        const card = ModiraUtils.el('div', { class: 'card' });
+        card.appendChild(ModiraUtils.el('div', { class: 'card-header' }, [
+          ModiraUtils.el('h1', { class: 'card-title', text: 'مدیریت هزینه‌ها و فاکتورها' }),
+          ModiraUtils.el('button', { class: 'btn btn-teal', text: '+ ثبت هزینه جدید', onClick: () => Forms.openExpenseModal() })
+        ]));
+
+        const cats = ['ALL', 'نظافت', 'نگهبانی', 'آسانسور', 'تأسیسات', 'آب', 'برق', 'گاز', 'تعمیرات', 'بیمه', 'خدمات عمومی', 'فضای سبز', 'سایر'];
+        const toolbar = ModiraUtils.el('div', { class: 'toolbar' });
+        const sInp = ModiraUtils.el('input', { type: 'text', placeholder: 'جست‌وجو عنوان هزینه، فروشنده یا شماره فاکتور...' });
+        const cSel = ModiraUtils.el('select', {}, cats.map(c => ModiraUtils.el('option', { value: c, text: c === 'ALL' ? 'همه دسته‌بندی‌ها' : c })));
+        toolbar.append(sInp, cSel);
+        card.appendChild(toolbar);
+
+        const area = ModiraUtils.el('div');
+        card.appendChild(area);
+        root.appendChild(card);
+
+        const render = () => {
+          area.textContent = '';
+          const q = ModiraUtils.normalizeFa(search);
+          const list = AppStore.filterByActiveBuilding(AppStore.state.db.expenses).filter(e => {
+            if (catFilter !== 'ALL' && e.category !== catFilter) return false;
+            if (q && !ModiraUtils.normalizeFa(`${e.title} ${e.vendor} ${e.invoiceNo}`).includes(q)) return false;
+            return true;
+          }).slice().reverse();
+
+          if (list.length === 0) {
+            area.appendChild(ModiraUtils.el('div', { class: 'empty-state', text: 'هزینه‌ای ثبت نشده است.' }));
+            return;
+          }
+
+          const tblWrap = ModiraUtils.el('div', { class: 'table-wrap' });
+          const tbl = ModiraUtils.el('table');
+          tbl.appendChild(ModiraUtils.el('thead', {}, ModiraUtils.el('tr', {}, [
+            ModiraUtils.el('th', { text: 'عنوان هزینه' }),
+            ModiraUtils.el('th', { text: 'دسته‌بندی' }),
+            ModiraUtils.el('th', { text: 'فروشنده / فاکتور' }),
+            ModiraUtils.el('th', { text: 'مبلغ' }),
+            ModiraUtils.el('th', { text: 'تاریخ' }),
+            ModiraUtils.el('th', { text: 'عملیات' })
+          ])));
+          const tbody = ModiraUtils.el('tbody');
+          list.forEach(e => {
+            tbody.appendChild(ModiraUtils.el('tr', {}, [
+              ModiraUtils.el('td', {}, [
+                ModiraUtils.el('strong', { text: e.title }),
+                ModiraUtils.el('div', { style: 'font-size:11px;color:var(--text-muted)', text: AppStore.getBuildingName(e.buildingId) })
+              ]),
+              ModiraUtils.el('td', {}, ModiraUtils.el('span', { class: 'badge badge-warning', text: e.category })),
+              ModiraUtils.el('td', { text: `${e.vendor || '-'} (شماره: ${ModiraUtils.toFaDigits(e.invoiceNo || '-')})` }),
+              ModiraUtils.el('td', {}, ModiraUtils.el('strong', { text: ModiraUtils.formatMoney(e.amount) })),
+              ModiraUtils.el('td', { text: ModiraUtils.toFaDigits(e.date) }),
+              ModiraUtils.el('td', {}, ModiraUtils.el('div', { style: 'display:flex;gap:6px' }, [
+                ModiraUtils.el('button', { class: 'btn btn-outline btn-sm', text: 'ویرایش', onClick: () => Forms.openExpenseModal(e) }),
+                ModiraUtils.el('button', {
+                  class: 'btn btn-danger btn-sm', text: 'حذف',
+                  onClick: () => {
+                    UI.confirm(`آیا از حذف هزینه «${e.title}» مطمئن هستید؟`, () => {
+                      AppStore.state.db.expenses = AppStore.state.db.expenses.filter(x => x.id !== e.id);
+                      AppStore.logAudit('حذف هزینه', e.title);
+                      AppStore.saveDb();
+                      render();
+                      UI.toast('هزینه حذف شد.', 'info');
+                    });
+                  }
+                })
+              ]))
+            ]));
+          });
+          tbl.appendChild(tbody);
+          tblWrap.appendChild(tbl);
+          area.appendChild(tblWrap);
+        };
+
+        sInp.addEventListener('input', (e) => { search = e.target.value; render(); });
+        cSel.addEventListener('change', (e) => { catFilter = e.target.value; render(); });
+        render();
+      },
+
+      // صفحه ۹: حسابداری و تراز آزمایشی
+      accounting(root) {
+        const db = AppStore.state.db;
+        const card = ModiraUtils.el('div', { class: 'card' });
+        card.appendChild(ModiraUtils.el('div', { class: 'card-header' }, [
+          ModiraUtils.el('h1', { class: 'card-title', text: 'حسابداری، دفتر روزنامه و تراز آزمایشی' }),
+          ModiraUtils.el('button', { class: 'btn btn-teal', text: '+ ثبت سند حسابداری جدید', onClick: () => Forms.openJournalModal() })
+        ]));
+
+        card.appendChild(ModiraUtils.el('div', { class: 'alert-box info', text: 'موتور حسابداری محلی مدیرا: مجموع بدهکار و بستانکار هر سند کنترل می‌شود و ردیف‌های جزئی سند در سهمیه ۱۰۰ رکورد پلن رایگان محاسبه نمی‌شوند.' }));
+
+        // محاسبه تراز آزمایشی از روی اسناد ثبت‌شده
+        const trialMap = {};
+        db.chartOfAccounts.forEach(c => { trialMap[c.code] = { ...c, debit: 0, credit: 0 }; });
+        AppStore.filterByActiveBuilding(db.journalEntries).forEach(j => {
+          (j.lines || []).forEach(ln => {
+            if (!trialMap[ln.code]) trialMap[ln.code] = { code: ln.code, name: 'سرفصل متفرقه', type: '-', debit: 0, credit: 0 };
+            trialMap[ln.code].debit += Number(ln.debit) || 0;
+            trialMap[ln.code].credit += Number(ln.credit) || 0;
+          });
+        });
+
+        card.appendChild(ModiraUtils.el('h2', { class: 'card-title', text: 'تراز آزمایشی سرفصل‌ها', style: 'margin:12px 0' }));
+        const tWrap = ModiraUtils.el('div', { class: 'table-wrap' });
+        const tbl = ModiraUtils.el('table');
+        tbl.appendChild(ModiraUtils.el('thead', {}, ModiraUtils.el('tr', {}, [
+          ModiraUtils.el('th', { text: 'کد حساب' }),
+          ModiraUtils.el('th', { text: 'نام سرفصل' }),
+          ModiraUtils.el('th', { text: 'ماهیت' }),
+          ModiraUtils.el('th', { text: 'گردش بدهکار' }),
+          ModiraUtils.el('th', { text: 'گردش بستانکار' }),
+          ModiraUtils.el('th', { text: 'مانده' })
+        ])));
+        const tbody = ModiraUtils.el('tbody');
+        Object.values(trialMap).forEach(row => {
+          const bal = row.debit - row.credit;
+          tbody.appendChild(ModiraUtils.el('tr', {}, [
+            ModiraUtils.el('td', { text: ModiraUtils.toFaDigits(row.code) }),
+            ModiraUtils.el('td', { text: row.name }),
+            ModiraUtils.el('td', { text: row.type }),
+            ModiraUtils.el('td', { text: ModiraUtils.formatMoney(row.debit) }),
+            ModiraUtils.el('td', { text: ModiraUtils.formatMoney(row.credit) }),
+            ModiraUtils.el('td', { text: ModiraUtils.formatMoney(bal) })
+          ]));
+        });
+        tbl.appendChild(tbody);
+        tWrap.appendChild(tbl);
+        card.appendChild(tWrap);
+
+        // دفتر روزنامه
+        const entries = AppStore.filterByActiveBuilding(db.journalEntries);
+        card.appendChild(ModiraUtils.el('h2', { class: 'card-title', text: `دفتر روزنامه (${ModiraUtils.toFaDigits(entries.length)} سند)`, style: 'margin:18px 0 10px' }));
+        if (entries.length === 0) {
+          card.appendChild(ModiraUtils.el('p', { style: 'color:var(--text-muted)', text: 'هنوز سند حسابداری مستقلی ثبت نشده است.' }));
+        } else {
+          entries.slice().reverse().forEach(j => {
+            const sum = j.lines.reduce((s, l) => s + (Number(l.debit) || 0), 0);
+            card.appendChild(ModiraUtils.el('div', { style: 'padding:10px;border:1px solid var(--border-color);border-radius:8px;margin-bottom:8px' }, [
+              ModiraUtils.el('strong', { text: `سند شماره ${ModiraUtils.toFaDigits(j.number)} — ${j.desc} (${ModiraUtils.toFaDigits(j.date)})` }),
+              ModiraUtils.el('div', { style: 'font-size:12px;color:var(--text-muted)', text: `ساختمان: ${AppStore.getBuildingName(j.buildingId)} | جمع تراز: ${ModiraUtils.formatMoney(sum)}` })
+            ]));
+          });
+        }
+        root.appendChild(card);
+      },
+
+      // صفحه ۱۰: گزارش‌ها و نمودارها
+      reports(root) {
+        const card = ModiraUtils.el('div', { class: 'card' });
+        card.appendChild(ModiraUtils.el('div', { class: 'card-header' }, [
+          ModiraUtils.el('h1', { class: 'card-title', text: 'گزارش‌های مالی و مدیریتی' }),
+          ModiraUtils.el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, [
+            ModiraUtils.el('button', { class: 'btn btn-primary btn-sm', text: 'چاپ / خروجی PDF', onClick: () => window.print() }),
+            ModiraUtils.el('button', {
+              class: 'btn btn-teal btn-sm', text: 'خروجی CSV بدهکاران',
+              onClick: () => {
+                const units = AppStore.filterByActiveBuilding(AppStore.state.db.units);
+                const rows = units.map(u => {
+                  const f = AppStore.getUnitBalance(u.id);
+                  return [AppStore.getBuildingName(u.buildingId), u.number, u.ownerName || '-', f.charged, f.paid, f.balance];
+                });
+                UI.exportCSV('modira-units-financial-report.csv', ['ساختمان', 'شماره واحد', 'مالک', 'کل شارژ', 'کل پرداختی', 'مانده بدهی'], rows);
+              }
+            })
+          ])
+        ]));
+
+        // گزارش تفکیکی هزینه‌ها بر اساس دسته‌بندی
+        const expenses = AppStore.filterByActiveBuilding(AppStore.state.db.expenses);
+        const totalExp = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0) || 1;
+        const byCat = {};
+        expenses.forEach(e => { byCat[e.category] = (byCat[e.category] || 0) + (Number(e.amount) || 0); });
+
+        card.appendChild(ModiraUtils.el('h2', { class: 'card-title', text: 'نمودار هزینه‌ها بر اساس دسته‌بندی', style: 'margin-bottom:12px' }));
+        if (Object.keys(byCat).length === 0) {
+          card.appendChild(ModiraUtils.el('p', { style: 'color:var(--text-muted)', text: 'داده‌ای برای نمایش نمودار هزینه‌ها ثبت نشده است.' }));
+        } else {
+          Object.entries(byCat).sort((a, b) => b[1] - a[1]).forEach(([cat, amt]) => {
+            card.appendChild(this.buildProgressBar(cat, ModiraUtils.formatMoney(amt), (amt / totalExp) * 100, 'var(--gold)'));
+          });
+        }
+
+        // گزارش وضعیت مالی تک‌تک واحدها
+        card.appendChild(ModiraUtils.el('h2', { class: 'card-title', text: 'صورت وضعیت مالی واحدها', style: 'margin:18px 0 10px' }));
+        const units = AppStore.filterByActiveBuilding(AppStore.state.db.units);
+        if (units.length === 0) {
+          card.appendChild(ModiraUtils.el('p', { style: 'color:var(--text-muted)', text: 'واحدی برای گزارش‌گیری وجود ندارد.' }));
+        } else {
+          const tWrap = ModiraUtils.el('div', { class: 'table-wrap' });
+          const tbl = ModiraUtils.el('table');
+          tbl.appendChild(ModiraUtils.el('thead', {}, ModiraUtils.el('tr', {}, [
+            ModiraUtils.el('th', { text: 'ساختمان' }),
+            ModiraUtils.el('th', { text: 'واحد' }),
+            ModiraUtils.el('th', { text: 'مالک' }),
+            ModiraUtils.el('th', { text: 'مجموع شارژ' }),
+            ModiraUtils.el('th', { text: 'مجموع پرداختی' }),
+            ModiraUtils.el('th', { text: 'مانده نهایی' })
+          ])));
+          const tbody = ModiraUtils.el('tbody');
+          units.forEach(u => {
+            const f = AppStore.getUnitBalance(u.id);
+            tbody.appendChild(ModiraUtils.el('tr', {}, [
+              ModiraUtils.el('td', { text: AppStore.getBuildingName(u.buildingId) }),
+              ModiraUtils.el('td', { text: ModiraUtils.toFaDigits(u.number) }),
+              ModiraUtils.el('td', { text: u.ownerName || '-' }),
+              ModiraUtils.el('td', { text: ModiraUtils.formatMoney(f.charged) }),
+              ModiraUtils.el('td', { text: ModiraUtils.formatMoney(f.paid) }),
+              ModiraUtils.el('td', {}, ModiraUtils.el('strong', {
+                style: `color:${f.balance > 0 ? 'var(--danger)' : 'var(--success)'}`,
+                text: f.balance > 0 ? `بدهکار ${ModiraUtils.formatMoney(f.balance)}` : (f.balance < 0 ? `بستانکار ${ModiraUtils.formatMoney(Math.abs(f.balance))}` : 'تسویه')
+              }))
+            ]));
+          });
+          tbl.appendChild(tbody);
+          tWrap.appendChild(tbl);
+          card.appendChild(tWrap);
+        }
+        root.appendChild(card);
+      },
+
+      // صفحه ۱۱: پیام‌ها و اطلاع‌رسانی
+      notices(root) {
+        const card = ModiraUtils.el('div', { class: 'card' });
+        card.appendChild(ModiraUtils.el('div', { class: 'card-header' }, [
+          ModiraUtils.el('h1', { class: 'card-title', text: 'پیام‌ها و اطلاع‌رسانی ساختمان' }),
+          ModiraUtils.el('button', { class: 'btn btn-teal', text: '+ ثبت اطلاعیه جدید', onClick: () => Forms.openGenericEntityModal('notice') })
+        ]));
+        card.appendChild(ModiraUtils.el('div', {
+          class: 'alert-box info',
+          text: 'یادآوری نسخه پیش‌نمایش: اطلاعیه‌ها در محیط محلی ثبت و نگهداری می‌شوند. ارسال پیامک یا واتساپ واقعی پس از اتصال به سرویس پیامکی و زیرساخت سرور در نسخه نهایی فعال خواهد شد.'
+        }));
+
+        const list = AppStore.filterByActiveBuilding(AppStore.state.db.notices);
+        if (list.length === 0) {
+          card.appendChild(ModiraUtils.el('div', { class: 'empty-state', text: 'هیچ اطلاعیه‌ای ثبت نشده است.' }));
+        } else {
+          list.forEach(n => {
+            card.appendChild(ModiraUtils.el('div', { class: 'card', style: 'margin-bottom:10px' }, [
+              ModiraUtils.el('div', { style: 'display:flex;justify-content:space-between;margin-bottom:6px' }, [
+                ModiraUtils.el('strong', { text: `${n.title} (${AppStore.getBuildingName(n.buildingId)})` }),
+                ModiraUtils.el('span', { class: 'badge badge-info', text: `${n.category} | ${ModiraUtils.toFaDigits(n.date)}` })
+              ]),
+              ModiraUtils.el('p', { text: n.body, style: 'margin:6px 0' }),
+              ModiraUtils.el('div', { style: 'font-size:11px;color:var(--text-muted)', text: `مخاطبان: ${n.audience} — وضعیت: ${n.status}` })
+            ]));
+          });
+        }
+        root.appendChild(card);
+      },
+
+      // صفحه ۱۲: یادآوری‌ها و وظایف
+      tasks(root) {
+        const card = ModiraUtils.el('div', { class: 'card' });
+        card.appendChild(ModiraUtils.el('div', { class: 'card-header' }, [
+          ModiraUtils.el('h1', { class: 'card-title', text: 'یادآوری‌ها و وظایف اجرایی' }),
+          ModiraUtils.el('button', { class: 'btn btn-teal', text: '+ افزودن وظیفه', onClick: () => Forms.openGenericEntityModal('task') })
+        ]));
+
+        const list = AppStore.filterByActiveBuilding(AppStore.state.db.tasks);
+        if (list.length === 0) {
+          card.appendChild(ModiraUtils.el('div', { class: 'empty-state', text: 'وظیفه یا یادآوری ثبت نشده است.' }));
+          root.appendChild(card);
+          return;
+        }
+
+        const tWrap = ModiraUtils.el('div', { class: 'table-wrap' });
+        const tbl = ModiraUtils.el('table');
+        tbl.appendChild(ModiraUtils.el('thead', {}, ModiraUtils.el('tr', {}, [
+          ModiraUtils.el('th', { text: 'عنوان وظیفه' }),
+          ModiraUtils.el('th', { text: 'مسئول' }),
+          ModiraUtils.el('th', { text: 'سررسید' }),
+          ModiraUtils.el('th', { text: 'اولویت' }),
+          ModiraUtils.el('th', { text: 'وضعیت' }),
+          ModiraUtils.el('th', { text: 'عملیات' })
+        ])));
+        const tbody = ModiraUtils.el('tbody');
+        list.forEach(t => {
+          tbody.appendChild(ModiraUtils.el('tr', {}, [
+            ModiraUtils.el('td', { text: `${t.title} (${AppStore.getBuildingName(t.buildingId)})` }),
+            ModiraUtils.el('td', { text: t.assignee || '-' }),
+            ModiraUtils.el('td', { text: ModiraUtils.toFaDigits(t.dueDate) }),
+            ModiraUtils.el('td', {}, ModiraUtils.el('span', { class: 'badge badge-warning', text: t.priority })),
+            ModiraUtils.el('td', {}, ModiraUtils.el('span', { class: `badge ${t.status === 'انجام‌شده' ? 'badge-success' : 'badge-info'}`, text: t.status })),
+            ModiraUtils.el('td', {}, ModiraUtils.el('div', { style: 'display:flex;gap:6px' }, [
+              ModiraUtils.el('button', {
+                class: 'btn btn-outline btn-sm', text: t.status === 'انجام‌شده' ? 'بازگشایی' : 'تکمیل شد',
+                onClick: () => {
+                  t.status = t.status === 'انجام‌شده' ? 'در حال انجام' : 'انجام‌شده';
+                  AppStore.saveDb();
+                  UI.navigate('tasks');
+                }
+              }),
+              ModiraUtils.el('button', {
+                class: 'btn btn-danger btn-sm', text: 'حذف',
+                onClick: () => {
+                  UI.confirm('وظیفه حذف شود؟', () => {
+                    AppStore.state.db.tasks = AppStore.state.db.tasks.filter(x => x.id !== t.id);
+                    AppStore.saveDb();
+                    UI.navigate('tasks');
+                  });
+                }
+              })
+            ]))
+          ]));
+        });
+        tbl.appendChild(tbody);
+        tWrap.appendChild(tbl);
+        card.appendChild(tWrap);
+        root.appendChild(card);
+      },
+
+      // صفحه ۱۳: تعمیرات و درخواست‌ها
+      repairs(root) {
+        const card = ModiraUtils.el('div', { class: 'card' });
+        card.appendChild(ModiraUtils.el('div', { class: 'card-header' }, [
+          ModiraUtils.el('h1', { class: 'card-title', text: 'تعمیرات و درخواست‌های ساکنان' }),
+          ModiraUtils.el('button', { class: 'btn btn-teal', text: '+ ثبت درخواست تعمیرات', onClick: () => Forms.openGenericEntityModal('repair') })
+        ]));
+
+        const list = AppStore.filterByActiveBuilding(AppStore.state.db.repairs);
+        if (list.length === 0) {
+          card.appendChild(ModiraUtils.el('div', { class: 'empty-state', text: 'هیچ درخواست تعمیراتی ثبت نشده است.' }));
+          root.appendChild(card);
+          return;
+        }
+
+        const statuses = ['جدید', 'در حال بررسی', 'در انتظار تأیید', 'در حال انجام', 'انجام‌شده', 'ردشده'];
+        const tWrap = ModiraUtils.el('div', { class: 'table-wrap' });
+        const tbl = ModiraUtils.el('table');
+        tbl.appendChild(ModiraUtils.el('thead', {}, ModiraUtils.el('tr', {}, [
+          ModiraUtils.el('th', { text: 'عنوان / دسته‌بندی' }),
+          ModiraUtils.el('th', { text: 'ساختمان' }),
+          ModiraUtils.el('th', { text: 'برآورد هزینه' }),
+          ModiraUtils.el('th', { text: 'تغییر وضعیت' })
+        ])));
+        const tbody = ModiraUtils.el('tbody');
+        list.forEach(r => {
+          const sel = ModiraUtils.el('select', {
+            style: 'min-width:140px',
+            onChange: (e) => {
+              r.status = e.target.value;
+              AppStore.saveDb();
+              UI.toast('وضعیت درخواست تعمیرات به‌روزرسانی شد.', 'success');
+            }
+          });
+          statuses.forEach(st => {
+            const o = ModiraUtils.el('option', { value: st, text: st });
+            if (st === r.status) o.selected = true;
+            sel.appendChild(o);
+          });
+
+          tbody.appendChild(ModiraUtils.el('tr', {}, [
+            ModiraUtils.el('td', {}, [
+              ModiraUtils.el('strong', { text: r.title }),
+              ModiraUtils.el('div', { style: 'font-size:11px;color:var(--text-muted)', text: `${r.category} | اولویت: ${r.priority} | ${r.desc}` })
+            ]),
+            ModiraUtils.el('td', { text: AppStore.getBuildingName(r.buildingId) }),
+            ModiraUtils.el('td', { text: ModiraUtils.formatMoney(r.estCost) }),
+            ModiraUtils.el('td', {}, sel)
+          ]));
+        });
+        tbl.appendChild(tbody);
+        tWrap.appendChild(tbl);
+        card.appendChild(tWrap);
+        root.appendChild(card);
+      },
+
+      // صفحه ۱۴: اسناد و مدارک
+      documents(root) {
+        const card = ModiraUtils.el('div', { class: 'card' });
+        card.appendChild(ModiraUtils.el('div', { class: 'card-header' }, [
+          ModiraUtils.el('h1', { class: 'card-title', text: 'اسناد، قراردادها و مدارک ساختمان' }),
+          ModiraUtils.el('button', { class: 'btn btn-teal', text: '+ ثبت سند جدید', onClick: () => Forms.openGenericEntityModal('document') })
+        ]));
+
+        const list = AppStore.filterByActiveBuilding(AppStore.state.db.documents);
+        if (list.length === 0) {
+          card.appendChild(ModiraUtils.el('div', { class: 'empty-state', text: 'سندی در این بخش ثبت نشده است.' }));
+          root.appendChild(card);
+          return;
+        }
+        const tWrap = ModiraUtils.el('div', { class: 'table-wrap' });
+        const tbl = ModiraUtils.el('table');
+        tbl.appendChild(ModiraUtils.el('thead', {}, ModiraUtils.el('tr', {}, [
+          ModiraUtils.el('th', { text: 'عنوان سند' }),
+          ModiraUtils.el('th', { text: 'دسته‌بندی' }),
+          ModiraUtils.el('th', { text: 'ساختمان' }),
+          ModiraUtils.el('th', { text: 'تاریخ' }),
+          ModiraUtils.el('th', { text: 'فایل پیوست' })
+        ])));
+        const tbody = ModiraUtils.el('tbody');
+        list.forEach(d => {
+          tbody.appendChild(ModiraUtils.el('tr', {}, [
+            ModiraUtils.el('td', { text: d.title }),
+            ModiraUtils.el('td', {}, ModiraUtils.el('span', { class: 'badge badge-info', text: d.category })),
+            ModiraUtils.el('td', { text: AppStore.getBuildingName(d.buildingId) }),
+            ModiraUtils.el('td', { text: ModiraUtils.toFaDigits(d.date) }),
+            ModiraUtils.el('td', { text: d.fileName })
+          ]));
+        });
+        tbl.appendChild(tbody);
+        tWrap.appendChild(tbl);
+        card.appendChild(tWrap);
+        root.appendChild(card);
+      },
+
+      // صفحه ۱۵: دارایی‌های ساختمان
+      assets(root) {
+        const card = ModiraUtils.el('div', { class: 'card' });
+        card.appendChild(ModiraUtils.el('div', { class: 'card-header' }, [
+          ModiraUtils.el('h1', { class: 'card-title', text: 'دارایی‌ها و تجهیزات ساختمان' }),
+          ModiraUtils.el('button', { class: 'btn btn-teal', text: '+ ثبت دارایی جدید', onClick: () => Forms.openGenericEntityModal('asset') })
+        ]));
+
+        const list = AppStore.filterByActiveBuilding(AppStore.state.db.assets);
+        if (list.length === 0) {
+          card.appendChild(ModiraUtils.el('div', { class: 'empty-state', text: 'تجهیزات یا دارایی ثبت نشده است.' }));
+          root.appendChild(card);
+          return;
+        }
+        const tWrap = ModiraUtils.el('div', { class: 'table-wrap' });
+        const tbl = ModiraUtils.el('table');
+        tbl.appendChild(ModiraUtils.el('thead', {}, ModiraUtils.el('tr', {}, [
+          ModiraUtils.el('th', { text: 'نام دارایی / کد' }),
+          ModiraUtils.el('th', { text: 'دسته‌بندی' }),
+          ModiraUtils.el('th', { text: 'محل استقرار' }),
+          ModiraUtils.el('th', { text: 'مبلغ خرید' }),
+          ModiraUtils.el('th', { text: 'گارانتی' })
+        ])));
+        const tbody = ModiraUtils.el('tbody');
+        list.forEach(a => {
+          tbody.appendChild(ModiraUtils.el('tr', {}, [
+            ModiraUtils.el('td', { text: `${a.title} (${ModiraUtils.toFaDigits(a.code)})` }),
+            ModiraUtils.el('td', { text: a.category }),
+            ModiraUtils.el('td', { text: a.location }),
+            ModiraUtils.el('td', { text: ModiraUtils.formatMoney(a.cost) }),
+            ModiraUtils.el('td', { text: a.warranty })
+          ]));
+        });
+        tbl.appendChild(tbody);
+        tWrap.appendChild(tbl);
+        card.appendChild(tWrap);
+        root.appendChild(card);
+      },
+
+      // صفحه ۱۶: کاربران و دسترسی‌ها
+      users(root) {
+        const card = ModiraUtils.el('div', { class: 'card' });
+        card.appendChild(ModiraUtils.el('div', { class: 'card-header' }, [
+          ModiraUtils.el('h1', { class: 'card-title', text: 'نقش‌های کاربری و ماتریس دسترسی' })
+        ]));
+        card.appendChild(ModiraUtils.el('div', {
+          class: 'alert-box info',
+          text: 'در این پیش‌نمایش محلی، ساختار نقش‌ها و سطح دسترسی آن‌ها قابل بررسی است. احراز هویت چندکاربره با کد یک‌بارمصرف پیامکی (OTP) و کنترل مجوز سروری در نسخه نهایی فعال می‌شود.'
+        }));
+
+        const tWrap = ModiraUtils.el('div', { class: 'table-wrap' });
+        const tbl = ModiraUtils.el('table');
+        tbl.appendChild(ModiraUtils.el('thead', {}, ModiraUtils.el('tr', {}, [
+          ModiraUtils.el('th', { text: 'عنوان نقش' }),
+          ModiraUtils.el('th', { text: 'سطح دسترسی' }),
+          ModiraUtils.el('th', { text: 'شرح وظایف و مجوزها' })
+        ])));
+        const tbody = ModiraUtils.el('tbody');
+        AppStore.state.db.roles.forEach(r => {
+          tbody.appendChild(ModiraUtils.el('tr', {}, [
+            ModiraUtils.el('td', {}, ModiraUtils.el('strong', { text: r.title })),
+            ModiraUtils.el('td', {}, ModiraUtils.el('span', { class: 'badge badge-gold', text: r.perm })),
+            ModiraUtils.el('td', { text: r.desc })
+          ]));
+        });
+        tbl.appendChild(tbody);
+        tWrap.appendChild(tbl);
+        card.appendChild(tWrap);
+        root.appendChild(card);
+      },
+
+      // صفحه ۱۷: حساب کاربری و اشتراک (قوانین پلن رایگان ۱۰۰ رکورد و طلایی دائمی)
+      subscription(root) {
+        const s = AppStore.state.settings;
+        const db = AppStore.state.db;
+        const used = Number(db.quotaConsumed) || 0;
+
+        const card = ModiraUtils.el('div', { class: 'card' });
+        card.appendChild(ModiraUtils.el('div', { class: 'card-header' }, [
+          ModiraUtils.el('h1', { class: 'card-title', text: 'حساب کاربری و وضعیت اشتراک مدیرا' }),
+          ModiraUtils.el('span', {
+            class: `badge ${s.plan === 'gold' ? 'badge-gold' : 'badge-info'}`,
+            text: s.plan === 'gold' ? 'پلن طلایی (اعتبار دائمی)' : 'پلن رایگان (سقف ۱۰۰ رکورد)'
+          })
+        ]));
+
+        card.appendChild(ModiraUtils.el('div', { class: 'kpi-grid' }, [
+          ModiraUtils.el('div', { class: 'kpi-card' }, [
+            ModiraUtils.el('div', { class: 'kpi-label', text: 'نام مدیر حساب' }),
+            ModiraUtils.el('div', { class: 'kpi-value', text: s.managerName || 'تنظیم‌نشده' }),
+            ModiraUtils.el('div', { class: 'kpi-sub', text: `شناسه حساب: ${s.accountId}` })
+          ]),
+          ModiraUtils.el('div', { class: 'kpi-card gold' }, [
+            ModiraUtils.el('div', { class: 'kpi-label', text: 'سهمیه مصرف‌شده پلن رایگان' }),
+            ModiraUtils.el('div', { class: 'kpi-value', text: `${ModiraUtils.toFaDigits(used)} از ${ModiraUtils.toFaDigits(100)} رکورد` }),
+            ModiraUtils.el('div', { class: 'kpi-sub', text: 'مشترک بین تمام ساختمان‌ها و ماژول‌ها (حذف رکورد سهمیه را برنمی‌گرداند)' })
+          ])
+        ]));
+
+        // مقایسه پلن رایگان و طلایی
+        const plansGrid = ModiraUtils.el('div', { class: 'chart-grid' }, [
+          ModiraUtils.el('div', { class: 'card' }, [
+            ModiraUtils.el('h2', { class: 'card-title', text: 'پلن رایگان', style: 'margin-bottom:8px' }),
+            ModiraUtils.el('ul', { style: 'padding-right:18px;line-height:1.9' }, [
+              ModiraUtils.el('li', { text: 'حداکثر ۱۰۰ رکورد قابل‌شمارش مشترک در کل حساب' }),
+              ModiraUtils.el('li', { text: 'هشدار خودکار با رسیدن به ۸۰ رکورد' }),
+              ModiraUtils.el('li', { text: 'مسدودسازی ایجاد رکورد ۱۰۱' }),
+              ModiraUtils.el('li', { text: 'ویرایش رکوردها و ردیف‌های جزئی سند حسابداری سهمیه مصرف نمی‌کنند.' })
+            ])
+          ]),
+          ModiraUtils.el('div', { class: 'card', style: 'border-color:var(--gold)' }, [
+            ModiraUtils.el('h2', { class: 'card-title', text: 'پلن طلایی (GOLD) — پرداخت یک‌باره', style: 'margin-bottom:8px;color:var(--gold)' }),
+            ModiraUtils.el('ul', { style: 'padding-right:18px;line-height:1.9' }, [
+              ModiraUtils.el('li', { text: 'پرداخت یک‌باره با اعتبار دائمی و بدون تاریخ انقضا' }),
+              ModiraUtils.el('li', { text: 'ثبت نامحدود ساختمان، واحد، تراکنش و اسناد' }),
+              ModiraUtils.el('li', { text: 'متصل به حساب کاربری در سرور (نه دستگاه خاص)' }),
+              ModiraUtils.el('li', { text: `تعرفه و اطلاعات پرداخت: ${s.goldPriceNote}` }),
+              ModiraUtils.el('li', { text: `شماره کارت / حساب واریز: ${s.adminCardNumber || 'اطلاعات پرداخت توسط مدیر سامانه تنظیم می‌شود'}` }),
+              ModiraUtils.el('li', { text: `شماره واتساپ ارسال رسید: ${s.adminWhatsapp || 'توسط مدیر سامانه تنظیم می‌شود'}` })
+            ])
+          ])
+        ]);
+        card.appendChild(plansGrid);
+
+        card.appendChild(ModiraUtils.el('div', {
+          class: 'alert-box warning',
+          text: 'شفافیت نسخه پیش‌نمایش: در نسخه نهایی، ثبت‌نام با OTP پیامکی انجام شده و فعال‌سازی پلن طلایی پس از بررسی رسید توسط مدیر مرکزی با کد اختصاصی یک‌بارمصرف در سرور انجام می‌شود. در این پیش‌نمایش هیچ پرداخت یا فعال‌سازی آنلاین جعلی اجرا نمی‌شود.'
+        }));
+
+        root.appendChild(card);
+      },
+
+      // صفحه ۱۸: تنظیمات، خروجی JSON، پشتیبان‌گیری و مدیریت داده‌های نمونه
+      settings(root) {
+        const s = AppStore.state.settings;
+
+        const card = ModiraUtils.el('div', { class: 'card' });
+        card.appendChild(ModiraUtils.el('div', { class: 'card-header' }, [
+          ModiraUtils.el('h1', { class: 'card-title', text: 'تنظیمات برنامه و پشتیبان‌گیری' })
+        ]));
+
+        const form = ModiraUtils.el('div', { class: 'form-grid' });
+        const fMgr = UI.createField('نام مدیر', 'text', 'sMgr', s.managerName);
+        const fMob = UI.createField('شماره موبایل', 'tel', 'sMob', s.mobile);
+        const fCur = UI.createSelect('واحد پول', 'sCur', [{ v: 'toman', l: 'تومان' }, { v: 'rial', l: 'ریال' }], s.currency);
+        const fNum = UI.createSelect('نمایش اعداد', 'sNum', [{ v: 'fa', l: 'فارسی' }, { v: 'latin', l: 'لاتین' }], s.numberFormat);
+        const fThm = UI.createSelect('تم برنامه', 'sThm', [{ v: 'system', l: 'پیروی از سیستم' }, { v: 'light', l: 'روشن' }, { v: 'dark', l: 'تاریک' }], s.theme);
+        const fPrice = UI.createField('توضیح مبلغ پلن طلایی', 'text', 'sPrice', s.goldPriceNote);
+        const fCard = UI.createField('شماره کارت مدیر سامانه (اختیاری)', 'text', 'sCard', s.adminCardNumber);
+        const fCardOwner = UI.createField('نام صاحب کارت (اختیاری)', 'text', 'sCardOwner', s.adminCardOwner);
+        const fWa = UI.createField('شماره واتساپ پشتیبانی (اختیاری)', 'text', 'sWa', s.adminWhatsapp);
+
+        form.append(fMgr.wrap, fMob.wrap, fCur.wrap, fNum.wrap, fThm.wrap, fPrice.wrap, fCard.wrap, fCardOwner.wrap, fWa.wrap);
+        card.appendChild(form);
+
+        card.appendChild(ModiraUtils.el('div', { style: 'margin-top:14px;display:flex;gap:10px;flex-wrap:wrap' }, [
+          ModiraUtils.el('button', {
+            class: 'btn btn-teal', text: 'ذخیره تنظیمات',
+            onClick: () => {
+              s.managerName = fMgr.input.value.trim() || s.managerName;
+              s.mobile = ModiraUtils.toEnDigits(fMob.input.value.trim());
+              s.currency = fCur.input.value;
+              s.numberFormat = fNum.input.value;
+              s.theme = fThm.input.value;
+              s.goldPriceNote = fPrice.input.value.trim() || 'اطلاعات پرداخت توسط مدیر سامانه تنظیم می‌شود';
+              s.adminCardNumber = fCard.input.value.trim();
+              s.adminCardOwner = fCardOwner.input.value.trim();
+              s.adminWhatsapp = fWa.input.value.trim();
+              AppStore.saveSettings();
+              UI.applyTheme(s.theme);
+              UI.refreshAll();
+              UI.toast('تنظیمات با موفقیت ذخیره شد.', 'success');
+            }
+          })
+        ]));
+        root.appendChild(card);
+
+        // بخش پشتیبان‌گیری JSON و مدیریت داده‌های نمونه
+        const backupCard = ModiraUtils.el('div', { class: 'card' });
+        backupCard.appendChild(ModiraUtils.el('h2', { class: 'card-title', text: 'پشتیبان‌گیری، بازیابی و داده‌های نمونه', style: 'margin-bottom:12px' }));
+
+        const restoreInput = ModiraUtils.el('input', { type: 'file', accept: '.json', style: 'display:none' });
+        restoreInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              if (!parsed || parsed.app !== 'Modira' || !parsed.db || !Array.isArray(parsed.db.buildings)) {
+                UI.toast('ساختار فایل پشتیبان معتبر نیست یا با نسخه برنامه سازگاری ندارد.', 'error');
+                return;
+              }
+              UI.confirm('بازیابی فایل پشتیبان، اطلاعات فعلی مرورگر را جایگزین می‌کند. آیا مطمئن هستید؟', () => {
+                AppStore.state.db = { ...AppStore.state.db, ...parsed.db };
+                if (parsed.settings) AppStore.state.settings = { ...AppStore.state.settings, ...parsed.settings };
+                AppStore.saveSettings();
+                AppStore.saveDb();
+                UI.refreshAll();
+                UI.toast('پشتیبان با موفقیت بازیابی شد.', 'success');
+              });
+            } catch (err) {
+              UI.toast('خطا در خواندن فایل JSON.', 'error');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        backupCard.appendChild(ModiraUtils.el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' }, [
+          ModiraUtils.el('button', {
+            class: 'btn btn-primary', text: 'دانلود پشتیبان کامل (JSON)',
+            onClick: () => {
+              const payload = {
+                app: 'Modira',
+                schemaVersion: 1,
+                exportedAt: new Date().toISOString(),
+                jalaliDate: ModiraUtils.todayJalali(),
+                settings: AppStore.state.settings,
+                db: AppStore.state.db
+              };
+              const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `modira-backup-${ModiraUtils.todayJalali().replace(/\//g, '-')}.json`;
+              a.click();
+              URL.revokeObjectURL(url);
+              UI.toast('فایل پشتیبان JSON دانلود شد.', 'success');
+            }
+          }),
+          ModiraUtils.el('button', { class: 'btn btn-outline', text: 'بازیابی از فایل JSON', onClick: () => restoreInput.click() }),
+          ModiraUtils.el('button', { class: 'btn btn-teal', text: 'بارگذاری داده‌های نمونه', onClick: () => AppStore.loadSampleData() }),
+          ModiraUtils.el('button', {
+            class: 'btn btn-danger', text: 'حذف مستقل داده‌های نمونه',
+            onClick: () => UI.confirm('فقط رکوردهای دارای برچسب «نمونه» حذف شوند؟', () => AppStore.clearSampleData())
+          }),
+          restoreInput
+        ]));
+        root.appendChild(backupCard);
+      }
+    };
+
+    /* ==========================================================================
+       بخش ۷: راه‌اندازی برنامه
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      AppStore.init();
+      UI.init();
+    });
+  </script>
+
+<!-- Modira PWA Service Worker Registration -->
+<script>
+  if ('serviceWorker' in navigator) {
+
+    window.addEventListener('load', () => {
+
+      navigator.serviceWorker.register('./service-worker.js', {
+        scope: './'
+      })
+      .then(registration => {
+        console.log(
+          'Modira PWA registered successfully:',
+          registration.scope
+        );
+      })
+      .catch(error => {
+        console.error(
+          'Modira PWA registration failed:',
+          error
+        );
+      });
+
+    });
+
+  }
+</script>
+
+
+</body>
+</html>
