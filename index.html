@@ -230,6 +230,16 @@
       flex-shrink: 0;
     }
 
+    .nav-group { display:flex; flex-direction:column; gap:3px; }
+    .nav-group-toggle { cursor:pointer; }
+    .nav-group-toggle .nav-chevron { margin-right:auto; width:14px; height:14px; transition:transform .2s ease; }
+    .nav-group.open .nav-chevron { transform:rotate(180deg); }
+    .nav-submenu { display:none; flex-direction:column; gap:2px; padding:2px 8px 5px 0; }
+    .nav-group.open .nav-submenu { display:flex; }
+    .nav-subitem { min-height:36px; padding:7px 12px 7px 8px; font-size:12px; }
+    .nav-subitem.active { border-right-width:3px; }
+    .muted { color:var(--text-muted); font-size:12px; line-height:1.9; margin:6px 0 10px; }
+
     .sidebar-footer {
       padding: 12px;
       border-top: 1px solid rgba(255, 255, 255, 0.1);
@@ -1126,6 +1136,7 @@
           if (savedDb) {
             const parsed = JSON.parse(savedDb);
             this.state.db = { ...this.state.db, ...parsed };
+          if (!Array.isArray(this.state.db.forecastPlans)) this.state.db.forecastPlans = [];
           }
           if (!this.state.db.chartOfAccounts || this.state.db.chartOfAccounts.length === 0) {
             this.initDefaultChartOfAccounts();
@@ -1376,26 +1387,35 @@
     };
 
     /* ==========================================================================
-       بخش ۳: تعریف منوهای ۱۷گانه و ناوبری برنامه
+       بخش ۳: تعریف منوی هفت‌گانه و زیرمنوهای برنامه
        ========================================================================== */
     const NAV_ITEMS = [
-      { id: 'dashboard',    label: '۱. داشبورد',               icon: 'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z' },
-      { id: 'buildings',    label: '۲. مدیریت ساختمان‌ها',     icon: 'M3 21h18M5 21V7l8-4v18M19 21V11l-6-4' },
-      { id: 'units',        label: '۳. واحدها و ساکنان',        icon: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75' },
-      { id: 'charges',      label: '۴. شارژ ساختمان',          icon: 'M2 5h20v14H2zM2 10h20' },
-      { id: 'transactions', label: '۵. دریافت و پرداخت',       icon: 'M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6' },
-      { id: 'accounts',     label: '۶. حساب‌های بانکی و صندوق', icon: 'M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11' },
-      { id: 'expenses',     label: '۷. هزینه‌ها و فاکتورها',   icon: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8' },
-      { id: 'accounting',   label: '۸. حسابداری',              icon: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z' },
-      { id: 'reports',      label: '۹. گزارش‌ها و نمودارها',    icon: 'M18 20V10M12 20V4M6 20v-6' },
-      { id: 'notices',      label: '۱۰. پیام‌ها و اطلاع‌رسانی', icon: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z' },
-      { id: 'tasks',        label: '۱۱. یادآوری‌ها و وظایف',    icon: 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11' },
-      { id: 'repairs',      label: '۱۲. تعمیرات و درخواست‌ها', icon: 'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z' },
-      { id: 'documents',    label: '۱۳. اسناد و مدارک',        icon: 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z' },
-      { id: 'assets',       label: '۱۴. دارایی‌های ساختمان',    icon: 'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z' },
-      { id: 'users',        label: '۱۵. کاربران و دسترسی‌ها',   icon: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' },
-      { id: 'subscription', label: '۱۶. اشتراک و حساب کاربری', icon: 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z' },
-      { id: 'settings',     label: '۱۷. تنظیمات و پشتیبان‌گیری', icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z' }
+      { id: 'dashboard', label: 'داشبورد', icon: 'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z' },
+      { id: 'definitions', label: 'تعاریف', icon: 'M4 4h16v16H4zM8 8h8M8 12h8M8 16h5', children: [
+        { id: 'buildings', label: 'معرفی ساختمان‌ها', icon: 'M3 21h18M5 21V7l8-4v18M19 21V11l-6-4' },
+        { id: 'units', label: 'واحدها و ساکنین', icon: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0 8 4 4 0 0 0 0-8z' },
+        { id: 'accounts', label: 'حساب‌های بانکی و صندوق', icon: 'M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11' }
+      ] },
+      { id: 'chargeGroup', label: 'شارژ ساختمان', icon: 'M2 5h20v14H2zM2 10h20', children: [
+        { id: 'charges', label: 'صدور و مدیریت شارژ', icon: 'M2 5h20v14H2zM2 10h20' }
+      ] },
+      { id: 'transactionGroup', label: 'دریافت و پرداخت', icon: 'M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6', children: [
+        { id: 'transactions', label: 'ثبت دریافت و پرداخت', icon: 'M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6' },
+        { id: 'expenses', label: 'ثبت هزینه و فاکتور', icon: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8' }
+      ] },
+      { id: 'reportGroup', label: 'گزارشات', icon: 'M18 20V10M12 20V4M6 20v-6', children: [
+        { id: 'reports', label: 'گزارشات مالی و مدیریتی', icon: 'M18 20V10M12 20V4M6 20v-6' }
+      ] },
+      { id: 'assistant', label: 'دستیار مدیرها', icon: 'M12 3a3 3 0 0 0-3 3v1H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2V6a3 3 0 0 0-3-3z', children: [
+        { id: 'forecast', label: 'پیش‌بینی و پیشنهاد شارژ', icon: 'M3 3v18h18M8 15l4-4 3 3 6-7' },
+        { id: 'tasks', label: 'یادآوری‌ها و وظایف', icon: 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11' },
+        { id: 'notices', label: 'پیام‌ها و اطلاع‌رسانی', icon: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z' },
+        { id: 'repairs', label: 'تعمیرات و درخواست‌ها', icon: 'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z' },
+        { id: 'documents', label: 'اسناد و مدارک', icon: 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z' }
+      ] },
+      { id: 'settingsGroup', label: 'تنظیمات و پشتیبان‌گیری', icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z', children: [
+        { id: 'settings', label: 'تنظیمات و پشتیبان‌گیری', icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z' }
+      ] }
     ];
 
     /* ==========================================================================
@@ -1422,26 +1442,50 @@
         const nav = document.getElementById('sidebarNav');
         nav.textContent = '';
         NAV_ITEMS.forEach(item => {
+          if (item.children) {
+            const group = ModiraUtils.el('div', { class: `nav-group ${item.children.some(c => c.id === this.currentRoute) ? 'open' : ''}` });
+            const toggle = ModiraUtils.el('button', {
+              class: `nav-item nav-group-toggle ${item.children.some(c => c.id === this.currentRoute) ? 'active' : ''}`,
+              type: 'button', title: item.label,
+              onClick: () => group.classList.toggle('open')
+            }, [
+              ModiraUtils.svgIcon(item.icon, 19),
+              ModiraUtils.el('span', { class: 'nav-label', text: item.label }),
+              ModiraUtils.el('span', { class: 'nav-chevron', text: '⌄', 'aria-hidden': 'true' })
+            ]);
+            const submenu = ModiraUtils.el('div', { class: 'nav-submenu' });
+            item.children.forEach(child => {
+              submenu.appendChild(ModiraUtils.el('button', {
+                class: `nav-item nav-subitem ${this.currentRoute === child.id ? 'active' : ''}`,
+                'data-route': child.id,
+                title: child.label,
+                onClick: () => { this.navigate(child.id); this.closeMobileMenu(); }
+              }, [ModiraUtils.svgIcon(child.icon, 16), ModiraUtils.el('span', { class: 'nav-label', text: child.label })]));
+            });
+            group.append(toggle, submenu);
+            nav.appendChild(group);
+            return;
+          }
           const btn = ModiraUtils.el('button', {
             class: `nav-item ${this.currentRoute === item.id ? 'active' : ''}`,
             'data-route': item.id,
             title: item.label,
-            onClick: () => {
-              this.navigate(item.id);
-              this.closeMobileMenu();
-            }
-          }, [
-            ModiraUtils.svgIcon(item.icon, 19),
-            ModiraUtils.el('span', { class: 'nav-label', text: item.label })
-          ]);
+            onClick: () => { this.navigate(item.id); this.closeMobileMenu(); }
+          }, [ModiraUtils.svgIcon(item.icon, 19), ModiraUtils.el('span', { class: 'nav-label', text: item.label })]);
           nav.appendChild(btn);
         });
       },
 
       navigate(routeId) {
         this.currentRoute = routeId;
-        document.querySelectorAll('.nav-item').forEach(el => {
+        document.querySelectorAll('.nav-item[data-route]').forEach(el => {
           el.classList.toggle('active', el.getAttribute('data-route') === routeId);
+        });
+        document.querySelectorAll('.nav-group').forEach(group => {
+          const hasActive = !!group.querySelector(`.nav-item[data-route="${routeId}"]`);
+          group.classList.toggle('open', hasActive || group.classList.contains('open'));
+          const toggle = group.querySelector('.nav-group-toggle');
+          if (toggle) toggle.classList.toggle('active', hasActive);
         });
         document.querySelectorAll('.bottom-nav button[data-nav]').forEach(el => {
           el.classList.toggle('active', el.getAttribute('data-nav') === routeId);
@@ -1931,7 +1975,7 @@
       },
 
       // ۴. فرم محاسبه و صدور شارژ ساختمان (با ۵ روش دقیق + توزیع اختلاف گرد کردن)
-      openChargeModal() {
+      openChargeModal(prefill = {}) {
         if (AppStore.state.db.buildings.length === 0) {
           UI.toast('ابتدا یک ساختمان و واحدهای آن را ثبت کنید.', 'warning');
           return;
@@ -1940,20 +1984,20 @@
         if (!check.allowed) { UI.toast(check.message, 'error'); return; }
 
         const bOpts = AppStore.state.db.buildings.map(b => ({ v: b.id, l: b.name }));
-        const defaultB = AppStore.state.settings.activeBuildingId !== 'ALL' ? AppStore.state.settings.activeBuildingId : bOpts[0].v;
+        const defaultB = prefill.buildingId || (AppStore.state.settings.activeBuildingId !== 'ALL' ? AppStore.state.settings.activeBuildingId : bOpts[0].v);
 
         const container = ModiraUtils.el('div');
         const form = ModiraUtils.el('div', { class: 'form-grid' });
         const fBld = UI.createSelect('ساختمان', 'chBld', bOpts, defaultB, true);
-        const fTitle = UI.createField('عنوان دوره شارژ', 'text', 'chTitle', `شارژ دوره ${ModiraUtils.todayJalali().slice(0, 7)}`, true);
-        const fTotal = UI.createField('مبلغ کل شارژ دوره', 'number', 'chTotal', 5000000, true);
+        const fTitle = UI.createField('عنوان دوره شارژ', 'text', 'chTitle', prefill.title || `شارژ پیشنهادی دوره ${ModiraUtils.todayJalali().slice(0, 7)}`, true);
+        const fTotal = UI.createField('مبلغ کل شارژ دوره', 'number', 'chTotal', prefill.totalAmount || 5000000, true);
         const fMethod = UI.createSelect('روش محاسبه شارژ', 'chMethod', [
           { v: 'equal', l: '۱. مساوی بین واحدهای مشمول' },
           { v: 'area', l: '۲. بر اساس متراژ واحدها' },
           { v: 'residents', l: '۳. بر اساس تعداد ساکنان' },
           { v: 'hybrid', l: '۴. ترکیبی (متراژ + ساکنان + مساوی)' },
           { v: 'custom', l: '۵. مبلغ ثابت اختصاصی برای هر واحد' }
-        ], 'area');
+        ], prefill.method || 'area');
         const fIssue = UI.createField('تاریخ صدور', 'text', 'chIssue', ModiraUtils.todayJalali());
         const fDue = UI.createField('سررسید پرداخت', 'text', 'chDue', ModiraUtils.todayJalali());
 
@@ -2045,6 +2089,10 @@
           let diff = total - sumFloored;
           for (let i = 0; diff > 0 && i < calculatedItems.length; i++, diff--) {
             calculatedItems[i].amount += 1;
+          }
+          if (method === 'custom' && Array.isArray(prefill.shares) && prefill.shares.length) {
+            const prefilled = new Map(prefill.shares.map(x => [x.unitId, Number(x.amount) || 0]));
+            calculatedItems.forEach(item => { if (prefilled.has(item.unitId)) item.amount = prefilled.get(item.unitId); });
           }
 
           const tblWrap = ModiraUtils.el('div', { class: 'table-wrap' });
@@ -3542,6 +3590,286 @@
           card.appendChild(tWrap);
         }
         root.appendChild(card);
+      },
+
+      // مشاور هوشمند شارژ و بودجه ساختمان
+      forecast(root) {
+        const db = AppStore.state.db;
+        if (!db.buildings.length) {
+          root.appendChild(ModiraUtils.el('div', { class: 'card empty-state', text: 'برای استفاده از مشاور شارژ، ابتدا یک ساختمان و واحدهای آن را معرفی کنید.' }));
+          return;
+        }
+        const active = AppStore.state.settings.activeBuildingId;
+        const buildingOptions = db.buildings.map(b => ({ v: b.id, l: `${b.name}${b.status === 'archived' ? ' (آرشیو)' : ''}` }));
+        const initialBuilding = active !== 'ALL' && buildingOptions.some(b => b.v === active) ? active : (buildingOptions[0]?.v || db.buildings[0].id);
+        const today = ModiraUtils.todayJalali();
+        const todayParts = ModiraUtils.toEnDigits(today).split('/').map(Number);
+        const todayYear = todayParts[0], todayMonth = todayParts[1];
+        const monthStart = (y, m) => `${y}/${String(m).padStart(2,'0')}/01`;
+        const shiftMonth = (y, m, delta) => {
+          const z = y * 12 + (m - 1) + delta;
+          return { y: Math.floor(z / 12), m: ((z % 12) + 12) % 12 + 1 };
+        };
+        const monthKey = value => {
+          const p = ModiraUtils.toEnDigits(String(value || '')).split('/');
+          return p.length >= 2 ? `${p[0]}/${String(p[1]).padStart(2,'0')}` : '';
+        };
+        const monthDistance = (a, b) => {
+          const pa = a.split('/').map(Number), pb = b.split('/').map(Number);
+          return (pb[0] - pa[0]) * 12 + pb[1] - pa[1];
+        };
+        const normalizeDate = value => {
+          const p = ModiraUtils.toEnDigits(String(value || '')).split('/').map(x => Number(x));
+          if (p.length !== 3 || p.some(x => !Number.isFinite(x))) return '';
+          return `${String(p[0]).padStart(4,'0')}/${String(p[1]).padStart(2,'0')}/${String(p[2]).padStart(2,'0')}`;
+        };
+        const card = ModiraUtils.el('div', { class: 'card' });
+        card.appendChild(ModiraUtils.el('div', { class: 'card-header' }, [
+          ModiraUtils.el('h1', { class: 'card-title', text: 'مشاور هوشمند شارژ و بودجه ساختمان' }),
+          ModiraUtils.el('span', { class: 'badge badge-info', text: 'تحلیل بر اساس اطلاعات واقعی ساختمان' })
+        ]));
+        card.appendChild(ModiraUtils.el('p', { class: 'muted', text: 'هزینه‌های ثبت‌شده، بودجه‌های آینده و روش تسهیم را کنار هم قرار دهید تا پیشنهاد شارژ قابل بررسی و ویرایش به دست آید.' }));
+
+        const controls = ModiraUtils.el('div', { class: 'form-grid' });
+        const fBuilding = UI.createSelect('ساختمان مستقل', 'fcBuilding', buildingOptions, initialBuilding, true);
+        const fHistory = UI.createSelect('دوره بررسی هزینه‌های گذشته', 'fcHistory', [
+          {v:'1',l:'یک ماه گذشته'}, {v:'3',l:'سه ماه گذشته'}, {v:'6',l:'شش ماه گذشته'}, {v:'12',l:'یک سال گذشته'}
+        ], '6');
+        const fHorizon = UI.createSelect('دوره پیش‌بینی شارژ', 'fcHorizon', [
+          {v:'1',l:'ماه آینده'}, {v:'3',l:'سه ماه آینده'}, {v:'6',l:'شش ماه آینده'}, {v:'12',l:'سال آینده'}
+        ], '1');
+        const fInflation = UI.createField('درصد افزایش مورد انتظار هزینه‌ها در سال (٪)', 'number', 'fcInflation', '0');
+        const fReserve = UI.createField('درصد ذخیره احتیاطی (٪)', 'number', 'fcReserve', '10');
+        const fCashOffset = UI.createField('مبلغی از موجودی آزاد که برای کاهش شارژ مصرف شود', 'number', 'fcCashOffset', '0');
+        const fMethod = UI.createSelect('روش تسهیم بین واحدها', 'fcMethod', [
+          {v:'equal',l:'مساوی بین واحدها'}, {v:'area',l:'بر اساس متراژ'}, {v:'residents',l:'بر اساس تعداد ساکنین'},
+          {v:'hybrid',l:'ترکیبی متراژ و تعداد ساکنین'}, {v:'custom',l:'سهم اختصاصی قابل ویرایش'}
+        ], 'area');
+        controls.append(fBuilding.wrap, fHistory.wrap, fHorizon.wrap, fInflation.wrap, fReserve.wrap, fCashOffset.wrap, fMethod.wrap);
+        card.appendChild(controls);
+
+        const dateNote = ModiraUtils.el('div', { class: 'alert-box info', style: 'margin-top:12px' });
+        card.appendChild(dateNote);
+        const weights = ModiraUtils.el('div', { class: 'form-grid', style: 'margin-top:12px;display:none' });
+        const wArea = UI.createField('وزن متراژ (٪)', 'number', 'fcWA', '50');
+        const wRes = UI.createField('وزن تعداد ساکنین (٪)', 'number', 'fcWR', '30');
+        const wEq = UI.createField('وزن سهم مساوی (٪)', 'number', 'fcWE', '20');
+        weights.append(wArea.wrap, wRes.wrap, wEq.wrap);
+        card.appendChild(weights);
+
+        const plannedCard = ModiraUtils.el('div', { class: 'card', style: 'margin:14px 0 0;padding:14px;background:var(--bg-subtle)' });
+        plannedCard.appendChild(ModiraUtils.el('div', { class: 'card-header' }, [
+          ModiraUtils.el('h2', { class: 'card-title', text: 'هزینه‌های جدید و بودجه‌های آینده' }),
+          ModiraUtils.el('button', { class: 'btn btn-outline btn-sm', text: '+ افزودن هزینه پیش‌بینی‌شده', onClick: () => addPlannedRow() })
+        ]));
+        plannedCard.appendChild(ModiraUtils.el('p', { class: 'muted', text: 'هزینه‌هایی مانند قرارداد جدید، تعمیرات برنامه‌ریزی‌شده یا افزایش حقوق را اضافه کنید. مبلغ ماهانه در تعداد ماه‌های پیش‌بینی ضرب می‌شود؛ مبلغ یک‌باره فقط یک‌بار منظور می‌شود.' }));
+        const plannedWrap = ModiraUtils.el('div');
+        plannedCard.appendChild(plannedWrap);
+        card.appendChild(plannedCard);
+
+        const results = ModiraUtils.el('div', { style: 'margin-top:16px' });
+        card.appendChild(results);
+        root.appendChild(card);
+
+        let plannedItems = [];
+        let currentCalculation = null;
+        const savedPlans = (db.forecastPlans || []).filter(p => p.buildingId === initialBuilding).slice(0,5);
+
+        function addPlannedRow(item = {title:'', amount:0, frequency:'monthly'}) {
+          const row = ModiraUtils.el('div', { class: 'form-grid', style: 'grid-template-columns:2fr 1fr 1fr auto;align-items:end;padding:8px 0;border-bottom:1px solid var(--border-color)' });
+          const rowKey = ModiraUtils.uid('fcost');
+          const title = UI.createField('عنوان هزینه', 'text', `${rowKey}_title`, item.title || '');
+          const amount = UI.createField('مبلغ', 'number', `${rowKey}_amount`, item.amount || 0);
+          const frequency = UI.createSelect('نوع هزینه', `${rowKey}_frequency`, [{v:'monthly',l:'ماهانه'}, {v:'once',l:'یک‌باره'}], item.frequency || 'monthly');
+          const remove = ModiraUtils.el('button', { class: 'btn btn-danger btn-sm', text: 'حذف', onClick: () => { plannedItems = plannedItems.filter(x => x.row !== row); row.remove(); recalculate(); } });
+          row.append(title.wrap, amount.wrap, frequency.wrap, remove);
+          plannedWrap.appendChild(row);
+          const entry = { row, title: title.input, amount: amount.input, frequency: frequency.input };
+          plannedItems.push(entry);
+          [title.input, amount.input, frequency.input].forEach(el => el.addEventListener('input', recalculate));
+          [title.input, amount.input, frequency.input].forEach(el => el.addEventListener('change', recalculate));
+          recalculate();
+        }
+
+        function getHistoryWindow() {
+          const n = Number(fHistory.input.value) || 6;
+          const start = shiftMonth(todayYear, todayMonth, -(n - 1));
+          return { start: monthStart(start.y, start.m), end: today, months: n };
+        }
+        function roundShares(total, units, method) {
+          if (!units.length) return [];
+          const sumArea = units.reduce((a,u)=>a+(Number(u.area)||0),0);
+          const sumRes = units.reduce((a,u)=>a+(Number(u.residentsCount)||0),0);
+          const wa = Number(wArea.input.value)||0, wr = Number(wRes.input.value)||0, we = Number(wEq.input.value)||0;
+          if (method === 'hybrid' && wa + wr + we !== 100) return null;
+          let weights = units.map(u => {
+            if (method === 'area') return sumArea > 0 ? (Number(u.area)||0)/sumArea : 1/units.length;
+            if (method === 'residents') return sumRes > 0 ? (Number(u.residentsCount)||0)/sumRes : 1/units.length;
+            if (method === 'hybrid') return ((sumArea>0?(Number(u.area)||0)/sumArea:1/units.length)*wa/100) + ((sumRes>0?(Number(u.residentsCount)||0)/sumRes:1/units.length)*wr/100) + (1/units.length)*we/100;
+            return 1/units.length;
+          });
+          const exact = weights.map(w => Math.max(0,total) * w);
+          const base = exact.map(Math.floor);
+          let remain = Math.max(0,Math.round(total)) - base.reduce((a,b)=>a+b,0);
+          const order = exact.map((v,i)=>({i,frac:v-Math.floor(v)})).sort((a,b)=>b.frac-a.frac);
+          for (let i=0; i<remain; i++) base[order[i % order.length].i]++;
+          return units.map((u,i)=>({unitId:u.id, number:u.number, area:Number(u.area)||0, residents:Number(u.residentsCount)||0, amount:base[i]}));
+        }
+        function recalculate() {
+          const buildingId = fBuilding.input.value;
+          const history = getHistoryWindow();
+          const horizon = Number(fHorizon.input.value) || 1;
+          const inflation = Math.max(0, Number(fInflation.input.value)||0);
+          const reservePct = Math.max(0, Number(fReserve.input.value)||0);
+          const method = fMethod.input.value;
+          const units = db.units.filter(u=>u.buildingId===buildingId);
+          const expenses = db.expenses.filter(e=>e.buildingId===buildingId && normalizeDate(e.date) >= history.start && normalizeDate(e.date) <= normalizeDate(history.end) && (Number(e.amount)||0)>0);
+          const expenseTotal = expenses.reduce((a,e)=>a+(Number(e.amount)||0),0);
+          const monthlyAverage = expenseTotal / history.months;
+          const plannedTotal = plannedItems.filter(x=>x.title.value.trim()).reduce((sum,x)=>{
+            const amount=Math.max(0,Number(x.amount.value)||0);
+            return sum + (x.frequency.value==='monthly' ? amount*horizon : amount);
+          },0);
+          const buildingAccounts = db.accounts.filter(a=>a.buildingId===buildingId);
+          const cashAvailable = buildingAccounts.reduce((sum,a)=>sum+AppStore.getAccountBalance(a.id),0);
+          const unpaidPayables = db.expenses.filter(e=>e.buildingId===buildingId && e.paidStatus==='unpaid').reduce((sum,e)=>sum+(Number(e.amount)||0),0);
+          const freeCash = Math.max(0,cashAvailable-unpaidPayables);
+          const cashOffsetRequested = Math.max(0,Number(fCashOffset.input.value)||0);
+          const cashOffset = Math.min(cashOffsetRequested,freeCash);
+          const monthlyBuckets = {};
+          expenses.forEach(e=>{const k=monthKey(e.date);if(k)monthlyBuckets[k]=(monthlyBuckets[k]||0)+(Number(e.amount)||0);});
+          const coveredMonthNumbers = new Set(Object.keys(monthlyBuckets).map(k=>Number(k.split('/')[1])));
+          const hasSeasonality = history.months>=12 && coveredMonthNumbers.size===12;
+          let seasonalFactors = Array.from({length:horizon},(_,i)=>1);
+          if(hasSeasonality){
+            const monthAverages = Array(12).fill(0);
+            Object.entries(monthlyBuckets).forEach(([k,v])=>{const m=Number(k.split('/')[1]);if(m>=1&&m<=12)monthAverages[m-1]=v;});
+            const overall = monthAverages.reduce((a,b)=>a+b,0)/12 || 1;
+            seasonalFactors = Array.from({length:horizon},(_,i)=>{const target=shiftMonth(todayYear,todayMonth,i+1);return Math.max(0.6,Math.min(1.6,(monthAverages[target.m-1]||overall)/overall));});
+          }
+          const annualRate = 1 + inflation/100;
+          const seasonalBase = monthlyAverage*seasonalFactors.reduce((sum,factor,index)=>sum + factor*Math.pow(annualRate,(index+1)/12),0);
+          const plannedAdjusted = plannedItems.filter(x=>x.title.value.trim()).reduce((sum,x)=>{
+            const amount=Math.max(0,Number(x.amount.value)||0);
+            if(x.frequency.value==='monthly'){
+              let lineTotal=0;
+              for(let month=1;month<=horizon;month++) lineTotal += amount*Math.pow(annualRate,month/12);
+              return sum+lineTotal;
+            }
+            return sum+amount*Math.pow(annualRate,horizon/12);
+          },0);
+          const base = seasonalBase + plannedAdjusted;
+          const scenarios = [
+            {id:'economic',label:'اقتصادی',reserve:0,description:'هزینه‌های پیش‌بینی‌شده بدون ذخیره احتیاطی'},
+            {id:'balanced',label:'متعادل',reserve:reservePct,description:`با ${reservePct}٪ ذخیره احتیاطی`},
+            {id:'future',label:'آینده‌نگر',reserve:reservePct+10,description:`با ${reservePct+10}٪ ذخیره برای تعمیرات و اتفاقات پیش‌بینی‌نشده`}
+          ].map(x=>({...x,total:Math.ceil(Math.max(0,(seasonalBase+plannedAdjusted)*(1+x.reserve/100)-cashOffset))}));
+          const selected = document.getElementById('fcScenario')?.value || 'balanced';
+          const chosen = scenarios.find(x=>x.id===selected)||scenarios[1];
+          let shares = roundShares(chosen.total,units,method);
+          if (method==='custom' && currentCalculation?.buildingId===buildingId && currentCalculation?.method==='custom' && currentCalculation?.shares?.length===units.length) {
+            shares = currentCalculation.shares.map((x,i)=>({...x,unitId:units[i].id,number:units[i].number,area:Number(units[i].area)||0,residents:Number(units[i].residentsCount)||0}));
+          }
+          const historyMonths = new Set(expenses.map(e=>monthKey(e.date)).filter(Boolean)).size;
+          currentCalculation = {buildingId,history,horizon,inflation,reservePct,method,units,expenses,expenseTotal,monthlyAverage,plannedTotal,base,seasonalBase,cashAvailable,unpaidPayables,freeCash,cashOffset,scenarios,chosen,shares,historyMonths};
+          dateNote.textContent = `دوره بررسی: ${ModiraUtils.toFaDigits(history.start)} تا ${ModiraUtils.toFaDigits(history.end)} | ${ModiraUtils.toFaDigits(expenses.length)} رکورد هزینه، از ${ModiraUtils.toFaDigits(historyMonths)} ماه دارای داده | هزینه‌های پرداخت‌نشده نیز به‌عنوان هزینه واقع‌شده لحاظ می‌شوند.${hasSeasonality?' الگوی فصلی با داده‌های کامل ۱۲ ماه اعمال شده است.':' الگوی فصلی به دلیل ناقص بودن داده ۱۲ ماهه اعمال نشده است.'} حداکثر موجودی آزاد قابل استفاده: ${ModiraUtils.formatMoney(freeCash)}.`;
+          weights.style.display = method==='hybrid' ? 'grid' : 'none';
+          results.textContent='';
+          const kpis=ModiraUtils.el('div',{class:'kpi-grid'});
+          [
+            ['هزینه ثبت‌شده دوره',ModiraUtils.formatMoney(expenseTotal),''],
+            ['میانگین ماهانه',ModiraUtils.formatMoney(monthlyAverage),''],
+            ['هزینه پایه پیش‌بینی',ModiraUtils.formatMoney(seasonalBase+plannedAdjusted),''],
+            ['موجودی صندوق و بانک',ModiraUtils.formatMoney(cashAvailable),''],
+            ['بدهی پرداخت‌نشده پیمانکاران',ModiraUtils.formatMoney(unpaidPayables),'']
+          ].forEach(([label,value])=>kpis.appendChild(ModiraUtils.el('div',{class:'kpi-card'},[
+            ModiraUtils.el('div',{class:'kpi-label',text:label}),ModiraUtils.el('div',{class:'kpi-value',text:value})
+          ])));
+          results.appendChild(kpis);
+          if (historyMonths < Math.min(3,history.months)) {
+            results.appendChild(ModiraUtils.el('div',{class:'alert-box warning',text:'اطلاعات تاریخی این بازه محدود است. پیشنهاد فعلی بر اساس داده‌های موجود محاسبه می‌شود و با ثبت هزینه‌های بیشتر دقت آن افزایش می‌یابد.'}));
+          }
+          if (cashOffsetRequested > freeCash) {
+            results.appendChild(ModiraUtils.el('div',{class:'alert-box warning',text:`مبلغ قابل استفاده از موجودی به ${ModiraUtils.formatMoney(freeCash)} محدود شد؛ ابتدا بدهی‌های ثبت‌شده پرداخت‌نشده از موجودی کسر شدند.`}));
+          }
+          const validPlanned = plannedItems.filter(x => x.title.value.trim() && (Number(x.amount.value)||0)>0);
+          if (!expenses.length && !validPlanned.length) {
+            results.appendChild(ModiraUtils.el('div',{class:'alert-box warning',text:'برای این ساختمان در دوره انتخاب‌شده هزینه‌ای ثبت نشده است. ابتدا هزینه‌های واقعی را ثبت کنید یا هزینه‌های آینده را در بخش بودجه وارد کنید.'}));
+          }
+          const scenarioGrid=ModiraUtils.el('div',{class:'kpi-grid'});
+          scenarios.forEach(sc=>scenarioGrid.appendChild(ModiraUtils.el('button',{class:`kpi-card ${sc.id==='balanced'?'success':''}`,type:'button',style:`text-align:right;cursor:pointer;border:2px solid ${selected===sc.id?'var(--teal)':'var(--border-color)'}`,onClick:()=>{let sel=document.getElementById('fcScenario');if(sel)sel.value=sc.id;recalculate();}},[
+            ModiraUtils.el('div',{class:'kpi-label',text:`سناریوی ${sc.label}`}),
+            ModiraUtils.el('div',{class:'kpi-value',text:ModiraUtils.formatMoney(sc.total)}),
+            ModiraUtils.el('div',{class:'kpi-sub',text:sc.description})
+          ])));
+          results.appendChild(ModiraUtils.el('h2',{class:'card-title',style:'margin:16px 0 10px',text:'مقایسه سناریوهای شارژ'}));
+          results.appendChild(scenarioGrid);
+          if (!document.getElementById('fcScenario')) {
+            const scenarioSelect=UI.createSelect('سناریوی مبنای محاسبه سهم واحدها','fcScenario',[{v:'economic',l:'اقتصادی'},{v:'balanced',l:'متعادل'},{v:'future',l:'آینده‌نگر'}],'balanced');
+            scenarioSelect.wrap.style.margin='10px 0';
+            results.appendChild(scenarioSelect.wrap);
+            scenarioSelect.input.addEventListener('change',recalculate);
+          }
+          const scenarioSelect=document.getElementById('fcScenario');
+          if(scenarioSelect && scenarioSelect.value!==selected) scenarioSelect.value=selected;
+          const latestScenario=selected;
+          const scenario= scenarios.find(x=>x.id===latestScenario)||scenarios[1];
+          const activeTotal=scenario.total;
+          if (method==='hybrid' && Number(wArea.input.value)+Number(wRes.input.value)+Number(wEq.input.value)!==100) {
+            results.appendChild(ModiraUtils.el('div',{class:'alert-box danger',text:'مجموع وزن‌های روش ترکیبی باید دقیقاً ۱۰۰ درصد باشد.'}));
+          }
+          results.appendChild(ModiraUtils.el('h2',{class:'card-title',style:'margin:16px 0 10px',text:`پیش‌نمایش سهم واحدها — ${scenario.label}`}));
+          const shareTotal=(shares||[]).reduce((a,x)=>a+(Number(x.amount)||0),0);
+          const shareWrap=ModiraUtils.el('div',{class:'table-wrap'});
+          const tbl=ModiraUtils.el('table');
+          tbl.appendChild(ModiraUtils.el('thead',{},ModiraUtils.el('tr',{},[
+            ModiraUtils.el('th',{text:'واحد'}),ModiraUtils.el('th',{text:'متراژ / ساکنین'}),ModiraUtils.el('th',{text:'سهم پیشنهادی'})
+          ])));
+          const tbody=ModiraUtils.el('tbody');
+          (shares||[]).forEach((sh,index)=>{
+            const amountInput=ModiraUtils.el('input',{type:'number',min:'0',value:sh.amount,style:'min-width:130px',onInput:e=>{sh.amount=Math.max(0,Math.round(Number(e.target.value)||0));currentCalculation.shares=shares;const sum=shares.reduce((a,x)=>a+(Number(x.amount)||0),0);shareSum.textContent=ModiraUtils.formatMoney(sum);shareStatus.textContent=sum===activeTotal?'جمع سهم‌ها با مبلغ کل برابر است.':`اختلاف با مبلغ کل: ${ModiraUtils.formatMoney(activeTotal-sum)}`;shareStatus.className=sum===activeTotal?'badge badge-success':'badge badge-warning';}});
+            amountInput.disabled = method !== 'custom';
+            tbody.appendChild(ModiraUtils.el('tr',{},[
+              ModiraUtils.el('td',{text:`واحد ${ModiraUtils.toFaDigits(sh.number)}`}),
+              ModiraUtils.el('td',{text:`${ModiraUtils.toFaDigits(sh.area)} متر / ${ModiraUtils.toFaDigits(sh.residents)} نفر`}),
+              ModiraUtils.el('td',{},amountInput)
+            ]));
+          });
+          tbl.appendChild(tbody);shareWrap.appendChild(tbl);results.appendChild(shareWrap);
+          const shareSum=ModiraUtils.el('strong',{text:ModiraUtils.formatMoney(shareTotal)});
+          const shareStatus=ModiraUtils.el('span',{class:shareTotal===activeTotal?'badge badge-success':'badge badge-warning',text:shareTotal===activeTotal?'جمع سهم‌ها با مبلغ کل برابر است.':`اختلاف با مبلغ کل: ${ModiraUtils.formatMoney(activeTotal-shareTotal)}`});
+          results.appendChild(ModiraUtils.el('div',{style:'display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0',},[
+            ModiraUtils.el('span',{},['جمع سهم واحدها: ',shareSum]),shareStatus
+          ]));
+          const actions=ModiraUtils.el('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:14px'});
+          actions.append(
+            ModiraUtils.el('button',{class:'btn btn-teal',text:'انتقال پیشنهاد به صدور شارژ',onClick:()=>{
+              if(!units.length){UI.toast('برای ساختمان انتخاب‌شده واحدی وجود ندارد.','warning');return;}
+              const liveShareTotal=shares.reduce((sum,x)=>sum+(Number(x.amount)||0),0);
+              if(liveShareTotal!==activeTotal){UI.toast('جمع سهم واحدها باید دقیقاً با مبلغ کل پیشنهادی برابر باشد.','warning');return;}
+              UI.navigate('charges');setTimeout(()=>Forms.openChargeModal({buildingId, totalAmount:activeTotal, method, shares:shares.map(x=>({...x}))}),80);
+            }}),
+            ModiraUtils.el('button',{class:'btn btn-outline',text:'ذخیره این سناریو',onClick:()=>{
+              db.forecastPlans=db.forecastPlans||[];
+              const record={id:ModiraUtils.uid('fc'),buildingId,createdAt:today,historyStart:history.start,historyEnd:history.end,horizonMonths:horizon,inflation,reservePct,cashOffset,plannedItems:plannedItems.map(x=>({title:x.title.value,amount:Number(x.amount.value)||0,frequency:x.frequency.value})),scenario:scenario.id,totalAmount:activeTotal,method,shares:shares.map(x=>({...x})),historicalExpense:expenseTotal};
+              db.forecastPlans.unshift(record);AppStore.saveDb();UI.toast('سناریوی پیش‌بینی برای همین ساختمان ذخیره شد.','success');
+            }}),
+            ModiraUtils.el('button',{class:'btn btn-outline',text:'خروجی CSV سازگار با Excel',onClick:()=>UI.exportCSV('modira-charge-forecast.csv',['ساختمان','واحد','مبلغ پیشنهادی','سناریو','دوره پیش‌بینی'],shares.map(x=>[AppStore.getBuildingName(buildingId),x.number,x.amount,scenario.label,`${horizon} ماه`]))}),
+            ModiraUtils.el('button',{class:'btn btn-outline',text:'چاپ گزارش',onClick:()=>window.print()})
+          );
+          results.appendChild(actions);
+          const saved=(db.forecastPlans||[]).filter(p=>p.buildingId===buildingId).slice(0,5);
+          if(saved.length){
+            results.appendChild(ModiraUtils.el('h2',{class:'card-title',style:'margin:22px 0 10px',text:'آخرین پیش‌بینی‌های ذخیره‌شده برای این ساختمان'}));
+            saved.forEach(plan=>results.appendChild(ModiraUtils.el('div',{style:'padding:9px 0;border-bottom:1px solid var(--border-color);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap'},[
+              ModiraUtils.el('span',{text:`${ModiraUtils.toFaDigits(plan.createdAt)} — ${plan.scenario==='economic'?'اقتصادی':plan.scenario==='future'?'آینده‌نگر':'متعادل'} — ${ModiraUtils.toFaDigits(plan.horizonMonths)} ماه`}),
+              ModiraUtils.el('strong',{text:ModiraUtils.formatMoney(plan.totalAmount)})
+            ])));
+          }
+        }
+        [fBuilding.input,fHistory.input,fHorizon.input,fInflation.input,fReserve.input,fCashOffset.input,fMethod.input,wArea.input,wRes.input,wEq.input].forEach(el=>{el.addEventListener('change',recalculate);el.addEventListener('input',recalculate);});
+        addPlannedRow();
+        recalculate();
       },
 
       // صفحه ۱۱: پیام‌ها و اطلاع‌رسانی
