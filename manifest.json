@@ -1,22 +1,17 @@
 
 {
   "id": "./",
-  "name": "مدیرا | Modira",
+  "name": "مدیرا | مدیریت هوشمند، آسودگی ماندگار",
   "short_name": "مدیرا",
-  "description": "سامانه مدیریت هوشمند ساختمان، امور مالی، شارژ، واحدها، ساکنان، تعمیرات و اسناد",
+  "description": "نرم‌افزار جامع مدیریت ساختمان، مدیریت مالی، شارژ، دریافت و پرداخت، هزینه‌ها، حسابداری و امور اجرایی ساختمان",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "theme_color": "#142B4A",
   "background_color": "#F4F7FA",
-  "categories": [
-    "business",
-    "productivity",
-    "finance"
-  ],
+  "theme_color": "#142B4A",
   "icons": [
     {
       "src": "./icon-192.png",

@@ -11,6 +11,30 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="مدیرا">
 
+<!-- MODIRA PWA CONFIGURATION -->
+
+<link rel="manifest" href="./manifest.json">
+
+<meta name="theme-color" content="#142B4A">
+
+<meta name="mobile-web-app-capable" content="yes">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<meta name="apple-mobile-web-app-title" content="مدیرا">
+
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+
+<link rel="apple-touch-icon" href="./icon-192.png">
+
+<!-- END MODIRA PWA CONFIGURATION -->
+
+
+
+
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -4335,6 +4359,44 @@
 
   }
 </script>
+
+<!-- MODIRA PWA SERVICE WORKER REGISTRATION -->
+
+<script>
+(function () {
+
+  if (!('serviceWorker' in navigator)) {
+    return;
+  }
+
+  window.addEventListener('load', function () {
+
+    navigator.serviceWorker.register('./service-worker.js', {
+      scope: './'
+    })
+    .then(function (registration) {
+
+      console.log(
+        'Modira PWA registered successfully:',
+        registration.scope
+      );
+
+    })
+    .catch(function (error) {
+
+      console.error(
+        'Modira PWA registration failed:',
+        error
+      );
+
+    });
+
+  });
+
+})();
+</script>
+
+<!-- END MODIRA PWA SERVICE WORKER REGISTRATION -->
 
 
 </body>

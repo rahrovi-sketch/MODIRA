@@ -1,97 +1,127 @@
 
-'use strict';
+/* =========================================================
+   MODIRA PWA - Service Worker
+   ========================================================= */
 
-/* =========================================
-   Modira PWA - Service Worker
-   ========================================= */
+const CACHE_PREFIX = 'modira-pwa-';
+const CACHE_VERSION = 'v1';
+const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
-// با تغییر این شماره، Cache نسخه جدید ساخته می‌شود.
-const CACHE_NAME = 'modira-pwa-v1';
-
-// فایل‌های محلی موردنیاز برنامه
-const APP_SHELL = [
-  './index.html',
+/*
+  فایل‌های ضروری برنامه که باید در اولین اجرای آنلاین
+  در Cache ذخیره شوند.
+*/
+const CORE_ASSETS = [
+  './',
   './manifest.json',
+  './modira-modern.css?v=3'
+];
+
+/*
+  آیکون‌ها به‌صورت اختیاری Cache می‌شوند؛
+  نبودن آن‌ها نباید مانع نصب Service Worker شود.
+*/
+const OPTIONAL_ASSETS = [
   './icon-192.png',
   './icon-512.png'
 ];
 
-/* =========================================
-   نصب و ذخیره فایل‌های اولیه
-   ========================================= */
+
+/* =========================================================
+   INSTALL
+   ========================================================= */
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL))
-      .then(() => self.skipWaiting())
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+
+      // فایل‌های اصلی باید با موفقیت Cache شوند.
+      await cache.addAll(CORE_ASSETS);
+
+      // آیکون‌ها اختیاری هستند.
+      await Promise.allSettled(
+        OPTIONAL_ASSETS.map(asset => cache.add(asset))
+      );
+
+      // فعال‌سازی نسخه جدید بدون انتظار برای بسته شدن تب‌ها
+      await self.skipWaiting();
+    })()
   );
 });
 
-/* =========================================
-   فعال‌سازی و حذف Cache قدیمی
-   ========================================= */
+
+/* =========================================================
+   ACTIVATE
+   حذف Cache نسخه‌های قدیمی مدیرا
+   ========================================================= */
 
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys()
-      .then(cacheNames => {
-        return Promise.all(
-          cacheNames
-            .filter(name =>
-              name.startsWith('modira-pwa-') &&
-              name !== CACHE_NAME
-            )
-            .map(name => caches.delete(name))
-        );
-      })
-      .then(() => self.clients.claim())
+    (async () => {
+      const cacheNames = await caches.keys();
+
+      await Promise.all(
+        cacheNames.map(cacheName => {
+          if (
+            cacheName.startsWith(CACHE_PREFIX) &&
+            cacheName !== CACHE_NAME
+          ) {
+            return caches.delete(cacheName);
+          }
+        })
+      );
+
+      await self.clients.claim();
+    })()
   );
 });
 
-/* =========================================
-   مدیریت درخواست‌ها و حالت آفلاین
-   ========================================= */
+
+/* =========================================================
+   FETCH
+   ========================================================= */
 
 self.addEventListener('fetch', event => {
-
   const request = event.request;
 
-  // فقط درخواست‌های GET مدیریت می‌شوند.
+  // فقط درخواست‌های GET پردازش شوند.
   if (request.method !== 'GET') return;
 
   const requestURL = new URL(request.url);
-  const appScope = new URL(self.registration.scope);
 
-  // منابع خارجی اینترنتی وارد Cache نمی‌شوند.
-  if (requestURL.origin !== appScope.origin) return;
+  // فایل‌های خارجی اینترنتی Cache نمی‌شوند.
+  if (requestURL.origin !== self.location.origin) return;
 
-  // درخواست صفحات HTML
+  /*
+    درخواست صفحات:
+    ابتدا شبکه و در صورت آفلاین بودن Cache.
+  */
   if (request.mode === 'navigate') {
-
     event.respondWith(
-      fetch(request)
-        .then(response => {
+      (async () => {
+        try {
+          const networkResponse = await fetch(request);
 
-          if (response && response.ok) {
-            const copy = response.clone();
+          if (networkResponse && networkResponse.ok) {
+            const cache = await caches.open(CACHE_NAME);
 
-            caches.open(CACHE_NAME)
-              .then(cache => {
-                cache.put('./index.html', copy);
-              });
+            await cache.put('./', networkResponse.clone());
           }
 
-          return response;
-        })
-        .catch(async () => {
+          return networkResponse;
 
-          const cachedPage = await caches.match('./index.html');
+        } catch (error) {
+          const cachedPage = await caches.match('./');
 
           if (cachedPage) return cachedPage;
 
+          const cachedIndex = await caches.match('./index.html');
+
+          if (cachedIndex) return cachedIndex;
+
           return new Response(
-            'برنامه مدیرا در حال حاضر آفلاین است.',
+            'برای اولین بار برنامه باید با اتصال اینترنت باز شود.',
             {
               status: 503,
               headers: {
@@ -99,41 +129,42 @@ self.addEventListener('fetch', event => {
               }
             }
           );
-        })
+        }
+      })()
     );
 
     return;
   }
 
-  // درخواست سایر فایل‌های محلی
+  /*
+    سایر فایل‌های محلی:
+    ابتدا Cache و سپس شبکه.
+  */
   event.respondWith(
-    caches.match(request)
-      .then(cachedResponse => {
+    (async () => {
+      const cachedResponse = await caches.match(request, {
+        ignoreSearch: true
+      });
 
-        if (cachedResponse) {
-          return cachedResponse;
+      if (cachedResponse) return cachedResponse;
+
+      try {
+        const networkResponse = await fetch(request);
+
+        if (networkResponse && networkResponse.ok) {
+          const cache = await caches.open(CACHE_NAME);
+
+          await cache.put(request, networkResponse.clone());
         }
 
-        return fetch(request)
-          .then(response => {
+        return networkResponse;
 
-            if (
-              response &&
-              response.ok &&
-              response.type === 'basic'
-            ) {
-
-              const copy = response.clone();
-
-              caches.open(CACHE_NAME)
-                .then(cache => {
-                  cache.put(request, copy);
-                });
-            }
-
-            return response;
-          });
-      })
+      } catch (error) {
+        return new Response('', {
+          status: 503,
+          statusText: 'Offline'
+        });
+      }
+    })()
   );
-
 });
