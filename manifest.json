@@ -1,25 +1,27 @@
 {
-  "name": "مدیرا",
+  "name": "مدیرا؛ نرم‌افزار جامع مدیریت ساختمان (MODIRA)",
   "short_name": "مدیرا",
-  "description": "مدیریت هوشمند، آسودگی ماندگار",
-  "lang": "fa",
-  "dir": "rtl",
-  "start_url": "./",
+  "description": "نرم‌افزار جامع و هوشمند مدیریت ساختمان، شارژ، دریافت و پرداخت و گزارش‌های مالی",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
+  "dir": "rtl",
+  "lang": "fa",
   "theme_color": "#142B4A",
   "background_color": "#F4F7FA",
   "icons": [
     {
       "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
