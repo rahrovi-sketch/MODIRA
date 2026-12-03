@@ -1,6 +1,15 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl" data-theme="light">
 <head>
+  
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#142B4A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مدیرا">
+ 
+  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>مدیرا؛ نرم‌افزار جامع مدیریت ساختمان (MODIRA)</title>
@@ -8021,7 +8030,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./service-worker.js', { scope: './' })
+        navigator.serviceWorker.register('./service_worker.js', { scope: './' })
           .catch((err) => console.error('Service Worker registration failed:', err));
       });
     }
