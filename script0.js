@@ -1,4 +1,5 @@
 
+
     (() => {
       'use strict';
 
@@ -1198,35 +1199,23 @@
             });
           });
 
-          // انتقال مانده اشخاص: اثر آن در کارتکس واحد مبدأ و مقصد ثبت می‌شود؛
-          // انتقال بین مالک و مستأجر یک واحد در جمع واحد خنثی است اما در ریز گردش دیده می‌شود.
-          (DB.state.personTransfers || []).filter(t => t.buildingId === u.buildingId && (t.fromUnitId === unitId || t.toUnitId === unitId)).forEach((t, idx) => {
-            const amount = Number(t.amount || 0);
-            const isDebt = t.transferKind !== 'claim';
-            const sameUnit = t.fromUnitId === unitId && t.toUnitId === unitId;
-            if (sameUnit) {
-              rows.push({ isOpening:false, date:t.date, type:isDebt?'انتقال بدهی (مبدأ)':'انتقال طلب (مبدأ)', docCode:t.recordCode||'-',
-                desc:`از ${t.fromPartyType==='tenant'?'مستأجر':'مالک'} ${t.fromPersonName||''} به ${t.toPartyType==='tenant'?'مستأجر':'مالک'} ${t.toPersonName||''} — ${t.desc||''}`,
-                debit:isDebt?0:amount, credit:isDebt?amount:0, balance:0, seq:5000+idx*2 });
-              rows.push({ isOpening:false, date:t.date, type:isDebt?'انتقال بدهی (مقصد)':'انتقال طلب (مقصد)', docCode:t.recordCode||'-',
-                desc:`دریافت از ${t.fromPartyType==='tenant'?'مستأجر':'مالک'} ${t.fromPersonName||''} — ${t.desc||''}`,
-                debit:isDebt?amount:0, credit:isDebt?0:amount, balance:0, seq:5001+idx*2 });
-              return;
-            }
-            const isFrom = t.fromUnitId === unitId;
-            const debit = isDebt ? !isFrom : isFrom;
-            const otherUnitId = isFrom ? t.toUnitId : t.fromUnitId;
-            const otherUnit = DB.state.units.find(x => x.id === otherUnitId);
-            const otherName = isFrom ? t.toPersonName : t.fromPersonName;
-            const partyLabel = (isFrom ? t.toPartyType : t.fromPartyType) === 'tenant' ? 'مستأجر' : 'مالک';
-            rows.push({
-              isOpening: false, date: t.date,
-              type: isDebt ? 'انتقال بدهی' : 'انتقال طلب',
-              docCode: t.recordCode || '-',
-              desc: `${isFrom ? 'انتقال به' : 'انتقال از'} ${partyLabel} ${otherName||''}، واحد ${otherUnit?.unitNumber || '-'} — ${t.desc || ''}`,
-              debit: debit ? amount : 0, credit: debit ? 0 : amount,
-              balance: 0, seq: 5000 + idx
-            });
+          // انتقالات به‌صورت مستقل در کارتکس مبدأ و مقصد ثبت می‌شوند.
+          (DB.state.personTransfers || []).filter(t => t.buildingId === u.buildingId).forEach((t, idx) => {
+            const fromCharge=t.fromUnitId===unitId && (!t.fromLedgerId || t.fromLedgerId==='charge');
+            const toCharge=t.toUnitId===unitId && (!t.toLedgerId || t.toLedgerId==='charge');
+            const debt=t.transferKind!=='claim';
+            const otherUnitId=t.fromUnitId===unitId?t.toUnitId:t.fromUnitId;
+            const otherUnit=DB.state.units.find(x=>x.id===otherUnitId);
+            const makeRow=(isFrom,offset)=>{
+              const otherRole=(isFrom?t.toPartyType:t.fromPartyType)==='tenant'?'مستأجر':'مالک';
+              const otherName=isFrom?t.toPersonName:t.fromPersonName;
+              const debit=(isFrom?!debt:debt);
+              rows.push({isOpening:false,date:t.date,type:debt?'انتقال بدهی':'انتقال طلب',docCode:t.recordCode||'-',
+                desc:`${isFrom?'انتقال از':'انتقال به'} ${otherRole} ${otherName||''}، واحد ${otherUnit?.unitNumber||'-'} — ${t.desc||''}`,
+                debit:debit?Number(t.amount||0):0,credit:debit?0:Number(t.amount||0),balance:0,seq:5000+idx*2+offset});
+            };
+            if(fromCharge)makeRow(true,0);
+            if(toCharge)makeRow(false,1);
           });
 
           rows.sort((a, b) => {
@@ -1287,6 +1276,18 @@
               desc: `${e.title} — مسئول: ${a.responsibleType === 'tenant' ? 'مستأجر' : a.responsibleType === 'owner' ? 'مالک' : 'واحد'}`,
               debit: Number(a.amount), credit: 0, seq: 1000 + i });
           });
+          (DB.state.personTransfers||[]).filter(t=>t.buildingId===unit.buildingId && (
+            (t.fromUnitId===unitId && (t.fromLedgerId||'charge')==='current') ||
+            (t.toUnitId===unitId && (t.toLedgerId||'charge')==='current')
+          )).forEach((t,i)=>{
+            const isFrom=t.fromUnitId===unitId && (t.fromLedgerId||'charge')==='current';
+            const isTo=t.toUnitId===unitId && (t.toLedgerId||'charge')==='current';
+            const debt=t.transferKind!=='claim';
+            const push=(from,offset)=>rows.push({date:t.date,type:debt?'انتقال بدهی بین کارتکس‌ها':'انتقال طلب بین کارتکس‌ها',docCode:t.recordCode||'-',
+              desc:`${from?'انتقال از':'انتقال به'} کارتکس ${from?(t.fromLedgerId||'charge'):(t.toLedgerId||'charge')} — ${t.desc||''}`,
+              debit:(from?!debt:debt)?Number(t.amount||0):0,credit:(from?debt:!debt)?Number(t.amount||0):0,seq:5000+i*2+offset});
+            if(isFrom)push(true,0); if(isTo)push(false,1);
+          });
           rows.sort((a,b) => Jalali.compare(a.date,b.date) || a.seq-b.seq);
           let bal = 0; rows.forEach(r => { bal += r.credit-r.debit; r.balance = bal; });
           return { rows, balance: bal };
@@ -1307,6 +1308,18 @@
             rows.push({ date: r.date, type: 'واریز به صندوق ذخیره', docCode: r.recordCode || r.voucherNo || '-',
               desc: r.desc || 'واریزی سرمایه‌ای واحد', debit: 0, credit: Number(r.amount || 0), seq: 2000 + i });
           });
+          (DB.state.personTransfers||[]).filter(t=>t.buildingId===unit.buildingId && (
+            (t.fromUnitId===unitId && (t.fromLedgerId||'charge')==='capital') ||
+            (t.toUnitId===unitId && (t.toLedgerId||'charge')==='capital')
+          )).forEach((t,i)=>{
+            const isFrom=t.fromUnitId===unitId && (t.fromLedgerId||'charge')==='capital';
+            const isTo=t.toUnitId===unitId && (t.toLedgerId||'charge')==='capital';
+            const debt=t.transferKind!=='claim';
+            const push=(from,offset)=>rows.push({date:t.date,type:debt?'انتقال بدهی بین کارتکس‌ها':'انتقال طلب بین کارتکس‌ها',docCode:t.recordCode||'-',
+              desc:`${from?'انتقال از':'انتقال به'} کارتکس ${from?(t.fromLedgerId||'charge'):(t.toLedgerId||'charge')} — ${t.desc||''}`,
+              debit:(from?!debt:debt)?Number(t.amount||0):0,credit:(from?debt:!debt)?Number(t.amount||0):0,seq:5000+i*2+offset});
+            if(isFrom)push(true,0); if(isTo)push(false,1);
+          });
           rows.sort((a,b) => Jalali.compare(a.date,b.date) || a.seq-b.seq);
           let bal = 0; rows.forEach(r => { bal += r.debit-r.credit; r.balance = bal; });
           return { rows, balance: bal };
@@ -1326,6 +1339,18 @@
             rows.push({ date: e.date, type: 'سهم هزینه غیرجاری / سرمایه‌ای', docCode: e.recordCode || '-',
               desc: `${e.title} — مسئول: ${a.responsibleType === 'tenant' ? 'مستأجر' : 'مالک'}`,
               debit: Number(a.amount), credit: 0, seq: 1000 + i });
+          });
+          (DB.state.personTransfers||[]).filter(t=>t.buildingId===unit.buildingId && (
+            (t.fromUnitId===unitId && (t.fromLedgerId||'charge')==='capitalCost') ||
+            (t.toUnitId===unitId && (t.toLedgerId||'charge')==='capitalCost')
+          )).forEach((t,i)=>{
+            const isFrom=t.fromUnitId===unitId && (t.fromLedgerId||'charge')==='capitalCost';
+            const isTo=t.toUnitId===unitId && (t.toLedgerId||'charge')==='capitalCost';
+            const debt=t.transferKind!=='claim';
+            const push=(from,offset)=>rows.push({date:t.date,type:debt?'انتقال بدهی بین کارتکس‌ها':'انتقال طلب بین کارتکس‌ها',docCode:t.recordCode||'-',
+              desc:`${from?'انتقال از':'انتقال به'} کارتکس ${from?(t.fromLedgerId||'charge'):(t.toLedgerId||'charge')} — ${t.desc||''}`,
+              debit:(from?!debt:debt)?Number(t.amount||0):0,credit:(from?debt:!debt)?Number(t.amount||0):0,seq:5000+i*2+offset});
+            if(isFrom)push(true,0); if(isTo)push(false,1);
           });
           rows.sort((a,b) => Jalali.compare(a.date,b.date) || a.seq-b.seq);
           let bal = 0; rows.forEach(r => { bal += r.credit-r.debit; r.balance = bal; });
@@ -1526,6 +1551,8 @@
           const netCharged = Math.max(0, grossCharged - totalDiscounts);
 
           const totalReceipts = bReceipts.reduce((s, r) => s + Number(r.amount || 0), 0);
+          const chargeReceipts = bReceipts.filter(r => !!r.unitId && r.receiptPurpose !== 'reserve' && (!r.receiptPurpose || r.receiptPurpose === 'group_charge'));
+          const totalChargeReceipts = chargeReceipts.reduce((sum, r) => sum + Number(r.amount || 0), 0);
           const totalPaidExpenses = bPayments.reduce((s, p) => s + Number(p.amount || 0), 0);
           const totalRecordedExpenses = bExpenses.reduce((s, e) => s + Number(e.amount || 0), 0);
 
@@ -1545,7 +1572,7 @@
 
           const totalDebt = debtors.reduce((s, item) => s + item.ledger.balance, 0);
 
-          const collectedForRate = Math.min(netCharged, totalReceipts);
+          const collectedForRate = Math.min(netCharged, totalChargeReceipts);
           const collectionRate = netCharged > 0 ? Math.min(100, (collectedForRate / netCharged) * 100) : 0;
           const uncollectedRate = netCharged > 0 ? Math.max(0, 100 - collectionRate) : 0;
 
@@ -1558,6 +1585,7 @@
             totalDiscounts,
             netCharged,
             totalReceipts,
+            totalChargeReceipts,
             totalPaidExpenses,
             totalRecordedExpenses,
             totalAccountsBalance,
@@ -1997,19 +2025,22 @@
         },
 
         pageShell(title, subtitle, contentHtml, showWindowControls = true) {
+          const showHeader = Boolean(title || subtitle || showWindowControls);
           return `
-            <div class="page-header-bar">
-              <div class="page-title-group">
-                <h1>${this.esc(title)}</h1>
-                ${subtitle ? `<p>${this.esc(subtitle)}</p>` : ''}
-              </div>
-              ${showWindowControls ? `
-                <div class="page-window-controls">
-                  <button type="button" class="win-ctrl-btn" title="بازگشت به برگه قبلی (Esc)" aria-label="بازگشت به چپ" onclick="UI.goBackPage()">←</button>
-                  <button type="button" class="win-ctrl-btn close-btn" title="بستن و بازگشت به داشبورد" aria-label="بستن برگه" onclick="UI.closePageToDashboard()">×</button>
+            ${showHeader ? `
+              <div class="page-header-bar">
+                <div class="page-title-group">
+                  ${title ? `<h1>${this.esc(title)}</h1>` : ''}
+                  ${subtitle ? `<p>${this.esc(subtitle)}</p>` : ''}
                 </div>
-              ` : ''}
-            </div>
+                ${showWindowControls ? `
+                  <div class="page-window-controls">
+                    <button type="button" class="win-ctrl-btn" title="بازگشت به برگه قبلی (Esc)" aria-label="بازگشت به چپ" onclick="UI.goBackPage()">←</button>
+                    <button type="button" class="win-ctrl-btn close-btn" title="بستن و بازگشت به داشبورد" aria-label="بستن برگه" onclick="UI.closePageToDashboard()">×</button>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
             <div>${contentHtml}</div>
           `;
         },
@@ -2291,18 +2322,23 @@
           }
 
           const s = FinanceEngine.getBuildingSummary(b.id);
-          const colRatePct = Math.round(s.collectionRate);
-          const uncolRatePct = Math.round(s.uncollectedRate);
+          const issuedChargeAmount = Math.max(0, Number(s.netCharged || 0));
+          const collectedChargeAmount = Math.min(issuedChargeAmount, Math.max(0, Number(s.totalChargeReceipts || 0)));
+          const uncollectedChargeAmount = Math.max(0, issuedChargeAmount - collectedChargeAmount);
+          const collectionRatePct = issuedChargeAmount > 0 ? (collectedChargeAmount / issuedChargeAmount) * 100 : 0;
+          const colRatePct = Math.round(collectionRatePct);
+          const uncolRatePct = Math.max(0, 100 - colRatePct);
 
           root.innerHTML = UI.pageShell(
-            `داشبورد مدیریتی — ${b.name}`,
-            `نوع مجتمع: ${b.type} | تاریخ شروع دوره مالی: ${Num.formatText(b.startDate || '-')} | وضعیت حسابداری مستقل`,
+            '',
+            '',
             `
               <div class="dashboard-banner">
                 <img src="modira_assets/modira_banner.png" alt="" class="dashboard-banner-img" onerror="this.style.display='none';" />
                 <div class="dashboard-banner-content">
                   <div>
                     <div class="banner-building-title">${UI.esc(b.name)}</div>
+                    <div class="banner-building-counts">تعداد واحد: <strong>${Num.format(DB.forBuilding('units', b.id).filter(u => u.active !== false).length)}</strong> واحد &nbsp;&nbsp; | &nbsp;&nbsp; تعداد ساکنین: <strong>${Num.format(DB.forBuilding('units', b.id).filter(u => u.active !== false).reduce((sum, u) => sum + Number(u.residentsCount || 0), 0))}</strong> نفر</div>
                     <div class="banner-building-meta">
                       نوع ساختمان: ${UI.esc(b.type || '-')} 
                       &nbsp;|&nbsp;
@@ -2339,29 +2375,26 @@
               </div>
 
               <div class="dash-two-col">
-                <div class="card">
-                  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-                    <h3 style="font-size:15px;font-weight:800;">وضعیت وصول شارژ</h3>
-                    <span class="badge-pill badge-info">${Num.format(colRatePct)}٪ وصول‌شده</span>
-                  </div>
+                <div class="card charge-status-card">
                   <div class="charge-donut-layout">
-                    <div class="charge-donut-3d" style="--collected:${Math.max(0,Math.min(100,colRatePct))}%;" role="img" aria-label="وصول شده ${colRatePct} درصد، وصول نشده ${uncolRatePct} درصد">
-                      <div class="charge-donut-hole">
-                        <strong>${Num.money(s.totalReceipts)}</strong>
-                        <span>مبلغ وصولی شارژ</span>
+                    <div class="charge-donut-left">
+                      <div class="charge-donut-3d" style="--collected:${Math.max(0,Math.min(100,collectionRatePct))}%;" role="img" aria-label="وصول شده ${colRatePct} درصد، وصول نشده ${uncolRatePct} درصد">
+                        <div class="charge-donut-hole">
+                          <strong>${Num.format(colRatePct)}٪</strong>
+                        </div>
                       </div>
                     </div>
-                    <div class="charge-donut-legend">
-                      <div><i class="legend-green"></i> وصول‌شده: <strong>${Num.format(colRatePct)}٪</strong></div>
-                      <div><i class="legend-red"></i> وصول‌نشده: <strong>${Num.format(uncolRatePct)}٪</strong></div>
-                      <div class="charge-donut-discount">تخفیف‌های اعمال‌شده: ${Num.money(s.totalDiscounts)}</div>
+                    <div class="charge-donut-stats" aria-label="خلاصه وضعیت شارژ">
+                      <div class="charge-stat charge-stat-issued"><span>شارژ صادره</span><strong>${Num.money(issuedChargeAmount)}</strong></div>
+                      <div class="charge-stat charge-stat-collected"><span>شارژ وصول‌شده</span><strong>${Num.money(collectedChargeAmount)}</strong></div>
+                      <div class="charge-stat charge-stat-uncollected"><span>شارژ وصول‌نشده</span><strong>${Num.money(uncollectedChargeAmount)}</strong></div>
                     </div>
                   </div>
                 </div>
 
                 <div class="card">
                   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-                    <h3 style="font-size:15px;font-weight:800;">واحدهای بدهکار برتر (۳ رتبه اول)</h3>
+                    <h3 style="font-size:15px;font-weight:800;">واحدهای با بیشترین بدهی</h3>
                     <button type="button" class="btn btn-outline btn-sm" onclick="UI.navigate('rep_debtors')">مشاهده فهرست کامل</button>
                   </div>
                   ${s.top3Debtors.length === 0
@@ -2413,7 +2446,7 @@
                         <option value="last3">۳ ماه اخیر</option>
                         <option value="custom">بازه سفارشی</option>
                       </select>
-                      <button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;font-size:11px;" onclick="Pages._printDashExpenseReport('${b.id}')">🖨️ چاپ / PDF</button>
+                      <button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;font-size:11px;" onclick="Pages._printDashExpenseReport('${b.id}')">🖨️ چاپ گزارش</button>
                     </div>
                   </div>
                   <div id="dashExpCustomRange" class="no-print" style="display:none;margin-bottom:10px;gap:6px;flex-wrap:wrap;align-items:flex-end;">
@@ -2514,29 +2547,48 @@
 
           const palette = ['#21B8A8', '#142B4A', '#C99B39', '#3B82F6', '#D9534F', '#8B5CF6', '#10B981'];
           const sorted = Object.entries(byGroup).sort((a, z) => z[1] - a[1]);
-
+          if (!this._dashExpenseExpanded) this._dashExpenseExpanded = {};
           const parsedItems = [];
           const rows = sorted.map(([gId, amt], idx) => {
             const grp = DB.state.expenseGroups.find(g => g.id === gId);
             const grpTitle = grp ? `${Num.formatText(grp.code)} - ${grp.title}` : 'سایر هزینه‌ها';
             const pct = Math.round((amt / total) * 100);
             const col = palette[idx % palette.length];
-            parsedItems.push({ grpTitle, amt, pct });
+            const expanded = !!this._dashExpenseExpanded[gId];
+            const groupExps = exps.filter(e => (e.groupId || 'eg_220') === gId);
+            const headTotals = {};
+            groupExps.forEach(e => {
+              const hId = e.headId || 'unassigned';
+              headTotals[hId] = (headTotals[hId] || 0) + Number(e.amount || 0);
+            });
+            const heads = Object.entries(headTotals).sort((a,z) => z[1] - a[1]).map(([hId, headAmount]) => {
+              const head = DB.state.expenseHeads.find(h => h.id === hId);
+              const code = head?.code || 'بدون کد';
+              const title = head?.title || 'سرفصل ثبت‌نشده';
+              return `<div class="dash-exp-head-row"><span class="dash-exp-head-code">${UI.esc(code)}</span><span class="dash-exp-head-title">${UI.esc(title)}</span><strong>${Num.money(headAmount)}</strong></div>`;
+            }).join('');
+            const headItems = Object.entries(headTotals).sort((a,z) => z[1] - a[1]).map(([hId, headAmount]) => {
+              const head = DB.state.expenseHeads.find(h => h.id === hId);
+              return { code: head?.code || 'بدون کد', title: head?.title || 'سرفصل ثبت‌نشده', amount: headAmount };
+            });
+            parsedItems.push({ grpTitle, amt, pct, heads: headItems });
             return `
-              <div style="margin-bottom:9px;">
-                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
-                  <span>${UI.esc(grpTitle)}</span>
-                  <strong>${Num.money(amt)} (${Num.format(pct)}٪)</strong>
+              <div class="dash-exp-group" style="--dash-exp-color:${col};">
+                <div class="dash-exp-chart-row">
+                  <button type="button" class="dash-exp-group-row" aria-expanded="${expanded}" onclick="Pages._toggleDashExpenseGroup('${UI.esc(gId)}','${buildingId}')">
+                    <span class="dash-exp-plus" aria-hidden="true">${expanded ? '−' : '+'}</span>
+                    <span class="dash-exp-group-name">${UI.esc(grpTitle)}</span>
+                  </button>
+                  <div class="dash-exp-bar" role="img" aria-label="${UI.esc(grpTitle)}: ${Num.format(pct)} درصد از کل هزینه‌ها"><span style="width:${pct}%;"></span></div>
+                  <strong class="dash-exp-amount">${Num.money(amt)} <small>(${Num.format(pct)}٪)</small></strong>
                 </div>
-                <div style="height:8px;background:var(--bg-subtle);border-radius:999px;overflow:hidden;">
-                  <div style="width:${pct}%;height:100%;background:${col};border-radius:999px;"></div>
-                </div>
+                ${expanded ? `<div class="dash-exp-heads">${heads || '<div class="dash-exp-head-row">سرفصلی برای این گروه ثبت نشده است.</div>'}</div>` : ''}
               </div>
             `;
           }).join('');
 
           this._lastDashExpState.items = parsedItems;
-          cont.innerHTML = rows + `
+          cont.innerHTML = `<div class="dash-exp-groups">${rows}</div>` + `
             <div style="border-top:1px solid var(--border-color);padding-top:8px;margin-top:8px;display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;">
               <span>جمع کل هزینه‌های بازه:</span>
               <span style="color:var(--danger);">${Num.money(total)}</span>
@@ -2544,48 +2596,61 @@
           `;
         },
 
+        _toggleDashExpenseGroup(groupId, buildingId) {
+          if (!this._dashExpenseExpanded) this._dashExpenseExpanded = {};
+          this._dashExpenseExpanded[groupId] = !this._dashExpenseExpanded[groupId];
+          this._renderDashExpenseBreakdown(buildingId);
+        },
+
         _printDashExpenseReport(buildingId) {
           const b = DB.state.buildings.find(x => x.id === buildingId);
           const st = this._lastDashExpState || { items: [], total: 0, fromD: '-', toD: '-' };
-          const tableHtml = `
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>ردیف</th>
-                    <th>گروه هزینه</th>
-                    <th>مبلغ هزینه</th>
-                    <th>سهم درصدی</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${st.items.length === 0
-                    ? `<tr><td colspan="4" style="text-align:center;">داده‌ای در این بازه ثبت نشده است.</td></tr>`
-                    : st.items.map((it, idx) => `
-                        <tr>
-                          <td>${Num.format(idx + 1)}</td>
-                          <td>${UI.esc(it.grpTitle)}</td>
-                          <td>${Num.money(it.amt)}</td>
-                          <td>${Num.format(it.pct)}٪</td>
-                        </tr>
-                      `).join('')
-                  }
-                </tbody>
-                <tfoot>
-                  <tr>
-                    <td colspan="2">جمع کل هزینه‌ها</td>
-                    <td>${Num.money(st.total)}</td>
-                    <td>${st.total > 0 ? '۱۰۰٪' : '۰٪'}</td>
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-          `;
+          const reportHtml = `
+            <div style="direction:rtl;text-align:right;">
+              ${st.items.length === 0 ? '<p style="text-align:center;">داده‌ای در این بازه ثبت نشده است.</p>' : st.items.map((it, idx) => `
+                <section style="margin:0 0 16px;page-break-inside:avoid;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;">
+                  <div style="display:flex;justify-content:space-between;gap:12px;padding:10px;background:#eaf1f7;font-weight:800;">
+                    <span>${Num.format(idx + 1)}. ${UI.esc(it.grpTitle)}</span>
+                    <span>${Num.money(it.amt)} (${Num.format(it.pct)}٪)</span>
+                  </div>
+                  <table style="width:100%;border-collapse:collapse;">
+                    <thead><tr><th style="text-align:right;padding:7px;border-bottom:1px solid #ddd;">کد سرفصل</th><th style="text-align:right;padding:7px;border-bottom:1px solid #ddd;">عنوان سرفصل</th><th style="text-align:left;padding:7px;border-bottom:1px solid #ddd;">مبلغ</th></tr></thead>
+                    <tbody>${(it.heads || []).map(h => `<tr><td style="padding:7px;border-bottom:1px solid #eee;">${UI.esc(h.code)}</td><td style="padding:7px;border-bottom:1px solid #eee;">${UI.esc(h.title)}</td><td style="padding:7px;text-align:left;border-bottom:1px solid #eee;">${Num.money(h.amount)}</td></tr>`).join('') || '<tr><td colspan="3" style="padding:8px;">سرفصلی برای این گروه ثبت نشده است.</td></tr>'}</tbody>
+                  </table>
+                </section>`).join('')}
+              <div style="display:flex;justify-content:space-between;padding:12px 4px;border-top:2px solid #333;font-weight:900;"><span>جمع کل هزینه‌های بازه</span><span>${Num.money(st.total)}</span></div>
+            </div>`;
           UI.printCurrentPage(
             `تحلیل هزینه‌های ساختمان بر اساس گروه‌های هزینه‌ای (${UI.esc(b?.name || '')})`,
-            tableHtml,
+            reportHtml,
             [`بازه زمانی: از <strong>${Num.formatText(st.fromD || '-')}</strong> تا <strong>${Num.formatText(st.toD || '-')}</strong>`]
           );
+        },
+
+        _printChargeCollectionReport(buildingId) {
+          const b = DB.state.buildings.find(x => x.id === buildingId);
+          const s = FinanceEngine.getBuildingSummary(buildingId);
+          const issued = Math.max(0, Number(s.netCharged || 0));
+          const collected = Math.max(0, Number(s.totalChargeReceipts || 0));
+          const uncollected = Math.max(0, issued - collected);
+          const pct = issued > 0 ? Math.max(0, Math.min(100, (collected / issued) * 100)) : 0;
+          const rounded = Math.round(pct);
+          const html = `
+            <div style="direction:rtl;font-family:inherit;max-width:1000px;margin:18px auto;">
+              <div style="display:grid;grid-template-columns:40% 60%;align-items:stretch;min-height:380px;border:1px solid #222;direction:ltr;">
+                <div style="display:flex;align-items:center;justify-content:center;padding:18px;">
+                  <div style="width:min(300px,30vw);height:min(300px,30vw);min-width:170px;min-height:170px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#568638 0 ${pct}%,#ed1717 ${pct}% 100%);">
+                    <div style="width:70%;height:70%;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:clamp(30px,4vw,48px);font-weight:500;color:#111;direction:ltr;">${Num.format(rounded)}%</div>
+                  </div>
+                </div>
+                <div style="display:grid;grid-template-rows:repeat(3,1fr);direction:rtl;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;background:#08a9df;color:#fff;border:1px solid #222;font-size:clamp(15px,2vw,23px);font-weight:800;"><span>شارژ صادره</span><strong>${Num.money(issued)}</strong></div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;background:#70a943;color:#fff;border:1px solid #222;font-size:clamp(15px,2vw,23px);font-weight:800;"><span>شارژ وصول شده</span><strong>${Num.money(collected)}</strong></div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;background:#e60000;color:#fff;border:1px solid #222;font-size:clamp(15px,2vw,23px);font-weight:800;"><span>شارژ وصول نشده</span><strong>${Num.money(uncollected)}</strong></div>
+                </div>
+              </div>
+            </div>`;
+          UI.printCurrentPage(`گزارش وصولی شارژ — ${UI.esc(b?.name || '')}`, html, [`درصد وصول شارژ: <strong>${Num.format(rounded)}٪</strong>`]);
         },
 
         _printFullDashboard(buildingId) {
@@ -4130,8 +4195,8 @@
                 <button type="button" class="btn btn-teal" onclick="Modals.personTransferForm()">+ ثبت انتقال بدهی / طلب</button>
               </div>
               <div class="table-wrap"><table>
-                <thead><tr><th>ردیف</th><th>شماره سند</th><th>تاریخ</th><th>نوع انتقال</th><th>از شخص / واحد</th><th>به شخص / واحد</th><th>مبلغ</th><th>شرح</th><th class="no-print">عملیات</th></tr></thead>
-                <tbody>${list.length ? list.map((t,i)=>`<tr><td>${Num.format(i+1)}</td><td>${UI.esc(t.recordCode||'-')}</td><td>${Num.formatText(t.date)}</td><td>${t.transferKind==='claim'?'انتقال طلب':'انتقال بدهی'}</td><td>${UI.esc(peopleLabel(t.fromUnitId,t.fromPartyType,t.fromPersonName))}</td><td>${UI.esc(peopleLabel(t.toUnitId,t.toPartyType,t.toPersonName))}</td><td><strong>${Num.money(t.amount)}</strong></td><td>${UI.esc(t.desc||'-')}</td><td class="no-print"><button class="btn btn-teal btn-sm" onclick="Modals.personTransferDetail('${t.id}')">مشاهده</button></td></tr>`).join('') : `<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--text-muted);">هنوز انتقالی بین اشخاص ثبت نشده است.</td></tr>`}</tbody>
+                <thead><tr><th>ردیف</th><th>شماره سند</th><th>تاریخ</th><th>نوع انتقال</th><th>از شخص / واحد</th><th>به شخص / واحد</th><th>مبلغ</th><th>شرح</th><th>ضمائم</th><th class="no-print">عملیات</th></tr></thead>
+                <tbody>${list.length ? list.map((t,i)=>`<tr><td>${Num.format(i+1)}</td><td>${UI.esc(t.recordCode||'-')}</td><td>${Num.formatText(t.date)}</td><td>${t.transferKind==='claim'?'انتقال طلب':'انتقال بدهی'}</td><td>${UI.esc(peopleLabel(t.fromUnitId,t.fromPartyType,t.fromPersonName))}</td><td>${UI.esc(peopleLabel(t.toUnitId,t.toPartyType,t.toPersonName))}</td><td><strong>${Num.money(t.amount)}</strong></td><td>${UI.esc(t.desc||'-')}</td><td>${Attachments.renderList(t.attachments||[])}</td><td class="no-print"><button class="btn btn-teal btn-sm" onclick="Modals.personTransferDetail('${t.id}')">مشاهده</button></td></tr>`).join('') : `<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--text-muted);">هنوز انتقالی بین اشخاص ثبت نشده است.</td></tr>`}</tbody>
               </table></div>
             `
           );
@@ -4169,7 +4234,7 @@
               .map(x => x.t);
 
             document.getElementById('trTbody').innerHTML = list.length === 0
-              ? `<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted);">انتقالی بین حساب‌ها ثبت نشده است.</td></tr>`
+              ? `<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--text-muted);">انتقالی بین حساب‌ها ثبت نشده است.</td></tr>`
               : list.map((t, idx) => {
                   const fa = DB.state.accounts.find(a => a.id === t.fromAccountId);
                   const ta = DB.state.accounts.find(a => a.id === t.toAccountId);
@@ -4182,6 +4247,7 @@
                       <td>${UI.esc(ta?.name || '-')}</td>
                       <td><strong>${Num.money(t.amount)}</strong></td>
                       <td>${UI.esc(t.desc || '-')}</td>
+                      <td>${Attachments.renderList(t.attachments||[])}</td>
                       <td class="no-print">
                         <button type="button" class="btn btn-teal btn-sm" onclick="Modals.transferDetail('${t.id}')">مشاهده</button>
                       </td>
@@ -4219,6 +4285,7 @@
                       <th>حساب مقصد</th>
                       <th>مبلغ انتقال</th>
                       <th>شرح</th>
+                      <th>ضمائم</th>
                       <th class="no-print">عملیات</th>
                     </tr>
                   </thead>
@@ -6632,17 +6699,24 @@
           const owner = DB.state.persons.find(p => p.id === u.ownerId);
           const tenant = DB.state.persons.find(p => p.id === u.tenantId);
           const ledgers = {
-            charge: { title: 'کارتکس مالی جاری (<strong>ساکن</strong> واحد)', data: FinanceEngine.getUnitLedger(unitId), balanceMode: 'debit' },
-            current: { title: 'کارتکس تسهیم هزینه های جاری (<strong>ساکن</strong> واحد)', data: FinanceEngine.getCurrentCostLedger(unitId), balanceMode: 'credit' },
-            capital: { title: 'کارتکس مالی غیرجاری (<strong>مالک</strong> واحد)', data: FinanceEngine.getCapitalLedger(unitId), balanceMode: 'debit' },
-            capitalCost: { title: 'کارتکس تسهیم هزینه های غیرجاری (<strong>مالک</strong> واحد)', data: FinanceEngine.getNonCurrentCostLedger(unitId), balanceMode: 'credit' }
+            charge: { title: 'کارتکس مالی جاری (<strong>ساکن</strong> واحد)', shortTitle: 'کارتکس مالی جاری (ساکن واحد)', data: FinanceEngine.getUnitLedger(unitId), balanceMode: 'debit', color: 'green-one' },
+            current: { title: 'کارتکس تسهیم هزینه های جاری (<strong>ساکن</strong> واحد)', shortTitle: 'تسهیم هزینه های جاری (ساکن واحد)', data: FinanceEngine.getCurrentCostLedger(unitId), balanceMode: 'credit', color: 'green-two' },
+            capital: { title: 'کارتکس مالی غیرجاری (<strong>مالک</strong> واحد)', shortTitle: 'کارتکس مالی غیرجاری (مالک واحد)', data: FinanceEngine.getCapitalLedger(unitId), balanceMode: 'debit', color: 'blue-one' },
+            capitalCost: { title: 'کارتکس تسهیم هزینه های غیرجاری (<strong>مالک</strong> واحد)', shortTitle: 'تسهیم هزینه های غیرجاری (مالک واحد)', data: FinanceEngine.getNonCurrentCostLedger(unitId), balanceMode: 'credit', color: 'blue-two' }
           };
-          const renderInner = () => {
-            const selected = document.getElementById('ulLedgerType')?.value || 'charge';
+          let selectedLedger = 'charge'; // کارتکس مالی جاری (۱) به‌صورت پیش‌فرض نمایش داده شود.
+          const balanceLabel = (item, value, compact = false) => {
+            value = Number(value || 0);
+            if (!value) return compact ? '۰' : 'تسویه';
+            const isDebit = item.balanceMode === 'debit' ? value > 0 : value < 0;
+            return `${Num.money(Math.abs(value))}${compact ? '' : (isDebit ? ' (بدهکار)' : ' (بستانکار)')}`;
+          };
+          // مانده خالص تجمیعی: بدهکار مثبت و بستانکار منفی در جمع کل لحاظ می‌شود.
+          const totalBalance = Object.values(ledgers).reduce((sum, item) => sum + (item.balanceMode === 'debit' ? 1 : -1) * Number(item.data.balance || 0), 0);
+          const renderLedgerTable = (item, compact = false) => {
             const fromD = document.getElementById('ulFromDate')?.value || '';
             const toD = document.getElementById('ulToDate')?.value || '';
-            const active = ledgers[selected];
-            const rows = active.data.rows.filter(r => r.isOpening || Jalali.isInRange(r.date, fromD, toD));
+            const rows = (item.data.rows || []).filter(r => r.isOpening || Jalali.isInRange(r.date, fromD, toD));
             let sDeb = 0, sCred = 0, realRowNo = 0;
             const tbodyHtml = rows.length === 0
               ? `<tr><td colspan="8" style="text-align:center;padding:18px;color:var(--text-muted);">گردشی در این کارتکس و بازه ثبت نشده است.</td></tr>`
@@ -6650,8 +6724,8 @@
                   sDeb += Number(r.debit || 0); sCred += Number(r.credit || 0);
                   const isOp = r.isOpening === true; if (!isOp) realRowNo += 1;
                   let balTxt = `<span class="amt-settled-green">تسویه</span>`;
-                  if (r.balance > 0) balTxt = `<span class="amt-debtor-black">${Num.money(Math.abs(r.balance))} (${active.balanceMode === 'credit' ? 'بستانکار' : 'بدهکار'})</span>`;
-                  else if (r.balance < 0) balTxt = `<span class="amt-creditor-red">${Num.money(Math.abs(r.balance))} (${active.balanceMode === 'credit' ? 'بدهکار' : 'بستانکار'})</span>`;
+                  if (r.balance > 0) balTxt = `<span class="amt-debtor-black">${Num.money(Math.abs(r.balance))} (${item.balanceMode === 'credit' ? 'بستانکار' : 'بدهکار'})</span>`;
+                  else if (r.balance < 0) balTxt = `<span class="amt-creditor-red">${Num.money(Math.abs(r.balance))} (${item.balanceMode === 'credit' ? 'بدهکار' : 'بستانکار'})</span>`;
                   return `<tr style="${isOp ? 'background:var(--bg-subtle);font-weight:700;' : ''}">
                     <td>${isOp ? '-' : Num.format(realRowNo)}</td><td>${isOp ? '-' : Num.formatText(r.date)}</td>
                     <td>${isOp ? '-' : `<span class="rec-code-badge">${UI.esc(r.docCode || '-')}</span>`}</td>
@@ -6659,12 +6733,39 @@
                     <td>${r.debit > 0 ? Num.money(r.debit) : '-'}</td><td style="color:var(--success);">${r.credit > 0 ? Num.money(r.credit) : '-'}</td><td>${balTxt}</td>
                   </tr>`;
                 }).join('');
-            const finalBal = Number(active.data.balance || 0);
-            const finalBalHtml = finalBal === 0 ? `<span class="amt-settled-green">تسویه</span>` : `<span class="${(active.balanceMode === 'credit' ? finalBal > 0 : finalBal > 0) ? 'amt-debtor-black' : 'amt-creditor-red'}">${Num.money(Math.abs(finalBal))} (${active.balanceMode === 'credit' ? (finalBal > 0 ? 'بستانکار' : 'بدهکار') : (finalBal > 0 ? 'بدهکار' : 'بستانکار')})</span>`;
-            document.getElementById('ulBodyBox').innerHTML = `
-              <div style="font-weight:800;margin:0 0 8px;color:var(--navy-dark);">${active.title}</div>
+            const finalBal = Number(item.data.balance || 0);
+            const finalBalHtml = finalBal === 0 ? `<span class="amt-settled-green">تسویه</span>` : `<span class="${finalBal > 0 ? (item.balanceMode === 'credit' ? 'amt-debtor-black' : 'amt-debtor-black') : 'amt-creditor-red'}">${balanceLabel(item, finalBal)}</span>`;
+            return `<section class="ul-ledger-report ul-ledger-report-${item.color} ${compact ? 'ul-ledger-report-compact' : ''}">
+              <div class="ul-ledger-report-title">${item.title}</div>
               <div class="table-wrap"><table><thead><tr><th>ردیف</th><th>تاریخ</th><th>شماره سند</th><th>نوع سند</th><th>شرح</th><th>بدهکار</th><th>بستانکار</th><th>مانده</th></tr></thead>
-              <tbody>${tbodyHtml}</tbody><tfoot><tr><td colspan="5">جمع گردش بازه و مانده نهایی کارتکس</td><td>${Num.money(sDeb)}</td><td style="color:var(--success);">${Num.money(sCred)}</td><td>${finalBalHtml}</td></tr></tfoot></table></div>`;
+              <tbody>${tbodyHtml}</tbody><tfoot><tr><td colspan="5">جمع گردش بازه و مانده نهایی کارتکس</td><td>${Num.money(sDeb)}</td><td style="color:var(--success);">${Num.money(sCred)}</td><td>${finalBalHtml}</td></tr></tfoot></table></div></section>`;
+          };
+          const renderDashboard = () => {
+            const cards = [
+              { key: 'all', title: 'همه کارتکس ها', value: totalBalance, mode: totalBalance >= 0 ? 'debit' : 'credit', color: 'all' },
+              ...Object.entries(ledgers).map(([key, item]) => ({ key, title: item.shortTitle, value: item.data.balance, mode: item.balanceMode, color: item.color }))
+            ];
+            return `<div class="ul-ledger-dashboard" role="tablist" aria-label="خلاصه و انتخاب کارتکس مالی">
+              ${cards.map(card => {
+                const value = Number(card.value || 0);
+                const isDebit = value !== 0 && (card.mode === 'debit' ? value > 0 : value < 0);
+                const state = value === 0 ? 'تسویه' : (isDebit ? 'بدهکار' : 'بستانکار');
+                const stateClass = value === 0 ? 'settled' : (isDebit ? 'debtor' : 'creditor');
+                return `<button type="button" class="ul-ledger-tab ul-ledger-tab-${card.color} ${selectedLedger === card.key ? 'active' : ''}" role="tab" aria-selected="${selectedLedger === card.key ? 'true' : 'false'}" onclick="Modals._ulSelect('${card.key}')">
+                  <span class="ul-ledger-tab-title">${card.title}</span><span class="ul-ledger-tab-summary"><strong class="ul-ledger-tab-value ${stateClass}">${Num.money(Math.abs(value))}</strong><em class="ul-ledger-tab-state ${stateClass}">${state}</em></span>
+                </button>`;
+              }).join('')}
+            </div>`;
+          };
+          const renderContent = () => {
+            const box = document.getElementById('ulBodyBox');
+            if (!box) return;
+            const dashboard = renderDashboard();
+            if (selectedLedger === 'all') {
+              box.innerHTML = dashboard + `<div class="ul-ledger-all-grid">${Object.values(ledgers).map(item => renderLedgerTable(item, true)).join('')}</div>`;
+            } else {
+              box.innerHTML = dashboard + renderLedgerTable(ledgers[selectedLedger]);
+            }
           };
           UI.openModal(`کارتکس مالی واحد ${Num.formatText(u.unitNumber)}`, `
             ${UI.renderUnifiedPrintHeader(b, `کارتکس مالی واحد ${Num.formatText(u.unitNumber)}`, [
@@ -6672,27 +6773,13 @@
               `مالک: <strong>${UI.esc(owner?.fullName || '-')}</strong>`, `مستأجر: <strong>${UI.esc(tenant?.fullName || '-')}</strong>`
             ])}
             <div class="no-print" style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:12px 0;">
-              <div class="form-group" style="min-width:250px;"><label>نوع کارتکس</label><select id="ulLedgerType" class="form-control" onchange="Modals._ulRender()">
-                <option value="charge" selected>کارتکس مالی جاری (ساکن واحد)</option><option value="current">تسهیم هزینه های جاری (ساکن واحد)</option><option value="capital">کارتکس مالی غیرجاری (مالک واحد)</option><option value="capitalCost">تسهیم هزینه های غیرجاری (مالک واحد)</option><option value="all">همه کارتکس ها</option>
-              </select></div>
               ${Jalali.renderRangeFilter('ul', 'Modals._ulRender')}
             </div><div id="ulBodyBox" style="margin-top:10px;"></div>
           `, `<button type="button" class="btn btn-primary" onclick="UI.printCurrentModal()">🖨️ چاپ کارتکس</button><button type="button" class="btn btn-outline" onclick="UI.closeModal()">بستن</button>`, true);
-          // بازه زمانی در هر چهار کارتکس اعمال می‌شود؛ حالت «همه» چهار جدول مستقل را نمایش می‌دهد.
-          const baseRender = renderInner;
-          this._ulRender = () => {
-            if (document.getElementById('ulLedgerType')?.value !== 'all') return baseRender();
-            const box = document.getElementById('ulBodyBox');
-            const fromD = document.getElementById('ulFromDate')?.value || '', toD = document.getElementById('ulToDate')?.value || '';
-            box.innerHTML = Object.entries(ledgers).map(([key, item]) => {
-              const rows = item.data.rows.filter(r => r.isOpening || Jalali.isInRange(r.date, fromD, toD));
-              const balanceLabel = value => value === 0 ? 'تسویه' : `${Num.money(Math.abs(value))} (${item.balanceMode === 'credit' ? (value > 0 ? 'بستانکار' : 'بدهکار') : (value > 0 ? 'بدهکار' : 'بستانکار')})`;
-              const body = rows.length ? rows.map((r,i) => `<tr><td>${Num.format(i+1)}</td><td>${Num.formatText(r.date || '-')}</td><td>${UI.esc(r.docCode || '-')}</td><td>${UI.esc(r.type)}</td><td>${UI.esc(r.desc)}</td><td>${r.debit ? Num.money(r.debit) : '-'}</td><td>${r.credit ? Num.money(r.credit) : '-'}</td><td>${balanceLabel(r.balance || 0)}</td></tr>`).join('') : `<tr><td colspan="8" style="text-align:center;">گردشی ثبت نشده است.</td></tr>`;
-              return `<section style="margin-bottom:18px;"><h3 style="font-size:13px;font-weight:800;margin:10px 0;">${item.title}</h3><div class="table-wrap"><table><thead><tr><th>ردیف</th><th>تاریخ</th><th>شماره سند</th><th>نوع سند</th><th>شرح</th><th>بدهکار</th><th>بستانکار</th><th>مانده</th></tr></thead><tbody>${body}</tbody><tfoot><tr><td colspan="7">مانده نهایی</td><td>${balanceLabel(item.data.balance || 0)}</td></tr></tfoot></table></div></section>`;
-            }).join('');
-          };
-          Jalali.bindRangeEvents('ul', () => this._ulRender());
-          this._ulRender();
+          this._ulSelect = key => { if (!ledgers[key] && key !== 'all') return; selectedLedger = key; renderContent(); };
+          this._ulRender = renderContent;
+          Jalali.bindRangeEvents('ul', renderContent);
+          renderContent();
         },
 
         personForm(id = null) {
@@ -6956,7 +7043,7 @@
                               <td>${UI.esc(r.desc)}</td>
                               <td style="color:var(--success);">${r.deposit > 0 ? Num.money(r.deposit) : '-'}</td>
                               <td style="color:var(--danger);">${r.withdraw > 0 ? Num.money(r.withdraw) : '-'}</td>
-                              <td><strong style="color:${r.balance < 0 ? 'var(--danger)' : 'var(--text)'};" dir="ltr">${r.balance < 0 ? `−${Num.money(Math.abs(r.balance))}` : Num.money(r.balance)}</strong></td>
+                              <td><strong style="color:${r.balance < 0 ? 'var(--danger)' : 'var(--text)'};" dir="rtl">${r.balance < 0 ? `−${Num.money(Math.abs(r.balance))}` : Num.money(r.balance)}</strong></td>
                             </tr>
                           `;
                         }).join('')
@@ -6967,7 +7054,7 @@
                       <td colspan="5">جمع گردش بازه و موجودی نهایی حساب</td>
                       <td style="color:var(--success);">${Num.money(sDep)}</td>
                       <td style="color:var(--danger);">${Num.money(sWit)}</td>
-                      <td><strong style="color:${ledger.balance < 0 ? 'var(--danger)' : 'var(--text)'};" dir="ltr">${ledger.balance < 0 ? `−${Num.money(Math.abs(ledger.balance))}` : Num.money(ledger.balance)}</strong></td>
+                      <td><strong style="color:${ledger.balance < 0 ? 'var(--danger)' : 'var(--text)'};" dir="rtl">${ledger.balance < 0 ? `−${Num.money(Math.abs(ledger.balance))}` : Num.money(ledger.balance)}</strong></td>
                     </tr>
                   </tfoot>
                 </table>
@@ -7058,21 +7145,61 @@
               @media(max-width:760px){.ec-bulk-grid{grid-template-columns:1fr}}
           
   
-    /* Modira v26 dashboard refinements */
-    .dashboard-summary-kpis { grid-template-columns: repeat(4,minmax(0,1fr)); align-items:stretch; }
-    .dashboard-summary-kpis .kpi-card { min-width:0; display:flex; flex-direction:column; justify-content:center; }
-    .charge-donut-layout { display:flex; align-items:center; justify-content:space-evenly; gap:18px; flex-wrap:wrap; min-height:190px; }
-    .charge-donut-3d { width:164px; height:164px; border-radius:50%; position:relative; display:grid; place-items:center; flex:0 0 auto; background:conic-gradient(#20a464 0 var(--collected), #e5484d var(--collected) 100%); box-shadow:0 13px 0 #9aa5b1, 0 17px 19px rgba(15,23,42,.22); transform:perspective(520px) rotateX(17deg); }
-    .charge-donut-3d:after { content:""; position:absolute; inset:0; border-radius:50%; background:linear-gradient(145deg,rgba(255,255,255,.34),transparent 48%,rgba(0,0,0,.12)); pointer-events:none; }
-    .charge-donut-hole { width:112px; height:112px; border-radius:50%; background:var(--bg-card); display:flex; flex-direction:column; align-items:center; justify-content:center; box-shadow:inset 0 2px 8px rgba(15,23,42,.12); transform:rotateX(-17deg); z-index:1; padding:6px; }
-    .charge-donut-hole strong { font-size:clamp(15px,2vw,21px); line-height:1.3; text-align:center; font-weight:900; }
-    .charge-donut-hole span { font-size:10px; color:var(--text-muted); margin-top:4px; }
-    .charge-donut-legend { display:flex; flex-direction:column; gap:12px; font-size:12px; }
-    .charge-donut-legend i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-left:6px; vertical-align:middle; }
-    .legend-green { background:#20a464; } .legend-red { background:#e5484d; }
-    .charge-donut-discount { color:var(--text-muted); font-size:11px; }
-    @media(max-width:1024px) { .dashboard-summary-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-    @media(max-width:650px) { .dashboard-summary-kpis { grid-template-columns:1fr; } }
+
+    /* Modira v38: compact file-folder ledger tabs and pastel report surfaces */
+    .ul-ledger-dashboard {
+      display:flex;align-items:flex-end;gap:5px;margin:14px 0 0;padding:0 8px;
+      direction:rtl;border-bottom:1px solid var(--border-color);flex-wrap:nowrap;
+    }
+    .ul-ledger-tab {
+      position:relative;flex:1 1 0;min-width:0;min-height:0;height:54px;padding:6px 8px 7px;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+      border:1px solid rgba(255,255,255,.58);border-bottom:0;border-radius:10px 10px 0 0;
+      color:#fff;text-align:center;cursor:pointer;font:inherit;line-height:1.15;
+      backdrop-filter:blur(13px) saturate(150%);-webkit-backdrop-filter:blur(13px) saturate(150%);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 -2px 8px rgba(15,23,42,.07);
+      transition:height .16s ease,transform .16s ease,filter .16s ease;
+    }
+    .ul-ledger-tab:hover { filter:saturate(1.12);transform:translateY(-2px); }
+    .ul-ledger-tab.active { height:61px;margin-bottom:-1px;z-index:2;border-bottom:1px solid var(--bg-card);color:var(--text);box-shadow:0 -4px 12px rgba(15,23,42,.10),inset 0 1px 0 rgba(255,255,255,.55); }
+    .ul-ledger-tab-title { display:block;width:100%;font-size:clamp(12px,1.02vw,14px);font-weight:950;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+    .ul-ledger-tab-summary { display:flex;align-items:center;justify-content:center;gap:5px;width:100%;max-width:100%;padding-top:4px;margin-top:2px;border-top:1px solid rgba(255,255,255,.58);white-space:nowrap;direction:rtl; }
+    .ul-ledger-tab-value { display:inline;font-size:clamp(11px,1.02vw,14px);font-weight:900;line-height:1.2;direction:rtl;overflow:hidden;text-overflow:ellipsis;text-shadow:none; }
+    .ul-ledger-tab-value.creditor { color:#c62828 !important; }
+    .ul-ledger-tab-value.debtor { color:#111827 !important; }
+    .ul-ledger-tab-value.settled { color:#087f5b !important; }
+    .ul-ledger-tab-state { display:inline;font-style:normal;font-size:clamp(10px,.82vw,11px);font-weight:900;line-height:1.2; }
+    .ul-ledger-tab-state.debtor { color:#111827; }
+    .ul-ledger-tab-state.creditor { color:#c62828; }
+    .ul-ledger-tab-state.settled { color:#087f5b; }
+    .ul-ledger-tab-all.active { background:linear-gradient(135deg,rgba(34,55,95,.98),rgba(75,93,145,.92));color:#fff; }
+    .ul-ledger-all-grid { display:flex;flex-direction:column;gap:12px;align-items:stretch;padding:13px 10px;border:1px solid var(--border-color);border-top:0;border-radius:0 0 12px 12px;background:var(--bg-card); }
+    .ul-ledger-all-grid .ul-ledger-report { width:100%; }
+    .ul-ledger-report-compact { width:100%;box-sizing:border-box; }
+    .ul-ledger-dashboard + .ul-ledger-report { padding:13px 10px;border:1px solid var(--border-color);border-top:0;border-radius:0 0 12px 12px;background:var(--bg-card); }
+    @media(max-width:650px) {
+      .ul-ledger-dashboard { gap:3px;padding:0 3px; }
+      .ul-ledger-tab { height:51px;padding:5px 3px; }
+      .ul-ledger-tab.active { height:57px; }
+      .ul-ledger-tab-title { font-size:11px; font-weight:950; }
+      .ul-ledger-tab-value { font-size:10px; }
+      .ul-ledger-tab-state { font-size:9px; }
+      .ul-ledger-tab-summary { gap:3px; }
+      .ul-ledger-all-grid { padding:9px 6px; }
+    }
+    /* Three charge status colors are individual rounded blocks with a visible white gap. */
+    .charge-donut-stats {
+      display:grid!important;grid-template-rows:repeat(3,minmax(0,1fr));gap:5px!important;
+      padding:6px!important;box-sizing:border-box;background:#fff!important;border:0!important;
+      border-radius:0 10px 10px 0;overflow:visible;
+    }
+    .charge-stat {
+      border:1px solid rgba(0,0,0,.13)!important;border-right:1px solid rgba(0,0,0,.13)!important;
+      border-radius:9px!important;overflow:hidden;min-height:0;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 3px rgba(15,23,42,.08);
+    }
+    .charge-stat:last-child { border-bottom:1px solid rgba(0,0,0,.13)!important; }
+    @media(max-width:650px) { .charge-donut-stats { gap:4px!important;padding:5px!important; } .charge-stat { border-radius:8px!important; } }
 </style>
             <p style="font-size:12.5px;line-height:1.9;margin-bottom:12px;">ردیف‌ها را مستقیماً از Excel کپی و در کادر مربوط جای‌گذاری کنید. جداکننده ستون‌ها باید Tab باشد. اطلاعات ابتدا اعتبارسنجی می‌شود و در صورت وجود حتی یک خطا، هیچ ردیفی ذخیره نخواهد شد.</p>
             <div class="ec-bulk-grid">
@@ -8390,7 +8517,7 @@
               <div class="voucher-grid">
                 <div><strong>حساب مبدأ:</strong> ${UI.esc(fa?.name || '-')}</div>
                 <div><strong>حساب مقصد:</strong> ${UI.esc(ta?.name || '-')}</div>
-                <div style="grid-column:1 / -1;"><strong>شرح انتقال:</strong> ${UI.esc(t.desc || '-')}</div>
+                <div style="grid-column:1 / -1;"><strong>شرح انتقال:</strong> ${UI.esc(t.desc || '-')}</div><div style="grid-column:1 / -1;"><strong>ضمائم:</strong> ${Attachments.renderList(t.attachments||[])}</div>
               </div>
               <div class="voucher-amount-box">
                 <span>مبلغ انتقال:</span>
@@ -8418,49 +8545,108 @@
         },
 
         personTransferForm() {
-          const b = DB.activeBuilding();
-          if (!b) return;
+          const b = DB.activeBuilding(); if (!b) return;
           const units = DB.forBuilding('units').filter(u => u.active !== false);
           const unitOptions = (selected='') => units.map(u=>`<option value="${u.id}" ${selected===u.id?'selected':''}>واحد ${Num.formatText(u.unitNumber)}</option>`).join('');
           const partyOptions = (unitId, selected='owner') => {
-            const u = units.find(x=>x.id===unitId);
-            return `<option value="owner" ${selected==='owner'?'selected':''}>مالک — ${UI.esc(DB.state.persons.find(p=>p.id===u?.ownerId)?.fullName||'تعریف‌نشده')}</option>${u?.tenantId?`<option value="tenant" ${selected==='tenant'?'selected':''}>مستأجر — ${UI.esc(DB.state.persons.find(p=>p.id===u.tenantId)?.fullName||'')}</option>`:''}`;
+            const u=units.find(x=>x.id===unitId), owner=DB.state.persons.find(p=>p.id===u?.ownerId), tenant=u?.tenantId?DB.state.persons.find(p=>p.id===u.tenantId):null;
+            return `<option value="owner" ${selected==='owner'?'selected':''}>مالک — ${UI.esc(owner?.fullName||'تعریف‌نشده')}</option>${tenant?`<option value="tenant" ${selected==='tenant'?'selected':''}>مستأجر — ${UI.esc(tenant.fullName||'')}</option>`:''}`;
+          };
+          const ledgers=[['charge','کارتکس مالی جاری'],['current','کارتکس تسهیم هزینه‌های جاری'],['capital','کارتکس مالی غیرجاری'],['capitalCost','کارتکس تسهیم هزینه‌های غیرجاری']];
+          const ledgerOptions=(unitId,party='owner',selected='')=>{
+            const allowed=party==='tenant'?ledgers.slice(0,2):ledgers.slice(2);
+            return allowed.map(([id,label])=>`<option value="${id}" ${selected===id?'selected':''}>${label}</option>`).join('');
           };
           UI.openModal('ثبت انتقال بدهی / طلب بین اشخاص', `
-            <div class="form-grid">
-              <div class="form-group"><label>نوع انتقال *</label><select id="mPtKind" class="form-control"><option value="debt">انتقال بدهی</option><option value="claim">انتقال طلب / بستانکاری</option></select></div>
+            <div class="form-grid person-transfer-grid">
+              <div class="form-group"><label>نوع انتقال *</label><select id="mPtKind" class="form-control" onchange="Modals._updatePersonTransferDescription()"><option value="auto">تشخیص خودکار</option><option value="debt">انتقال بدهی</option><option value="claim">انتقال طلب</option></select></div>
               <div class="form-group"><label>تاریخ سند *</label>${Jalali.renderField('mPtDate',Jalali.todayStr(),true)}</div>
-              <div class="form-group"><label>از واحد *</label><select id="mPtFromUnit" class="form-control" onchange="Modals._refreshPersonTransferParties()">${unitOptions()}</select></div>
-              <div class="form-group"><label>شخص مبدأ *</label><select id="mPtFromParty" class="form-control">${partyOptions(units[0]?.id)}</select></div>
-              <div class="form-group"><label>به واحد *</label><select id="mPtToUnit" class="form-control" onchange="Modals._refreshPersonTransferParties()">${unitOptions(units[1]?.id||units[0]?.id)}</select></div>
-              <div class="form-group"><label>شخص مقصد *</label><select id="mPtToParty" class="form-control">${partyOptions(units[1]?.id||units[0]?.id)}</select></div>
+              <div class="person-transfer-row person-transfer-source"><div class="form-group"><label>از واحد *</label><select id="mPtFromUnit" class="form-control" onchange="Modals._personTransferSourceUnitChanged()">${unitOptions()}</select></div>
+              <div class="form-group"><label>شخص مبدأ *</label><select id="mPtFromParty" class="form-control" onchange="Modals._refreshPersonTransferLedgers()">${partyOptions(units[0]?.id)}</select></div>
+              <div class="form-group"><label>کارتکس مبدأ *</label><select id="mPtFromLedger" class="form-control" onchange="Modals._updatePersonTransferBalance()">${ledgerOptions(units[0]?.id,'owner','capital')}</select></div></div>
+              <div class="person-transfer-row person-transfer-destination"><div class="form-group"><label>به واحد *</label><select id="mPtToUnit" class="form-control" onchange="Modals._refreshPersonTransferParties()">${unitOptions(units[0]?.id)}</select></div>
+              <div class="form-group"><label>شخص مقصد *</label><select id="mPtToParty" class="form-control" onchange="Modals._refreshPersonTransferDestinationLedger()">${partyOptions(units[0]?.id)}</select></div>
+              <div class="form-group"><label>کارتکس مقصد *</label><select id="mPtToLedger" class="form-control" onchange="Modals._updatePersonTransferDescription()">${ledgerOptions(units[0]?.id,'owner','capital')}</select></div></div>
               <div class="form-group"><label>مبلغ انتقال *</label>${Num.renderMoneyInput('mPtAmount',0,true)}</div>
-              <div class="form-group" style="grid-column:1/-1;"><label>شرح و علت انتقال *</label><input id="mPtDesc" class="form-control" placeholder="مثلاً انتقال بدهی شارژ از مستأجر به مالک طبق توافق طرفین" /></div>
-              <div class="form-group" style="grid-column:1/-1;"><small style="color:var(--text-muted);">انتقال فقط در محدوده ساختمان فعال انجام می‌شود. برای انتقال بین مالک و مستأجر یک واحد، واحد مبدأ و مقصد را یکسان انتخاب کنید و اشخاص متفاوت باشند.</small></div>
+              <div class="form-group"><label>مانده کارتکس مبدأ</label><input id="mPtBalance" class="form-control" readonly value="0" /></div>
+              <div class="form-group" style="grid-column:1/-1;"><label>شرح و علت انتقال *</label><input id="mPtDesc" class="form-control" placeholder="شرح انتقال به‌صورت خودکار تکمیل می‌شود" /></div>
+              <div class="form-group" style="grid-column:1/-1;"><label>پیوست ضمائم</label><input id="mPtFiles" class="form-control" type="file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" /></div>
+              <div class="form-group" style="grid-column:1/-1;"><small style="color:var(--text-muted);">کارتکس‌های ۱ و ۲ برای مستأجر و کارتکس‌های ۳ و ۴ برای مالک فعال هستند. مبلغ پیشنهادی برابر مانده قابل انتقال است و قابل ویرایش می‌باشد.</small></div>
             </div>
           `, `<button type="button" class="btn btn-outline" onclick="UI.closeModal()">انصراف</button><button type="button" class="btn btn-teal" onclick="Actions.savePersonTransfer()">ثبت سند انتقال</button>`, true);
           this._refreshPersonTransferParties();
         },
 
+        _personTransferLedger(unitId, ledgerId) {
+          const map={charge:()=>FinanceEngine.getUnitLedger(unitId),current:()=>FinanceEngine.getCurrentCostLedger(unitId),capital:()=>FinanceEngine.getCapitalLedger(unitId),capitalCost:()=>FinanceEngine.getNonCurrentCostLedger(unitId)};
+          const data=map[ledgerId]?.()||{balance:0};
+          return {data, normalized:ledgerId==='current'||ledgerId==='capitalCost'?-Number(data.balance||0):Number(data.balance||0)};
+        },
+
+        _personTransferSourceUnitChanged() {
+          const from=document.getElementById('mPtFromUnit'), to=document.getElementById('mPtToUnit');
+          if(from&&to) to.value=from.value;
+          this._refreshPersonTransferParties();
+        },
+
         _refreshPersonTransferParties() {
-          const units = DB.forBuilding('units').filter(u=>u.active!==false);
-          [['mPtFromUnit','mPtFromParty'],['mPtToUnit','mPtToParty']].forEach(([uId,pId])=>{
-            const unitId=document.getElementById(uId)?.value;
-            const sel=document.getElementById(pId);
-            const u=units.find(x=>x.id===unitId);
+          const units=DB.forBuilding('units').filter(u=>u.active!==false);
+          [['mPtFromUnit','mPtFromParty','mPtFromLedger'],['mPtToUnit','mPtToParty','mPtToLedger']].forEach(([uId,pId,lId])=>{
+            const unitId=document.getElementById(uId)?.value, sel=document.getElementById(pId), led=document.getElementById(lId), u=units.find(x=>x.id===unitId);
             if(!sel||!u)return;
-            const old=sel.value;
-            const owner=DB.state.persons.find(p=>p.id===u.ownerId);
-            const tenant=u.tenantId?DB.state.persons.find(p=>p.id===u.tenantId):null;
-            sel.innerHTML=`<option value="owner">مالک — ${UI.esc(owner?.fullName||'تعریف‌نشده')}</option>${tenant?`<option value="tenant">مستأجر — ${UI.esc(tenant.fullName)}</option>`:''}`;
+            const old=sel.value, owner=DB.state.persons.find(p=>p.id===u.ownerId), tenant=u.tenantId?DB.state.persons.find(p=>p.id===u.tenantId):null;
+            sel.innerHTML=`<option value="owner">مالک — ${UI.esc(owner?.fullName||'تعریف‌نشده')}</option>${tenant?`<option value="tenant">مستأجر — ${UI.esc(tenant.fullName||'')}</option>`:''}`;
             sel.value=(old==='tenant'&&tenant)?'tenant':'owner';
+            if(led) led.innerHTML=this._personTransferLedgerOptions(sel.value, uId==='mPtFromUnit'?'mPtFromLedger':'mPtToLedger');
           });
+          this._updatePersonTransferBalance();
+          this._updatePersonTransferDescription();
+        },
+
+        _personTransferLedgerOptions(party, elementId) {
+          const options=party==='tenant'?[['charge','کارتکس مالی جاری'],['current','کارتکس تسهیم هزینه‌های جاری']]:[['capital','کارتکس مالی غیرجاری'],['capitalCost','کارتکس تسهیم هزینه‌های غیرجاری']];
+          return options.map(([id,label],i)=>`<option value="${id}" ${i===0?'selected':''}>${label}</option>`).join('');
+        },
+
+        _refreshPersonTransferLedgers() {
+          const party=document.getElementById('mPtFromParty')?.value||'owner', led=document.getElementById('mPtFromLedger');
+          if(led)led.innerHTML=this._personTransferLedgerOptions(party,'mPtFromLedger');
+          this._updatePersonTransferBalance(); this._updatePersonTransferDescription();
+        },
+
+        _refreshPersonTransferDestinationLedger() {
+          const party=document.getElementById('mPtToParty')?.value||'owner', led=document.getElementById('mPtToLedger');
+          if(led)led.innerHTML=this._personTransferLedgerOptions(party,'mPtToLedger');
+          this._updatePersonTransferDescription();
+        },
+
+        _updatePersonTransferBalance() {
+          const unitId=document.getElementById('mPtFromUnit')?.value, ledgerId=document.getElementById('mPtFromLedger')?.value;
+          if(!unitId||!ledgerId)return;
+          const {normalized}=this._personTransferLedger(unitId,ledgerId);
+          const amount=Math.abs(normalized);
+          const balance=document.getElementById('mPtBalance'); if(balance)balance.value=Num.format(amount);
+          const amountInput=document.getElementById('mPtAmount');
+          if(amountInput) amountInput.value=Num.format(amount);
+          const kind=document.getElementById('mPtKind'); if(kind&&kind.value==='auto') kind.dataset.autoKind=normalized>=0?'debt':'claim';
+          this._updatePersonTransferDescription();
+        },
+
+        _updatePersonTransferDescription() {
+          const fU=DB.state.units.find(u=>u.id===document.getElementById('mPtFromUnit')?.value), tU=DB.state.units.find(u=>u.id===document.getElementById('mPtToUnit')?.value);
+          const fl=document.getElementById('mPtFromLedger'), tl=document.getElementById('mPtToLedger');
+          const names={charge:'کارتکس مالی جاری',current:'کارتکس تسهیم هزینه‌های جاری',capital:'کارتکس مالی غیرجاری',capitalCost:'کارتکس تسهیم هزینه‌های غیرجاری'};
+          const fromRole=document.getElementById('mPtFromParty')?.value==='tenant'?'مستأجر':'مالک';
+          const desc=document.getElementById('mPtDesc');
+          const kindEl=document.getElementById('mPtKind'), kind=(kindEl?.value==='auto'?(kindEl?.dataset.autoKind||'debt'):kindEl?.value)||'debt';
+          const toRole=document.getElementById('mPtToParty')?.value==='tenant'?'مستأجر':'مالک';
+          if(desc)desc.value=`بابت انتقال ${kind==='claim'?'طلب':'بدهی'} ${fromRole} مربوط به ${names[fl?.value]||'کارتکس'} واحد ${fU?.unitNumber||'؟'} به حساب ${toRole} مربوط به ${names[tl?.value]||'کارتکس'} واحد ${tU?.unitNumber||'؟'}`;
         },
 
         personTransferDetail(id) {
           const t=DB.state.personTransfers.find(x=>x.id===id); if(!t)return;
           const unitLabel=(uid,role,name)=>{const u=DB.state.units.find(x=>x.id===uid);return `${role==='tenant'?'مستأجر':'مالک'} ${name||'-'}، واحد ${u?.unitNumber||'-'}`;};
-          UI.openModal('مشاهده سند انتقال مانده',`<div class="form-grid"><div><strong>شماره سند:</strong> ${UI.esc(t.recordCode||'-')}</div><div><strong>تاریخ:</strong> ${Num.formatText(t.date)}</div><div><strong>نوع:</strong> ${t.transferKind==='claim'?'انتقال طلب':'انتقال بدهی'}</div><div><strong>مبلغ:</strong> ${Num.money(t.amount)}</div><div><strong>از:</strong> ${UI.esc(unitLabel(t.fromUnitId,t.fromPartyType,t.fromPersonName))}</div><div><strong>به:</strong> ${UI.esc(unitLabel(t.toUnitId,t.toPartyType,t.toPersonName))}</div><div style="grid-column:1/-1"><strong>شرح:</strong> ${UI.esc(t.desc||'-')}</div></div>`,`<button class="btn btn-danger" onclick="UI.closeModal();Actions.confirmDeleteRecord('personTransfers','${id}')">حذف سند</button><button class="btn btn-outline" onclick="UI.closeModal()">بستن</button>`);
+          UI.openModal('مشاهده سند انتقال مانده',`<div class="form-grid"><div><strong>شماره سند:</strong> ${UI.esc(t.recordCode||'-')}</div><div><strong>تاریخ:</strong> ${Num.formatText(t.date)}</div><div><strong>نوع:</strong> ${t.transferKind==='claim'?'انتقال طلب':'انتقال بدهی'}</div><div><strong>مبلغ:</strong> ${Num.money(t.amount)}</div><div><strong>کارتکس مبدأ:</strong> ${UI.esc(({charge:"مالی جاری",current:"تسهیم هزینه جاری",capital:"مالی غیرجاری",capitalCost:"تسهیم هزینه غیرجاری"})[t.fromLedgerId]||"-")}</div><div><strong>کارتکس مقصد:</strong> ${UI.esc(({charge:"مالی جاری",current:"تسهیم هزینه جاری",capital:"مالی غیرجاری",capitalCost:"تسهیم هزینه غیرجاری"})[t.toLedgerId]||"-")}</div><div><strong>از:</strong> ${UI.esc(unitLabel(t.fromUnitId,t.fromPartyType,t.fromPersonName))}</div><div><strong>به:</strong> ${UI.esc(unitLabel(t.toUnitId,t.toPartyType,t.toPersonName))}</div><div style="grid-column:1/-1"><strong>شرح:</strong> ${UI.esc(t.desc||'-')}</div><div style="grid-column:1/-1"><strong>ضمائم:</strong> ${Attachments.renderList(t.attachments||[])}</div></div>`,`<button class="btn btn-danger" onclick="UI.closeModal();Actions.confirmDeleteRecord('personTransfers','${id}')">حذف سند</button><button class="btn btn-outline" onclick="UI.closeModal()">بستن</button>`);
         },
 
         transferForm(id = null) {
@@ -8494,6 +8680,11 @@
               <div class="form-group" style="grid-column:1 / -1;">
                 <label>شرح انتقال</label>
                 <input type="text" id="mTrDesc" class="form-control" value="${UI.esc(t?.desc || 'انتقال وجه بین حساب‌های ساختمان')}" />
+              </div>
+              <div class="form-group" style="grid-column:1 / -1;">
+                <label>پیوست ضمائم</label>
+                <input type="file" id="mTrFiles" class="form-control" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" />
+                ${t?.attachments?.length ? Attachments.renderList(t.attachments) : ''}
               </div>
             </div>
           `, `
@@ -9361,7 +9552,13 @@
             return UI.toast(`کد سرفصل باید در قالب شش‌رقمی گروه والد باشد (مثال: ${gCode || '100'}-004).`, 'error');
           }
 
-          const dup = DB.state.expenseHeads.find(h => Num.toLatin(h.code) === code && h.id !== id);
+          const normalizedCode = Num.toLatin(code).trim();
+          const groupCode = Num.toLatin(DB.state.expenseGroups.find(g => g.id === groupId)?.code || '').trim();
+          if (!/^\d{3}-\d{3}$/.test(normalizedCode) || normalizedCode.slice(0, 3) !== groupCode) {
+            UI.toast('کد سرفصل باید به شکل XXX-XXX باشد و سه رقم اول آن دقیقاً کد گروه انتخاب‌شده باشد.', 'error');
+            return;
+          }
+          const dup = DB.state.expenseHeads.find(h => Num.toLatin(h.code) === normalizedCode && h.id !== id);
           if (dup) return UI.toast('سرفصلی با این کد قبلاً تعریف شده است.', 'error');
 
           if (id) {
@@ -10111,6 +10308,40 @@
           DB.save();UI.closeModal();UI.renderCurrentPage();UI.toast('سند انتقال بدهی / طلب ثبت شد.');
         },
 
+        async savePersonTransfer() {
+          const b=DB.activeBuilding(); if(!b)return;
+          const fromUnitId=document.getElementById('mPtFromUnit')?.value||'', toUnitId=document.getElementById('mPtToUnit')?.value||'';
+          const fromPartyType=document.getElementById('mPtFromParty')?.value||'owner', toPartyType=document.getElementById('mPtToParty')?.value||'owner';
+          const fromLedgerId=document.getElementById('mPtFromLedger')?.value||'', toLedgerId=document.getElementById('mPtToLedger')?.value||'';
+          const date=Jalali.normalize(document.getElementById('mPtDate')?.value||''), amount=Num.toBaseRial(document.getElementById('mPtAmount')?.value||0);
+          const from=DB.state.units.find(u=>u.id===fromUnitId&&u.buildingId===b.id), to=DB.state.units.find(u=>u.id===toUnitId&&u.buildingId===b.id);
+          const fromPersonId=fromPartyType==='tenant'?from?.tenantId:from?.ownerId, toPersonId=toPartyType==='tenant'?to?.tenantId:to?.ownerId;
+          if(!from||!to||!fromPersonId||!toPersonId)return UI.toast('واحد و شخص مبدأ و مقصد باید معتبر و متعلق به همین ساختمان باشند.','error');
+          if(fromPersonId===toPersonId)return UI.toast('شخص مبدأ و مقصد نمی‌توانند یکسان باشند.','error');
+          const fromData=Modals._personTransferLedger(fromUnitId,fromLedgerId), toData=Modals._personTransferLedger(toUnitId,toLedgerId);
+          const normalized=fromData.normalized, autoKind=normalized>=0?'debt':'claim', available=Math.abs(normalized);
+          const kindChoice=document.getElementById('mPtKind')?.value||'auto';
+          const suggested=Number(document.getElementById('mPtBalance')?.value?.replace(/[^0-9.-]/g,'')||0);
+          const amountWasChanged=Math.abs(amount-available)>1;
+          if(amountWasChanged&&kindChoice==='auto')return UI.toast('با تغییر مبلغ انتقال، نوع انتقال را به‌صورت بدهی یا طلب مشخص کنید.','error');
+          const transferKind=kindChoice==='auto'?autoKind:kindChoice;
+          if(!date||amount<=0)return UI.toast('تاریخ و مبلغ مثبت الزامی است.','error');
+          if(!fromLedgerId||!toLedgerId)return UI.toast('انتخاب کارتکس مبدأ و مقصد الزامی است.','error');
+          if(available<=0)return UI.toast('کارتکس مبدأ مانده قابل انتقال ندارد.','error');
+          if(amount>available)return UI.toast('مبلغ انتقال نمی‌تواند از مانده کارتکس مبدأ بیشتر باشد.','error');
+          const newAtts=await Attachments.readFilesFromInput('mPtFiles');
+          const fromNames={charge:'کارتکس مالی جاری',current:'کارتکس تسهیم هزینه‌های جاری',capital:'کارتکس مالی غیرجاری',capitalCost:'کارتکس تسهیم هزینه‌های غیرجاری'};
+          const fromRole=fromPartyType==='tenant'?'مستأجر':'مالک';
+          const toRole=toPartyType==='tenant'?'مستأجر':'مالک';
+          const desc=`بابت انتقال ${transferKind==='claim'?'طلب':'بدهی'} ${fromRole} مربوط به ${fromNames[fromLedgerId]} واحد ${from.unitNumber} به حساب ${toRole} مربوط به ${fromNames[toLedgerId]} واحد ${to.unitNumber}`;
+          const id=DB.uid('ptr'), doc={id,recordCode:AuditEngine.nextCode('personTransfers'),buildingId:b.id,fromUnitId,toUnitId,fromPartyType,toPartyType,fromPersonId,toPersonId,
+            fromPersonName:DB.state.persons.find(p=>p.id===fromPersonId)?.fullName||'',toPersonName:DB.state.persons.find(p=>p.id===toPersonId)?.fullName||'',
+            transferKind,date,amount,desc,fromLedgerId,toLedgerId,attachments:newAtts||[]};
+          DB.state.personTransfers.push(doc);
+          AuditEngine.log('ثبت','personTransfers',doc,`ثبت ${transferKind==='claim'?'انتقال طلب':'انتقال بدهی'} بین اشخاص`,[]);
+          DB.save();UI.closeModal();UI.renderCurrentPage();UI.toast('سند انتقال بدهی / طلب ثبت شد.');
+        },
+
         async saveBulkExpenseSettlement(id = '') {
           const b=DB.activeBuilding();if(!b)return;
           const existing=id?DB.state.payments.find(p=>p.id===id&&p.expensePaymentType==='bulk_settlement'):null;
@@ -10179,7 +10410,7 @@
           DB.save();UI.closeModal();UI.renderCurrentPage();UI.toast('پرداخت فاکتور ثبت شد و مانده پیمانکار به‌روزرسانی گردید.');
         },
 
-        saveTransfer(id) {
+        async saveTransfer(id) {
           const b = DB.activeBuilding();
           if (!b) return;
           const fromAccountId = document.getElementById('mTrFrom')?.value || '';
@@ -10187,13 +10418,14 @@
           const date = Jalali.normalize(document.getElementById('mTrDate')?.value || '');
           const amount = Num.toBaseRial(document.getElementById('mTrAmt')?.value || 0);
           const desc = document.getElementById('mTrDesc')?.value.trim() || '';
+          const addedAttachments = await Attachments.readFilesFromInput('mTrFiles');
 
           if (!fromAccountId || !toAccountId || fromAccountId === toAccountId) {
             return UI.toast('حساب مبدأ و مقصد باید متفاوت باشند.', 'error');
           }
           if (!date || amount <= 0) return UI.toast('تاریخ و مبلغ معتبر الزامی است.', 'error');
 
-          const data = { buildingId: b.id, fromAccountId, toAccountId, date, amount, desc };
+          const data = { buildingId: b.id, fromAccountId, toAccountId, date, amount, desc, attachments: [...(id ? (DB.state.transfers.find(x=>x.id===id)?.attachments||[]) : []), ...(addedAttachments||[])] };
           if (id) {
             const idx = DB.state.transfers.findIndex(x => x.id === id);
             if (idx !== -1) {
@@ -11369,6 +11601,31 @@
               });
             });
 
+            // تطبیق پرداخت‌های نمونه با مبلغ پرداخت‌شده هر فاکتور؛ مانده بانک/صندوق باید از اسناد واقعی دریافت و پرداخت به دست آید.
+            DB.state.expenses.filter(e => e.buildingId === bld.id && Number(e.paidAmount || 0) > 0).forEach(exp => {
+              const linkedPaid = DB.state.payments.reduce((sum, pay) => {
+                if (pay.expenseId === exp.id) return sum + Number(pay.amount || 0);
+                return sum + (pay.invoiceAllocations || []).filter(a => a.expenseId === exp.id).reduce((v, a) => v + Number(a.amountApplied || 0), 0);
+              }, 0);
+              let missingPaid = Math.max(0, Number(exp.paidAmount || 0) - linkedPaid);
+              if (missingPaid <= 0) return;
+              // پرداخت‌های ماهانه‌ای که قبلاً ثبت شده‌اند به فاکتور متناظر متصل می‌شوند تا دوباره از حساب کسر نشوند.
+              const candidate = DB.state.payments.find(pay => pay.buildingId === bld.id && !pay.expenseId && !(pay.invoiceAllocations || []).length && pay.contractorId === (exp.contractorId || '') && pay.accountId === (exp.accountId || '') && Number(pay.amount || 0) === missingPaid);
+              if (candidate) {
+                candidate.expenseId = exp.id;
+                candidate.expensePaymentType = 'settlement';
+                candidate.desc = candidate.desc || `تسویه فاکتور ${exp.invoiceNo || exp.recordCode}`;
+                return;
+              }
+              const payCode = AuditEngine.nextCode('payments');
+              DB.state.payments.push({
+                id: DB.uid('pay'), recordCode: payCode, voucherNo: payCode, buildingId: bld.id,
+                payeeType: 'contractor', contractorId: exp.contractorId || '', date: exp.lastPaymentDate || exp.date,
+                amount: missingPaid, accountId: exp.accountId || accBank.id, refNo: exp.invoiceNo || exp.recordCode || '',
+                expenseId: exp.id, expensePaymentType: 'settlement', desc: `پرداخت ثبت‌شده بابت فاکتور ${exp.invoiceNo || exp.recordCode} — ${exp.title}`, isSample: true
+              });
+            });
+
             // نمونه تسویه گروهی چند فاکتور پیمانکار با تخصیص واقعی به هر فاکتور
             const groupInvoices = DB.state.expenses.filter(e => e.buildingId === bld.id && e.contractorId === conMec.id)
               .map(e => ({e, balance: Math.max(0, Number(e.amount||0) + Number(e.carriedIn||0) - Number(e.paidAmount||0) - Number(e.carriedOut||0))}))
@@ -11550,4 +11807,5 @@
         }
       });
     })();
+  
   

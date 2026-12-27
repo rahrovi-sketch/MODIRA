@@ -466,6 +466,11 @@
       gap: 6px;
       flex-shrink: 0;
     }
+    .page-window-controls .modira-v45-header-action { white-space: nowrap; }
+    @media (max-width: 768px) {
+      .page-window-controls { flex-wrap: wrap; justify-content: flex-end; }
+      .page-window-controls .modira-v45-header-action { font-size: 11px; }
+    }
 
     .win-ctrl-btn {
       width: 34px;
@@ -1488,6 +1493,40 @@
       z-index: 35;
     }
 
+
+    .mobile-menu-btn { display:none !important; }
+    .modal-box:has(.person-transfer-grid) { width:min(1040px,96vw) !important; max-width:1040px !important; }
+    .person-transfer-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .person-transfer-row { grid-column:1/-1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 14px; padding:10px; border:1px solid var(--border-color); border-radius:10px; }
+    .person-transfer-source { background:var(--bg-subtle); }
+    .person-transfer-destination { background:var(--bg-card); }
+    @media(max-width:700px){.person-transfer-row{grid-template-columns:1fr}.person-transfer-grid{grid-template-columns:1fr}}
+
+    .topbar-date-btn { border:1px solid var(--border-color); background:var(--bg-subtle); color:var(--text-primary); border-radius:9px; padding:6px 10px; font-size:11.5px; font-weight:700; white-space:nowrap; }
+
+    .modira-calendar-pop{width:340px !important;max-width:calc(100vw - 20px);padding:14px}
+    .mc-head,.mc-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+    .mc-close,.mc-nav button{border:0;background:var(--bg-subtle);color:var(--text-primary);border-radius:7px;padding:5px 11px;font-size:20px;cursor:pointer}
+    .mc-nav strong{font-size:14px}.modira-calendar-grid{gap:3px}.modira-calendar-grid b{font-size:11px;color:var(--text-secondary);padding:5px 0}
+    .modira-calendar-grid .mc-day{border:0;background:transparent;color:var(--text-primary);padding:8px 0;border-radius:7px;cursor:default;font:inherit}
+    .modira-calendar-grid .mc-day.holiday{color:#dc2626;background:rgba(220,38,38,.08);font-weight:800}
+    .modira-calendar-grid .mc-day.today{background:var(--teal);color:#fff}
+    .modira-calendar-grid .mc-day.other-month{opacity:.35}
+    .mc-legend{display:flex;gap:18px;margin-top:10px;font-size:11px;color:var(--text-secondary)}.mc-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:4px}.holiday-dot{background:#dc2626}.today-dot{background:var(--teal)}
+    .modira-calc{width:310px;padding:12px}.modira-calc-head button{border:0;background:transparent;color:var(--text-primary);font-size:23px;cursor:pointer}.mc-subtitle{font-size:11px;color:var(--text-secondary);margin:3px 0 8px}.modira-calc input{font-size:27px;font-weight:600;padding:14px 9px}.modira-calc-grid button{font-size:15px;min-height:42px;cursor:pointer}.modira-calc-grid button:hover{filter:brightness(.95)}.modira-calc-grid .mc-equal{background:var(--teal);color:white;font-weight:800}
+
+    .modira-calendar-pop { position:fixed; z-index:1500; top:70px; left:100px; width:340px; background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; box-shadow:var(--shadow-lg); padding:12px; }
+    .modira-calendar-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center; }
+    .modira-calendar-grid span { padding:5px 0; border-radius:6px; font-size:12px; }
+    .modira-calendar-grid .today { background:var(--teal); color:white; font-weight:800; }
+    .modira-calc { position:fixed; z-index:3100; top:130px; left:25px; width:260px; background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; box-shadow:var(--shadow-lg); padding:12px; }
+    .modira-calc-head { cursor:move; display:flex; justify-content:space-between; align-items:center; font-weight:800; margin-bottom:8px; }
+    .modira-calc input { width:100%; padding:9px; text-align:left; direction:ltr; margin-bottom:8px; border:1px solid var(--border-color); border-radius:8px; background:var(--bg-input); }
+    .modira-calc-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
+    .modira-calc-grid button { padding:9px; border:1px solid var(--border-color); border-radius:7px; background:var(--bg-subtle); }
+    @media(max-width:768px) { .mobile-menu-btn { display:inline-flex !important; } .topbar-date-btn { max-width:155px; overflow:hidden; text-overflow:ellipsis; font-size:10px; padding:6px; } }
+    @media(min-width:769px) { .mobile-menu-btn { display:none !important; } }
+
     @media (max-width: 1024px) {
       .kpi-grid-4 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1993,7 +2032,19 @@
       .modal-box:has(#ulBodyBox), .modal-box:has(#clBodyBox), .modal-box:has(#alBodyBox) { width:100%; max-width:100%; }
     }
 
-</style>
+    .modira-calc{width:310px !important}.modira-calc-grid button{min-height:42px}.modira-calc-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.modira-calendar-pop{width:340px !important;max-width:calc(100vw - 20px)}
+
+    /* Version 45: consistent search and filter sizing across management/report pages */
+    .toolbar-bar .toolbar-filters input[type="text"],
+    .toolbar-bar .toolbar-filters input[type="search"] { width:720px !important; min-width:360px; max-width:min(100%, 720px) !important; flex:0 1 720px; }
+    .toolbar-bar .toolbar-filters select { min-width:220px !important; width:auto; }
+    .toolbar-bar .toolbar-filters { gap:12px; }
+    .toolbar-bar { align-items:center; }
+    @media (max-width: 760px) {
+      .toolbar-bar .toolbar-filters input[type="text"], .toolbar-bar .toolbar-filters input[type="search"] { width:100% !important; min-width:0; max-width:100% !important; flex:1 1 100%; }
+      .toolbar-bar .toolbar-filters select { min-width:0 !important; width:100%; }
+    }
+  </style>
 </head>
 <body>
 
@@ -2028,6 +2079,9 @@
           </div>
         </div>
         <div class="topbar-left">
+          <button type="button" id="mobileMenuBtn" class="icon-action-btn mobile-menu-btn" aria-label="باز کردن منو" onclick="UI.handleMenuToggle()">☰</button>
+          <button type="button" id="topbarDateBtn" class="topbar-date-btn" onclick="ModiraCalendar.toggle()" title="نمایش تقویم شمسی">امروز —</button>
+          <button type="button" id="topbarCalcBtn" class="icon-action-btn" aria-label="ماشین حساب" title="ماشین حساب" onclick="ModiraCalc.toggle()"> <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.4"/><rect x="7" y="5.5" width="10" height="3.5" rx=".7"/><path d="M7.5 12h1m3 0h1m3 0h1M7.5 15.5h1m3 0h1m3 0h1M7.5 19h1m3 0h1m3 0h1"/></svg></button>
           <button type="button" id="topbarCurrencyBtn" class="currency-badge-btn" title="تغییر سریع واحد پولی" onclick="Actions.toggleCurrencyQuick()">
             واحد پول: ریال
           </button>
@@ -2075,6 +2129,7 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <script>
+
     (() => {
       'use strict';
 
@@ -3274,35 +3329,23 @@
             });
           });
 
-          // انتقال مانده اشخاص: اثر آن در کارتکس واحد مبدأ و مقصد ثبت می‌شود؛
-          // انتقال بین مالک و مستأجر یک واحد در جمع واحد خنثی است اما در ریز گردش دیده می‌شود.
-          (DB.state.personTransfers || []).filter(t => t.buildingId === u.buildingId && (t.fromUnitId === unitId || t.toUnitId === unitId)).forEach((t, idx) => {
-            const amount = Number(t.amount || 0);
-            const isDebt = t.transferKind !== 'claim';
-            const sameUnit = t.fromUnitId === unitId && t.toUnitId === unitId;
-            if (sameUnit) {
-              rows.push({ isOpening:false, date:t.date, type:isDebt?'انتقال بدهی (مبدأ)':'انتقال طلب (مبدأ)', docCode:t.recordCode||'-',
-                desc:`از ${t.fromPartyType==='tenant'?'مستأجر':'مالک'} ${t.fromPersonName||''} به ${t.toPartyType==='tenant'?'مستأجر':'مالک'} ${t.toPersonName||''} — ${t.desc||''}`,
-                debit:isDebt?0:amount, credit:isDebt?amount:0, balance:0, seq:5000+idx*2 });
-              rows.push({ isOpening:false, date:t.date, type:isDebt?'انتقال بدهی (مقصد)':'انتقال طلب (مقصد)', docCode:t.recordCode||'-',
-                desc:`دریافت از ${t.fromPartyType==='tenant'?'مستأجر':'مالک'} ${t.fromPersonName||''} — ${t.desc||''}`,
-                debit:isDebt?amount:0, credit:isDebt?0:amount, balance:0, seq:5001+idx*2 });
-              return;
-            }
-            const isFrom = t.fromUnitId === unitId;
-            const debit = isDebt ? !isFrom : isFrom;
-            const otherUnitId = isFrom ? t.toUnitId : t.fromUnitId;
-            const otherUnit = DB.state.units.find(x => x.id === otherUnitId);
-            const otherName = isFrom ? t.toPersonName : t.fromPersonName;
-            const partyLabel = (isFrom ? t.toPartyType : t.fromPartyType) === 'tenant' ? 'مستأجر' : 'مالک';
-            rows.push({
-              isOpening: false, date: t.date,
-              type: isDebt ? 'انتقال بدهی' : 'انتقال طلب',
-              docCode: t.recordCode || '-',
-              desc: `${isFrom ? 'انتقال به' : 'انتقال از'} ${partyLabel} ${otherName||''}، واحد ${otherUnit?.unitNumber || '-'} — ${t.desc || ''}`,
-              debit: debit ? amount : 0, credit: debit ? 0 : amount,
-              balance: 0, seq: 5000 + idx
-            });
+          // انتقالات به‌صورت مستقل در کارتکس مبدأ و مقصد ثبت می‌شوند.
+          (DB.state.personTransfers || []).filter(t => t.buildingId === u.buildingId).forEach((t, idx) => {
+            const fromCharge=t.fromUnitId===unitId && (!t.fromLedgerId || t.fromLedgerId==='charge');
+            const toCharge=t.toUnitId===unitId && (!t.toLedgerId || t.toLedgerId==='charge');
+            const debt=t.transferKind!=='claim';
+            const otherUnitId=t.fromUnitId===unitId?t.toUnitId:t.fromUnitId;
+            const otherUnit=DB.state.units.find(x=>x.id===otherUnitId);
+            const makeRow=(isFrom,offset)=>{
+              const otherRole=(isFrom?t.toPartyType:t.fromPartyType)==='tenant'?'مستأجر':'مالک';
+              const otherName=isFrom?t.toPersonName:t.fromPersonName;
+              const debit=(isFrom?!debt:debt);
+              rows.push({isOpening:false,date:t.date,type:debt?'انتقال بدهی':'انتقال طلب',docCode:t.recordCode||'-',
+                desc:`${isFrom?'انتقال از':'انتقال به'} ${otherRole} ${otherName||''}، واحد ${otherUnit?.unitNumber||'-'} — ${t.desc||''}`,
+                debit:debit?Number(t.amount||0):0,credit:debit?0:Number(t.amount||0),balance:0,seq:5000+idx*2+offset});
+            };
+            if(fromCharge)makeRow(true,0);
+            if(toCharge)makeRow(false,1);
           });
 
           rows.sort((a, b) => {
@@ -3363,6 +3406,18 @@
               desc: `${e.title} — مسئول: ${a.responsibleType === 'tenant' ? 'مستأجر' : a.responsibleType === 'owner' ? 'مالک' : 'واحد'}`,
               debit: Number(a.amount), credit: 0, seq: 1000 + i });
           });
+          (DB.state.personTransfers||[]).filter(t=>t.buildingId===unit.buildingId && (
+            (t.fromUnitId===unitId && (t.fromLedgerId||'charge')==='current') ||
+            (t.toUnitId===unitId && (t.toLedgerId||'charge')==='current')
+          )).forEach((t,i)=>{
+            const isFrom=t.fromUnitId===unitId && (t.fromLedgerId||'charge')==='current';
+            const isTo=t.toUnitId===unitId && (t.toLedgerId||'charge')==='current';
+            const debt=t.transferKind!=='claim';
+            const push=(from,offset)=>rows.push({date:t.date,type:debt?'انتقال بدهی بین کارتکس‌ها':'انتقال طلب بین کارتکس‌ها',docCode:t.recordCode||'-',
+              desc:`${from?'انتقال از':'انتقال به'} کارتکس ${from?(t.fromLedgerId||'charge'):(t.toLedgerId||'charge')} — ${t.desc||''}`,
+              debit:(from?!debt:debt)?Number(t.amount||0):0,credit:(from?debt:!debt)?Number(t.amount||0):0,seq:5000+i*2+offset});
+            if(isFrom)push(true,0); if(isTo)push(false,1);
+          });
           rows.sort((a,b) => Jalali.compare(a.date,b.date) || a.seq-b.seq);
           let bal = 0; rows.forEach(r => { bal += r.credit-r.debit; r.balance = bal; });
           return { rows, balance: bal };
@@ -3383,6 +3438,18 @@
             rows.push({ date: r.date, type: 'واریز به صندوق ذخیره', docCode: r.recordCode || r.voucherNo || '-',
               desc: r.desc || 'واریزی سرمایه‌ای واحد', debit: 0, credit: Number(r.amount || 0), seq: 2000 + i });
           });
+          (DB.state.personTransfers||[]).filter(t=>t.buildingId===unit.buildingId && (
+            (t.fromUnitId===unitId && (t.fromLedgerId||'charge')==='capital') ||
+            (t.toUnitId===unitId && (t.toLedgerId||'charge')==='capital')
+          )).forEach((t,i)=>{
+            const isFrom=t.fromUnitId===unitId && (t.fromLedgerId||'charge')==='capital';
+            const isTo=t.toUnitId===unitId && (t.toLedgerId||'charge')==='capital';
+            const debt=t.transferKind!=='claim';
+            const push=(from,offset)=>rows.push({date:t.date,type:debt?'انتقال بدهی بین کارتکس‌ها':'انتقال طلب بین کارتکس‌ها',docCode:t.recordCode||'-',
+              desc:`${from?'انتقال از':'انتقال به'} کارتکس ${from?(t.fromLedgerId||'charge'):(t.toLedgerId||'charge')} — ${t.desc||''}`,
+              debit:(from?!debt:debt)?Number(t.amount||0):0,credit:(from?debt:!debt)?Number(t.amount||0):0,seq:5000+i*2+offset});
+            if(isFrom)push(true,0); if(isTo)push(false,1);
+          });
           rows.sort((a,b) => Jalali.compare(a.date,b.date) || a.seq-b.seq);
           let bal = 0; rows.forEach(r => { bal += r.debit-r.credit; r.balance = bal; });
           return { rows, balance: bal };
@@ -3402,6 +3469,18 @@
             rows.push({ date: e.date, type: 'سهم هزینه غیرجاری / سرمایه‌ای', docCode: e.recordCode || '-',
               desc: `${e.title} — مسئول: ${a.responsibleType === 'tenant' ? 'مستأجر' : 'مالک'}`,
               debit: Number(a.amount), credit: 0, seq: 1000 + i });
+          });
+          (DB.state.personTransfers||[]).filter(t=>t.buildingId===unit.buildingId && (
+            (t.fromUnitId===unitId && (t.fromLedgerId||'charge')==='capitalCost') ||
+            (t.toUnitId===unitId && (t.toLedgerId||'charge')==='capitalCost')
+          )).forEach((t,i)=>{
+            const isFrom=t.fromUnitId===unitId && (t.fromLedgerId||'charge')==='capitalCost';
+            const isTo=t.toUnitId===unitId && (t.toLedgerId||'charge')==='capitalCost';
+            const debt=t.transferKind!=='claim';
+            const push=(from,offset)=>rows.push({date:t.date,type:debt?'انتقال بدهی بین کارتکس‌ها':'انتقال طلب بین کارتکس‌ها',docCode:t.recordCode||'-',
+              desc:`${from?'انتقال از':'انتقال به'} کارتکس ${from?(t.fromLedgerId||'charge'):(t.toLedgerId||'charge')} — ${t.desc||''}`,
+              debit:(from?!debt:debt)?Number(t.amount||0):0,credit:(from?debt:!debt)?Number(t.amount||0):0,seq:5000+i*2+offset});
+            if(isFrom)push(true,0); if(isTo)push(false,1);
           });
           rows.sort((a,b) => Jalali.compare(a.date,b.date) || a.seq-b.seq);
           let bal = 0; rows.forEach(r => { bal += r.credit-r.debit; r.balance = bal; });
@@ -3670,7 +3749,7 @@
             { label: 'مدیریت ساختمان‌ها', page: 'def_buildings' , icon: 'modira_assets/icons3d/10_building_management.png'},
             { label: 'مدیریت واحدها', page: 'def_units' , icon: 'modira_assets/icons3d/11_unit_management.png'},
             { label: 'مالکین و مستأجرها', page: 'def_persons' , icon: 'modira_assets/icons3d/12_residents.png'},
-            { label: 'پیمانکاران و فروشندگان', page: 'def_contractors' , icon: 'modira_assets/icons3d/13_contractors_vendors.png'},
+            { label: 'مدیریت پیمانکاران و فروشندگان', page: 'def_contractors' , icon: 'modira_assets/icons3d/13_contractors_vendors.png'},
             { label: 'حساب‌های بانکی و صندوق', page: 'def_accounts' , icon: 'modira_assets/icons3d/14_bank_accounts.png'},
             { label: 'تعریف گروه‌ها و سرفصل‌های هزینه‌ای', page: 'def_expense_heads' , icon: 'modira_assets/icons3d/15_expense_groups.png'}
           ]
@@ -3683,7 +3762,7 @@
           children: [
             { label: 'صدور دستی شارژ', page: 'chg_issue_manual', icon: 'modira_assets/icons3d/16_issue_charge.png'},
             { label: 'صدور خودکار شارژ', page: 'chg_issue_auto', icon: 'modira_assets/icons3d/17_auto_charge_calendar.png'},
-            { label: 'تخفیف‌ها و تعدیلات', page: 'chg_discounts' , icon: 'modira_assets/icons3d/42_discount_adjustment.png'},
+            { label: 'تخفیفات شارژ', page: 'chg_discounts' , icon: 'modira_assets/icons3d/42_discount_adjustment.png'},
           ]
         },
         {
@@ -3745,7 +3824,7 @@
           fallback: '⚙️',
           children: [
             { label: 'تنظیمات عمومی و مالی', page: 'set_general' , icon: 'modira_assets/icons3d/39_general_settings.png'},
-            { label: 'پشتیبان‌گیری و بازیابی JSON', page: 'set_backup' , icon: 'modira_assets/icons3d/40_data_backup.png'},
+            { label: 'پشتیبان‌گیری و بازیابی اطلاعات', page: 'set_backup' , icon: 'modira_assets/icons3d/40_data_backup.png'},
             { label: 'مدیریت داده‌های نمونه', page: 'set_sample' , icon: 'modira_assets/icons3d/41_sample_database.png'}
           ]
         },
@@ -4076,22 +4155,27 @@
         },
 
         pageShell(title, subtitle, contentHtml, showWindowControls = true) {
-          const showHeader = Boolean(title || subtitle || showWindowControls);
+          const showHeader = Boolean(title || showWindowControls);
+          // اگر محتوای خود صفحه سرچ دارد، سرچ عمومی اضافه نکن تا دو کادر نمایش داده نشود.
+          const pageAlreadyHasSearch = /(?:type\s*=\s*[\"']search[\"']|placeholder\s*=\s*[\"'][^\"']*(?:جستجو|جست\s*و\s*جو)[^\"']*[\"']|class\s*=\s*[\"'][^\"']*(?:search|جستجو)[^\"']*[\"'])/i.test(String(contentHtml || ''));
+          const needsGenericSearch = ['def_persons','def_contractors','def_accounts','def_expense_heads','fin_person_transfers','ai_tasks','ai_repairs','ai_notices','ai_documents'].includes(this.currentPage) && !pageAlreadyHasSearch;
           return `
             ${showHeader ? `
               <div class="page-header-bar">
                 <div class="page-title-group">
                   ${title ? `<h1>${this.esc(title)}</h1>` : ''}
-                  ${subtitle ? `<p>${this.esc(subtitle)}</p>` : ''}
+                  
                 </div>
                 ${showWindowControls ? `
                   <div class="page-window-controls">
+                    
                     <button type="button" class="win-ctrl-btn" title="بازگشت به برگه قبلی (Esc)" aria-label="بازگشت به چپ" onclick="UI.goBackPage()">←</button>
                     <button type="button" class="win-ctrl-btn close-btn" title="بستن و بازگشت به داشبورد" aria-label="بستن برگه" onclick="UI.closePageToDashboard()">×</button>
                   </div>
                 ` : ''}
               </div>
             ` : ''}
+            ${needsGenericSearch ? `<div class="toolbar-bar modira-v45-search"><div class="toolbar-filters"><input type="text" class="form-control" placeholder="جستجو در فهرست..." aria-label="جستجو در فهرست" oninput="(()=>{const q=this.value.trim().toLocaleLowerCase();document.querySelectorAll('#mainContent tbody tr').forEach(r=>r.style.display=!q||r.innerText.toLocaleLowerCase().includes(q)?'':'none');})()" /></div></div>` : ''}
             <div>${contentHtml}</div>
           `;
         },
@@ -4939,7 +5023,7 @@
           };
 
           root.innerHTML = UI.pageShell(
-            `مدیریت واحدهای ساختمان (${b.name})`,
+            `مدیریت واحدهای ساختمان`,
             'تعریف واحدها، متراژ، تعداد ساکنان، تعداد پارکینگ و مانده حساب',
             `
               <div class="toolbar-bar">
@@ -5020,7 +5104,7 @@
           };
 
           root.innerHTML = UI.pageShell(
-            `مالکین و مستأجرها (${b.name})`,
+            `مالکین و مستأجرها`,
             'مدیریت اطلاعات تماس، تعداد ساکنان و انتساب مالک و مستأجر به واحدها',
             `
               <div class="toolbar-bar">
@@ -5105,8 +5189,8 @@
           };
 
           root.innerHTML = UI.pageShell(
-            'پیمانکاران و فروشندگان',
-            `بانک اطلاعات پیمانکاران خدمات، آسانسور، تأسیسات و فروشندگان (کارتکس مالی مستقل برای ${b.name})`,
+            'کارتکس پیمانکاران و فروشندگان',
+            '',
             `
               <div class="toolbar-bar">
                 <div class="toolbar-filters">
@@ -5148,12 +5232,12 @@
           const isReportView = UI.currentPage === 'rep_accounts';
 
           root.innerHTML = UI.pageShell(
-            `حساب‌های بانکی و صندوق (${b.name})`,
+            `حساب‌های بانکی و صندوق`,
             'مدیریت حساب‌های بانکی و صندوق نقدی مستقل ساختمان با نمایش موجودی زنده و کارتکس گردش',
             `
               <div class="toolbar-bar">
                 <div class="toolbar-filters"><input type="text" id="accountSearch" class="form-control" style="width:360px;max-width:100%;" placeholder="جستجو نام، کد، نوع، بانک یا شماره حساب..." oninput="Pages._filterAccountDefinitions(this.value)" /></div>
-                <div>تعداد حساب‌ها و صندوق‌های این ساختمان: <strong>${Num.format(list.length)}</strong></div>
+                <div></div>
                 ${isReportView
                   ? `<button type="button" class="btn btn-primary btn-sm" onclick="UI.printCurrentPage('حساب‌های بانکی و صندوق')">🖨️ چاپ / PDF</button>`
                   : `<button type="button" class="btn btn-teal" onclick="Modals.accountForm()">+ افزودن حساب / صندوق جدید</button>`}
@@ -5238,7 +5322,7 @@
             `
               <style>
                 .expense-coding-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
-                .expense-coding-toolbar{display:grid;grid-template-columns:minmax(220px,1fr) auto;justify-content:space-between;align-items:center;gap:9px;margin:0 0 14px;padding:10px;background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:9px;position:relative;z-index:1}.expense-coding-toolbar-actions{display:flex;gap:7px;align-items:center;justify-content:flex-end;flex-wrap:wrap}.expense-coding-toolbar-actions .btn{white-space:nowrap}
+                .expense-coding-toolbar{display:grid;grid-template-columns:minmax(220px,1fr) auto;justify-content:space-between;align-items:center;gap:9px;margin:0 0 14px;padding:10px;background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:9px;position:relative;z-index:1}.expense-coding-toolbar-actions{display:flex;gap:7px;align-items:center;justify-content:flex-end;flex-wrap:wrap}.expense-coding-toolbar-actions .btn{white-space:nowrap}.expense-coding-toolbar-actions:empty{display:none}.expense-coding-toolbar:has(.expense-coding-toolbar-actions:empty){grid-template-columns:1fr}
                 .expense-coding-search{width:100%;min-width:0}
                 .expense-coding-search input{width:100%;height:36px;border:1px solid var(--border);border-radius:8px;padding:7px 11px;background:var(--card);color:var(--text);font:inherit;font-size:12px}
                 .expense-coding-search input:focus{outline:2px solid rgba(33,184,168,.22);border-color:var(--teal)}
@@ -5482,7 +5566,7 @@
             .map(x => x.c);
 
           root.innerHTML = UI.pageShell(
-            `صدور دستی شارژ (${b.name})`,
+            `صدور دستی شارژ`,
             'صدور شارژ دستی برای واحدهای ساختمان، مشاهده پیش‌نمایش و پیگیری سوابق صدور دستی',
             `
               <div class="dash-two-col">
@@ -5580,7 +5664,7 @@
             .map(x => x.lg);
 
           root.innerHTML = UI.pageShell(
-            `صدور خودکار شارژ (${b.name})`,
+            `صدور خودکار شارژ`,
             'تعریف و مدیریت الگوهای صدور خودکار شارژ و مشاهده مستقل سوابق شارژهای صادرشده از طریق الگوها',
             `
               <div class="card">
@@ -5713,6 +5797,8 @@
             const q = Num.normalizeSearch(document.getElementById('chgHistSearch')?.value || '');
             const fromD = document.getElementById('chgHistFromDate')?.value || '';
             const toD = document.getElementById('chgHistToDate')?.value || '';
+            const chargeTypeFilter = document.getElementById('chgHistTypeFilter')?.value || 'all';
+            const issuanceFilter = document.getElementById('chgHistIssuanceFilter')?.value || 'all';
             const fromAmountInput = document.getElementById('chgHistFromAmount')?.value || '';
             const toAmountInput = document.getElementById('chgHistToAmount')?.value || '';
             const fromAmount = String(fromAmountInput).trim() ? Num.toBaseRial(fromAmountInput) : null;
@@ -5722,6 +5808,12 @@
               .map((c, origIdx) => ({ c, origIdx }))
               .filter(({ c }) => {
                 if (!Jalali.isInRange(c.issueDate, fromD, toD)) return false;
+                const isNonCurrentCharge = c.chargeNature === 'non_current' || c.categoryType === 'non_current' || String(c.chargeType || '').includes('غیرجاری');
+                const isAutomaticCharge = c.issuanceType === 'automatic' || c.isAutomatic || String(c.chargeType || '').includes('خودکار');
+                if (chargeTypeFilter === 'current' && isNonCurrentCharge) return false;
+                if (chargeTypeFilter === 'non_current' && !isNonCurrentCharge) return false;
+                if (issuanceFilter === 'automatic' && !isAutomaticCharge) return false;
+                if (issuanceFilter === 'manual' && isAutomaticCharge) return false;
                 const amountBase = Number(c.amount || 0);
                 if (fromAmount !== null && amountBase < fromAmount) return false;
                 if (toAmount !== null && amountBase > toAmount) return false;
@@ -5757,12 +5849,20 @@
           };
 
           root.innerHTML = UI.pageShell(
-            `سوابق شارژهای صادرشده (${b.name})`,
+            `سوابق شارژهای صادرشده`,
             'مشاهده، فیلتر زمانی، ویرایش یا حذف قبوض شارژ صادرشده برای واحدها',
             `
               <div class="toolbar-bar" style="align-items:flex-start;gap:10px;flex-wrap:wrap;">
                 <div style="display:flex;flex-direction:column;gap:9px;flex:1;min-width:0;">
-                  <div class="toolbar-filters"><input type="text" id="chgHistSearch" class="form-control" style="width:320px;max-width:100%;" placeholder="جستجو واحد، کد یا عنوان..." oninput="Pages._chgHistRender()" /></div>
+                  <div class="toolbar-filters" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <input type="text" id="chgHistSearch" class="form-control" style="width:320px;max-width:100%;" placeholder="جستجو واحد، کد یا عنوان..." oninput="Pages._chgHistRender()" />
+                    <select id="chgHistTypeFilter" class="form-control" style="width:180px;max-width:100%;" onchange="Pages._chgHistRender()" aria-label="فیلتر نوع شارژ">
+                      <option value="all">همه انواع شارژ</option><option value="current">شارژ جاری</option><option value="non_current">شارژ غیرجاری</option>
+                    </select>
+                    <select id="chgHistIssuanceFilter" class="form-control" style="width:180px;max-width:100%;" onchange="Pages._chgHistRender()" aria-label="فیلتر نوع صدور">
+                      <option value="all">همه انواع صدور</option><option value="manual">دستی</option><option value="automatic">خودکار</option>
+                    </select>
+                  </div>
                   <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
                     <div class="journal-date-range">${Jalali.renderRangeFilter('chgHist', 'Pages._chgHistRender')}</div>
                     <div class="journal-amount-range" style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:var(--radius-sm);padding:8px 12px;">
@@ -5836,12 +5936,13 @@
           };
 
           root.innerHTML = UI.pageShell(
-            `تخفیف‌ها و تعدیلات شارژ (${b.name})`,
+            `تخفیفات شارژ`,
             'ثبت و ویرایش تخفیف درصدی یا مبلغی برای واحدها با اعمال خودکار در کارتکس واحد و ثبت در دفتر اصلاحات',
             `
               <div class="toolbar-bar">
+                <div class="toolbar-filters"><input type="text" class="form-control" style="width:720px;max-width:100%;" placeholder="جستجو در تخفیفات شارژ..." oninput="(()=>{const q=this.value.trim().toLocaleLowerCase();document.querySelectorAll('#mainContent tbody tr').forEach(r=>r.style.display=!q||r.innerText.toLocaleLowerCase().includes(q)?'':'none');})()" /></div>
                 <span>تخفیف‌های ثبت‌شده به‌صورت بستانکار در کارتکس واحد و کاهنده شارژ خالص قابل وصول لحاظ می‌شوند.</span>
-                <button type="button" class="btn btn-teal" onclick="Modals.discountForm()">+ ثبت تخفیف / تعدیل جدید</button>
+                <button type="button" class="btn btn-teal" onclick="Modals.discountForm()">+ ثبت تخفیف جدید</button>
               </div>
               <div class="table-wrap">
                 <table>
@@ -5939,7 +6040,7 @@
           };
 
           root.innerHTML = UI.pageShell(
-            `ثبت دریافت‌های شارژ و درآمدها (${b.name})`,
+            `ثبت دریافت‌های شارژ و درآمدها`,
             'ثبت واریزی واحدها، پیمانکاران و درآمدهای متفرقه با صدور رسید رسمی و به‌روزرسانی آنی کارتکس و حساب بانکی',
             `
               <div class="toolbar-bar" style="align-items:flex-start;gap:10px;flex-wrap:wrap;">
@@ -6057,7 +6158,7 @@
           };
 
           root.innerHTML = UI.pageShell(
-            `ثبت پرداخت به پیمانکاران و واحدها (${b.name})`,
+            `ثبت پرداخت به پیمانکاران و واحدها`,
             'ثبت پرداخت‌های هزینه‌ای، تسویه پیمانکاران و استرداد وجه بستانکاری واحدها',
             `
               <div class="toolbar-bar" style="align-items:flex-start;gap:10px;flex-wrap:wrap;">
@@ -6178,7 +6279,7 @@
           };
 
           root.innerHTML = UI.pageShell(
-            `ثبت هزینه‌ها و فاکتورها (${b.name})`,
+            `ثبت هزینه‌ها و فاکتورها`,
             'ثبت فاکتورهای خرید و خدمات با ساختار سه‌سطحی (گروه هزینه ← سرفصل ← عنوان هزینه) و ثبت بستانکاری پیمانکار',
             `
               <div class="toolbar-bar" style="align-items:flex-start;gap:10px;flex-wrap:wrap;">
@@ -6238,16 +6339,17 @@
           };
           const list = DB.forBuilding('personTransfers').slice().sort((a,z) => Jalali.compare(z.date,a.date));
           root.innerHTML = UI.pageShell(
-            `انتقال بدهی و طلب بین اشخاص و واحدها (${b.name})`,
+            `انتقال بدهی و طلب بین اشخاص و واحدها`,
             'ثبت اسناد غیرنقدی برای جابه‌جایی بدهی یا طلب میان مالک و مستأجر یک واحد یا اشخاص واحدهای مختلف همین ساختمان',
             `
               <div class="toolbar-bar" style="justify-content:space-between;gap:10px;flex-wrap:wrap;">
                 <div style="font-size:12px;color:var(--text-muted);">این سند هیچ تغییری در بانک یا صندوق ایجاد نمی‌کند و فقط مانده حساب اشخاص / واحدها را منتقل می‌کند.</div>
                 <button type="button" class="btn btn-teal" onclick="Modals.personTransferForm()">+ ثبت انتقال بدهی / طلب</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="UI.printCurrentPage('انتقال بدهی و طلب بین اشخاص و واحدها')">🖨️ چاپ</button>
               </div>
               <div class="table-wrap"><table>
-                <thead><tr><th>ردیف</th><th>شماره سند</th><th>تاریخ</th><th>نوع انتقال</th><th>از شخص / واحد</th><th>به شخص / واحد</th><th>مبلغ</th><th>شرح</th><th class="no-print">عملیات</th></tr></thead>
-                <tbody>${list.length ? list.map((t,i)=>`<tr><td>${Num.format(i+1)}</td><td>${UI.esc(t.recordCode||'-')}</td><td>${Num.formatText(t.date)}</td><td>${t.transferKind==='claim'?'انتقال طلب':'انتقال بدهی'}</td><td>${UI.esc(peopleLabel(t.fromUnitId,t.fromPartyType,t.fromPersonName))}</td><td>${UI.esc(peopleLabel(t.toUnitId,t.toPartyType,t.toPersonName))}</td><td><strong>${Num.money(t.amount)}</strong></td><td>${UI.esc(t.desc||'-')}</td><td class="no-print"><button class="btn btn-teal btn-sm" onclick="Modals.personTransferDetail('${t.id}')">مشاهده</button></td></tr>`).join('') : `<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--text-muted);">هنوز انتقالی بین اشخاص ثبت نشده است.</td></tr>`}</tbody>
+                <thead><tr><th>ردیف</th><th>شماره سند</th><th>تاریخ</th><th>نوع انتقال</th><th>از شخص / واحد</th><th>به شخص / واحد</th><th>مبلغ</th><th>شرح</th><th>ضمائم</th><th class="no-print">عملیات</th></tr></thead>
+                <tbody>${list.length ? list.map((t,i)=>`<tr><td>${Num.format(i+1)}</td><td>${UI.esc(t.recordCode||'-')}</td><td>${Num.formatText(t.date)}</td><td>${t.transferKind==='claim'?'انتقال طلب':'انتقال بدهی'}</td><td>${UI.esc(peopleLabel(t.fromUnitId,t.fromPartyType,t.fromPersonName))}</td><td>${UI.esc(peopleLabel(t.toUnitId,t.toPartyType,t.toPersonName))}</td><td><strong>${Num.money(t.amount)}</strong></td><td>${UI.esc(t.desc||'-')}</td><td>${Attachments.renderList(t.attachments||[])}</td><td class="no-print"><button class="btn btn-teal btn-sm" onclick="Modals.personTransferDetail('${t.id}')">مشاهده</button></td></tr>`).join('') : `<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--text-muted);">هنوز انتقالی بین اشخاص ثبت نشده است.</td></tr>`}</tbody>
               </table></div>
             `
           );
@@ -6285,7 +6387,7 @@
               .map(x => x.t);
 
             document.getElementById('trTbody').innerHTML = list.length === 0
-              ? `<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted);">انتقالی بین حساب‌ها ثبت نشده است.</td></tr>`
+              ? `<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--text-muted);">انتقالی بین حساب‌ها ثبت نشده است.</td></tr>`
               : list.map((t, idx) => {
                   const fa = DB.state.accounts.find(a => a.id === t.fromAccountId);
                   const ta = DB.state.accounts.find(a => a.id === t.toAccountId);
@@ -6298,6 +6400,7 @@
                       <td>${UI.esc(ta?.name || '-')}</td>
                       <td><strong>${Num.money(t.amount)}</strong></td>
                       <td>${UI.esc(t.desc || '-')}</td>
+                      <td>${Attachments.renderList(t.attachments||[])}</td>
                       <td class="no-print">
                         <button type="button" class="btn btn-teal btn-sm" onclick="Modals.transferDetail('${t.id}')">مشاهده</button>
                       </td>
@@ -6307,7 +6410,7 @@
           };
 
           root.innerHTML = UI.pageShell(
-            `انتقال بین حساب‌ها (${b.name})`,
+            `انتقال بین حساب‌ها`,
             'جابه‌جایی وجه بین حساب‌های بانکی و صندوق نقدی ساختمان بدون تغییر در جمع کل نقدینگی',
             `
               <div class="toolbar-bar" style="align-items:flex-start;gap:10px;flex-wrap:wrap;">
@@ -6322,7 +6425,10 @@
                     </div>
                   </div>
                 </div>
-                <button type="button" class="btn btn-teal" onclick="Modals.transferForm()">+ ثبت انتقال جدید</button>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-teal" onclick="Modals.transferForm()">+ ثبت انتقال جدید</button>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="UI.printCurrentPage('انتقال بین حساب‌ها')">🖨️ چاپ</button>
+                </div>
               </div>
               <div class="table-wrap">
                 <table>
@@ -6335,6 +6441,7 @@
                       <th>حساب مقصد</th>
                       <th>مبلغ انتقال</th>
                       <th>شرح</th>
+                      <th>ضمائم</th>
                       <th class="no-print">عملیات</th>
                     </tr>
                   </thead>
@@ -6529,7 +6636,7 @@
           };
 
           root.innerHTML = UI.pageShell(
-            `دفتر روزنامه (${b.name})`,
+            'دفتر روزنامه',
             'ثبت سلسله‌مراتبی کلیه رویدادهای مالی ساختمان به ترتیب تاریخ با دسترسی مستقیم به اصل هر سند',
             `
               <div class="toolbar-bar" style="align-items:flex-start;">
@@ -6668,7 +6775,7 @@
           };
 
           root.innerHTML = UI.pageShell(
-            `کارتکس مالی واحدها (بدهکاران و بستانکاران — ${b.name})`,
+            `کارتکس مالی واحدها`,
             'خلاصه وضعیت حساب هر واحد و دسترسی به ریز گردش کارتکس با قابلیت چاپ چندصفحه‌ای',
             `
               <div class="toolbar-bar">
@@ -6784,13 +6891,15 @@
           };
 
           root.innerHTML = UI.pageShell(
-            `گزارش جامع هزینه‌های ساختمان (${b.name})`,
+            `گزارش جامع هزینه‌های ساختمان`,
             'فیلتر هزینه‌ها بر اساس بازه زمانی و گروه هزینه‌ای با قابلیت چاپ و خروجی اکسل',
             `
               <div class="toolbar-bar" style="align-items:flex-start;gap:12px;">
                 <div style="display:flex;flex-direction:column;gap:9px;flex:1;min-width:0;">
                   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                     <input type="search" id="reExpSearch" class="form-control" style="width:320px;max-width:100%;" placeholder="جستجو در مبلغ، پیمانکار، عنوان هزینه، گروه و سرفصل..." oninput="Pages._reExpRender()" />
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                     <select id="reExpGroupFilter" class="form-control" style="width:220px;max-width:100%;" onchange="Pages._reExpGroupChanged()" aria-label="فیلتر گروه هزینه">
                       <option value="all">همه گروه‌های هزینه</option>
                       ${DB.state.expenseGroups.map(g => `<option value="${g.id}">${UI.esc(g.title)}</option>`).join('')}
@@ -6874,7 +6983,7 @@
             const toD = document.getElementById('reAllocToDate')?.value || '';
             const grpF = document.getElementById('reAllocGroupFilter')?.value || 'all';
             const headF = document.getElementById('reAllocHeadFilter')?.value || 'all';
-            const paidF = document.getElementById('reAllocPaidFilter')?.value || 'all';
+            const expenseTypeF = document.getElementById('reAllocTypeFilter')?.value || 'all';
             const allocF = document.getElementById('reAllocMethodFilter')?.value || 'all';
             const q = Num.normalizeSearch(document.getElementById('reAllocSearch')?.value || '');
             const fromAmountRaw = Num.toLatin(document.getElementById('reAllocFromAmount')?.value || '').replace(/[^0-9.\-]/g, '');
@@ -6887,9 +6996,10 @@
               if (grpF !== 'all' && e.groupId !== grpF) return false;
               if (headF !== 'all' && e.headId !== headF) return false;
               if (allocF !== 'all' && (e.allocationMethod || 'equal') !== allocF) return false;
-              const isPaid = (Number(e.amount||0)+Number(e.carriedIn||0)-Number(e.paidAmount||0)-Number(e.carriedOut||0)) <= 0;
-              if (paidF === 'paid' && !isPaid) return false;
-              if (paidF === 'unpaid' && isPaid) return false;
+              const expenseGroup = DB.state.expenseGroups.find(x => x.id === e.groupId);
+              const isNonCurrentExpense = e.categoryType === 'non_current' || expenseGroup?.categoryType === 'non_current';
+              if (expenseTypeF === 'current' && isNonCurrentExpense) return false;
+              if (expenseTypeF === 'non_current' && !isNonCurrentExpense) return false;
               const amount = Num.fromBaseRial(Number(e.amount || 0));
               if (fromAmount !== null && amount < fromAmount) return false;
               if (toAmount !== null && amount > toAmount) return false;
@@ -6934,13 +7044,15 @@
           };
 
           root.innerHTML = UI.pageShell(
-            `گزارش تسهیم هزینه‌های ساختمان (${b.name})`,
+            `گزارش تسهیم هزینه‌های ساختمان`,
             'فیلتر هزینه‌ها بر اساس بازه زمانی و گروه هزینه‌ای با قابلیت چاپ و خروجی اکسل',
             `
               <div class="toolbar-bar" style="align-items:flex-start;gap:12px;">
                 <div style="display:flex;flex-direction:column;gap:9px;flex:1;min-width:0;">
                   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                     <input type="search" id="reAllocSearch" class="form-control" style="width:320px;max-width:100%;" placeholder="جستجو در مبلغ، پیمانکار، عنوان هزینه، گروه و سرفصل..." oninput="Pages._reAllocRender()" />
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                     <select id="reAllocGroupFilter" class="form-control" style="width:220px;max-width:100%;" onchange="Pages._reAllocGroupChanged()" aria-label="فیلتر گروه هزینه">
                       <option value="all">همه گروه‌های هزینه</option>
                       ${DB.state.expenseGroups.map(g => `<option value="${g.id}">${UI.esc(g.title)}</option>`).join('')}
@@ -6952,10 +7064,10 @@
                     <select id="reAllocMethodFilter" class="form-control" style="width:190px;max-width:100%;" onchange="Pages._reAllocRender()" aria-label="فیلتر روش تسهیم">
                       <option value="all">همه روش‌های تسهیم</option><option value="area">بر اساس متراژ</option><option value="residents">بر اساس تعداد ساکنان</option><option value="parking">بر اساس تعداد پارکینگ</option><option value="equal">مساوی</option>
                     </select>
-                    <select id="reAllocPaidFilter" class="form-control" style="width:170px;max-width:100%;" onchange="Pages._reAllocRender()" aria-label="فیلتر وضعیت تسویه">
-                      <option value="all">همه وضعیت‌های تسویه</option>
-                      <option value="paid">فقط تسویه‌شده</option>
-                      <option value="unpaid">فقط تسویه‌نشده</option>
+                    <select id="reAllocTypeFilter" class="form-control" style="width:190px;max-width:100%;" onchange="Pages._reAllocRender()" aria-label="فیلتر نوع هزینه">
+                      <option value="all">همه انواع هزینه</option>
+                      <option value="current">هزینه جاری</option>
+                      <option value="non_current">هزینه غیرجاری</option>
                     </select>
                   </div>
                   <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
@@ -7084,7 +7196,7 @@
           };
 
           root.innerHTML = UI.pageShell(
-            `گزارش درآمدها و دریافت‌ها (${b.name})`,
+            `گزارش درآمدها و دریافت‌ها`,
             'گزارش کلیه مبالغ دریافتی از واحدها، پیمانکاران و درآمدهای متفرقه ساختمان',
             `
               <div class="toolbar-bar" style="align-items:flex-start;gap:10px;flex-wrap:wrap;">
@@ -7225,7 +7337,7 @@
           };
 
           root.innerHTML = UI.pageShell(
-            `گزارش وصول شارژ و تفکیک خوش‌حسابی (${b.name})`,
+            `گزارش وصول شارژ و تفکیک خوش‌حسابی`,
             'مقایسه شارژ صادرشده خالص، مبالغ وصول‌شده، درصد تحقق و دسته‌بندی خوش‌حسابی واحدها',
             `
               <div class="toolbar-bar" style="align-items:flex-start;gap:10px;flex-wrap:wrap;">
@@ -7239,7 +7351,7 @@
                       <option value="settled">فقط واحدهای تسویه‌شده</option>
                     </select>
                   </div>
-                  ${Jalali.renderRangeFilter('reChg', 'Pages._reChgRender')}
+                  <div class="journal-date-range">${Jalali.renderRangeFilter('reChg', 'Pages._reChgRender')}</div>
                 </div>
                 <div style="display:flex;gap:6px;">
                   <button type="button" class="btn btn-outline btn-sm" onclick="ExportUtil.exportCSV('charge-collection', ['ردیف','واحد','مالک/مستأجر','شارژ ناخالص','تخفیف','شارژ خالص','وصول‌شده','مانده','درصد وصول'], document.getElementById('reChgTbody'))">خروجی CSV</button>
@@ -7559,21 +7671,23 @@
           };
 
           root.innerHTML = UI.pageShell(
-            `دفتر اصلاحات و تغییرات اسناد (${b.name})`,
+            `دفتر اصلاحات و تغییرات اسناد`,
             'ثبت خودکار و غیرقابل تغییر کلیه ویرایش‌ها و حذف‌های انجام‌شده با نمایش دقیق مقادیر قبل و بعد از تغییر',
             `
-              <div class="toolbar-bar">
-                <div class="toolbar-filters">
-                  <input type="text" id="audSearch" class="form-control" style="max-width:190px;" placeholder="جستجو کد سند یا شرح..." oninput="Pages._audRender()" />
-                  <select id="audActFilter" class="form-control" style="max-width:140px;" onchange="Pages._audRender()">
+              <div class="toolbar-bar" style="align-items:flex-start;flex-direction:column;gap:9px;">
+                <div class="toolbar-filters" style="width:100%;flex:0 0 auto;">
+                  <input type="search" id="audSearch" class="form-control" style="width:320px;max-width:100%;" placeholder="جستجو کد سند یا شرح..." oninput="Pages._audRender()" />
+                  <select id="audActFilter" class="form-control" style="width:170px;max-width:100%;" onchange="Pages._audRender()">
                     <option value="all">همه عملیات</option>
                     <option value="ویرایش">فقط ویرایش‌ها</option>
                     <option value="حذف">فقط حذف‌ها</option>
                   </select>
-                  <select id="audColFilter" class="form-control" style="max-width:170px;" onchange="Pages._audRender()">
+                  <select id="audColFilter" class="form-control" style="width:210px;max-width:100%;" onchange="Pages._audRender()">
                     <option value="all">همه انواع رکورد</option>
                     ${Object.entries(RECORD_PREFIX_MAP).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}
                   </select>
+                </div>
+                <div class="journal-date-range" style="width:100%;">
                   ${Jalali.renderRangeFilter('aud', 'Pages._audRender')}
                 </div>
                 <button type="button" class="btn btn-primary btn-sm" onclick="UI.printCurrentPage('دفتر اصلاحات و تغییرات اسناد')">🖨️ چاپ / PDF</button>
@@ -7759,14 +7873,14 @@
           };
 
           root.innerHTML = UI.pageShell(
-            `پیش‌بینی و پیشنهاد هوشمند شارژ (${b.name})`,
+            `پیش‌بینی و پیشنهاد هوشمند شارژ`,
             'استخراج خودکار میانگین هزینه‌ها و سوابق واقعی ساختمان و محاسبه شارژ پیشنهادی بر اساس نرخ تورم و ضریب احتیاطی',
             `
-              <div style="display:flex;justify-content:flex-start;margin-bottom:12px;">
-                <button type="button" class="btn btn-primary" onclick="Pages._printForecastReport('${b.id}')">🖨️ چاپ گزارش پیش‌بینی</button>
+              <div class="toolbar-bar" style="justify-content:flex-end;gap:8px;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="Pages._printForecastReport('${b.id}')">🖨️ چاپ گزارش پیش‌بینی</button>
               </div>
               <div class="card" style="margin-bottom:14px;">
-                <div class="form-grid" style="grid-template-columns:minmax(150px,1.15fr) repeat(3,minmax(110px,.8fr)) minmax(155px,1.15fr);">
+                <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end;">
                   <div class="form-group">
                     <label>بازه بررسی سوابق هزینه</label>
                     <select id="aiMonthsWin" class="form-control" onchange="Pages._aiCalc()">
@@ -7780,15 +7894,15 @@
                   </div>
                   <div class="form-group">
                     <label>نرخ / درصد تورم پیش‌بینی (٪)</label>
-                    <input type="text" id="aiInflationPct" class="form-control" style="max-width:125px;" value="${Num.format(savedCfg.inflationPct)}" oninput="Pages._aiCalc()" />
+                    <input type="text" id="aiInflationPct" class="form-control" style="width:100%;max-width:none;" value="${Num.format(savedCfg.inflationPct)}" oninput="Pages._aiCalc()" />
                   </div>
                   <div class="form-group">
                     <label>ضریب احتیاطی / صندوق ذخیره (٪)</label>
-                    <input type="text" id="aiReservePct" class="form-control" style="max-width:125px;" value="${Num.format(savedCfg.reservePct)}" oninput="Pages._aiCalc()" />
+                    <input type="text" id="aiReservePct" class="form-control" style="width:100%;max-width:none;" value="${Num.format(savedCfg.reservePct)}" oninput="Pages._aiCalc()" />
                   </div>
                   <div class="form-group">
                     <label>هزینه‌های خاص پیش‌بینی‌شده</label>
-                    <input type="text" inputmode="decimal" id="aiSpecialCostsAmount" class="form-control" style="max-width:170px;" value="" placeholder="مبلغ هزینه‌های خاص" oninput="Pages._formatSpecialForecastAmount(this)" onblur="Pages._formatSpecialForecastAmount(this)" />
+                    <input type="text" inputmode="decimal" id="aiSpecialCostsAmount" class="form-control" style="width:100%;max-width:none;" value="" placeholder="مبلغ هزینه‌های خاص" oninput="Pages._formatSpecialForecastAmount(this)" onblur="Pages._formatSpecialForecastAmount(this)" />
                   </div>
                   <div class="form-group">
                     <label>روش تسهیم پیشنهادی</label>
@@ -7912,7 +8026,7 @@
           };
 
           root.innerHTML = UI.pageShell(
-            `یادآوری و وظایف مدیریتی (${b.name})`,
+            `یادآوری و وظایف مدیریتی`,
             'ثبت و پیگیری کارهای دوره‌ای، بازرسی آسانسور، تمدید بیمه ساختمان و جلسات مجمع (فیلتر پیش‌فرض: در انتظار)',
             `
               <div class="toolbar-bar">
@@ -7993,7 +8107,7 @@
           };
 
           root.innerHTML = UI.pageShell(
-            `درخواست‌های تعمیرات ساختمان (${b.name})`,
+            `درخواست‌های تعمیرات ساختمان`,
             'ثبت خرابی‌های مشاعات و واحدها، تعیین اولویت و پیگیری وضعیت انجام',
             `
               <div class="toolbar-bar">
@@ -8044,7 +8158,7 @@
           const list = allNotices.filter(n => !q || Num.normalizeSearch(`${n.recordCode || ''} ${n.title || ''} ${n.audience || ''} ${n.date || ''} ${n.body || ''}`).includes(q));
 
           root.innerHTML = UI.pageShell(
-            `ثبت اطلاعیه‌های ساختمان (${b.name})`,
+            `ثبت اطلاعیه‌های ساختمان`,
             'تنظیم اطلاعیه‌های رسمی با سربرگ نام ساختمان و لوگوی مدیرا جهت نصب در تابلو اعلانات و چاپ',
             `
               <div class="toolbar-bar">
@@ -8124,7 +8238,7 @@
           };
 
           root.innerHTML = UI.pageShell(
-            `اسناد، مدارک و ضمائم ساختمان (${b.name})`,
+            `اسناد، مدارک و ضمائم ساختمان`,
             'بایگانی دیجیتال صورتجلسات مجمع عمومی، بیمه‌نامه ساختمان، قراردادهای پیمانکاری و مجوزها',
             `
               <div class="toolbar-bar">
@@ -8356,7 +8470,7 @@
           };
 
           root.innerHTML = UI.pageShell(
-            `قوانین تملک آپارتمان‌ها و مقررات داخلی (${b.name})`,
+            `قوانین تملک آپارتمان‌ها و مقررات داخلی`,
             'متن کامل قانون تملک آپارتمان‌ها (مواد ۱ تا ۱۵ و کلیه تبصره‌ها) همراه با مصوبات داخلی مجمع عمومی ساختمان',
             `
               <div class="toolbar-bar" style="margin-bottom:14px;">
@@ -8542,25 +8656,25 @@
           const storedBackups = BackupManager.listBackups();
 
           root.innerHTML = UI.pageShell(
-            'پشتیبان‌گیری و بازیابی اطلاعات (پوشه Backup و فایل JSON)',
-            'ایجاد نسخه پشتیبان کامل از تمامی ساختمان‌ها و اسناد، مشاهده و بازیابی از پوشه Backup داخلی یا فایل JSON',
+            'پشتیبان‌گیری و بازیابی اطلاعات',
+            'ایجاد و بازیابی فایل پشتیبان فشرده شامل تمامی اطلاعات مدیرا',
             `
               <div class="dash-two-col">
                 <div class="card">
-                  <h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">۱. تهیه نسخه پشتیبان جدید (ذخیره در پوشه Backup + دانلود JSON)</h3>
+                  <h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">۱. ایجاد فایل پشتیبان</h3>
                   <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;">
                     با زدن دکمه زیر، یک فایل JSON استاندارد شامل تمامی ساختمان‌ها، واحدها، اسناد مالی، دفتر اصلاحات و ضمائم ایجاد شده و هم در پوشه داخلی Backup برنامه ثبت می‌شود و هم روی دستگاه شما دانلود می‌گردد.
                   </p>
-                  <button type="button" class="btn btn-teal" onclick="BackupManager.createBackup()">💾 ایجاد و دانلود فایل پشتیبان JSON</button>
+                  <button type="button" class="btn btn-teal" onclick="BackupManager.createBackup()">💾 ایجاد و دانلود فایل پشتیبان</button>
                 </div>
 
                 <div class="card">
-                  <h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">۲. بازیابی از فایل JSON موجود در سیستم</h3>
+                  <h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">۲. بازیابی از فایل پشتیبان موجود در سیستم</h3>
                   <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:12px;">
-                    فایل پشتیبان JSON خود را انتخاب کنید. پیش از جایگزینی داده‌ها، از شما تأیید گرفته می‌شود.
+                    فایل ZIP پشتیبان را انتخاب کنید. پیش از جایگزینی داده‌ها، از شما تأیید گرفته می‌شود.
                   </p>
-                  <input type="file" id="restoreJsonFile" accept=".json,application/json" class="form-control" style="margin-bottom:10px;" />
-                  <button type="button" class="btn btn-primary" onclick="BackupManager.restoreFromInputFile()">📂 بررسی و بازیابی فایل پشتیبان</button>
+                  <input type="file" id="restoreJsonFile" accept=".zip,application/zip" class="form-control" style="margin-bottom:10px;" />
+                  <button type="button" class="btn btn-primary" onclick="BackupManager.restoreFromInputFile()">📂 بازیابی فایل پشتیبان</button>
                 </div>
               </div>
 
@@ -10566,7 +10680,7 @@
               <div class="voucher-grid">
                 <div><strong>حساب مبدأ:</strong> ${UI.esc(fa?.name || '-')}</div>
                 <div><strong>حساب مقصد:</strong> ${UI.esc(ta?.name || '-')}</div>
-                <div style="grid-column:1 / -1;"><strong>شرح انتقال:</strong> ${UI.esc(t.desc || '-')}</div>
+                <div style="grid-column:1 / -1;"><strong>شرح انتقال:</strong> ${UI.esc(t.desc || '-')}</div><div style="grid-column:1 / -1;"><strong>ضمائم:</strong> ${Attachments.renderList(t.attachments||[])}</div>
               </div>
               <div class="voucher-amount-box">
                 <span>مبلغ انتقال:</span>
@@ -10594,49 +10708,108 @@
         },
 
         personTransferForm() {
-          const b = DB.activeBuilding();
-          if (!b) return;
+          const b = DB.activeBuilding(); if (!b) return;
           const units = DB.forBuilding('units').filter(u => u.active !== false);
           const unitOptions = (selected='') => units.map(u=>`<option value="${u.id}" ${selected===u.id?'selected':''}>واحد ${Num.formatText(u.unitNumber)}</option>`).join('');
           const partyOptions = (unitId, selected='owner') => {
-            const u = units.find(x=>x.id===unitId);
-            return `<option value="owner" ${selected==='owner'?'selected':''}>مالک — ${UI.esc(DB.state.persons.find(p=>p.id===u?.ownerId)?.fullName||'تعریف‌نشده')}</option>${u?.tenantId?`<option value="tenant" ${selected==='tenant'?'selected':''}>مستأجر — ${UI.esc(DB.state.persons.find(p=>p.id===u.tenantId)?.fullName||'')}</option>`:''}`;
+            const u=units.find(x=>x.id===unitId), owner=DB.state.persons.find(p=>p.id===u?.ownerId), tenant=u?.tenantId?DB.state.persons.find(p=>p.id===u.tenantId):null;
+            return `<option value="owner" ${selected==='owner'?'selected':''}>مالک — ${UI.esc(owner?.fullName||'تعریف‌نشده')}</option>${tenant?`<option value="tenant" ${selected==='tenant'?'selected':''}>مستأجر — ${UI.esc(tenant.fullName||'')}</option>`:''}`;
+          };
+          const ledgers=[['charge','کارتکس مالی جاری'],['current','کارتکس تسهیم هزینه‌های جاری'],['capital','کارتکس مالی غیرجاری'],['capitalCost','کارتکس تسهیم هزینه‌های غیرجاری']];
+          const ledgerOptions=(unitId,party='owner',selected='')=>{
+            const allowed=party==='tenant'?ledgers.slice(0,2):ledgers.slice(2);
+            return allowed.map(([id,label])=>`<option value="${id}" ${selected===id?'selected':''}>${label}</option>`).join('');
           };
           UI.openModal('ثبت انتقال بدهی / طلب بین اشخاص', `
-            <div class="form-grid">
-              <div class="form-group"><label>نوع انتقال *</label><select id="mPtKind" class="form-control"><option value="debt">انتقال بدهی</option><option value="claim">انتقال طلب / بستانکاری</option></select></div>
+            <div class="form-grid person-transfer-grid">
+              <div class="form-group"><label>نوع انتقال *</label><select id="mPtKind" class="form-control" onchange="Modals._updatePersonTransferDescription()"><option value="auto">تشخیص خودکار</option><option value="debt">انتقال بدهی</option><option value="claim">انتقال طلب</option></select></div>
               <div class="form-group"><label>تاریخ سند *</label>${Jalali.renderField('mPtDate',Jalali.todayStr(),true)}</div>
-              <div class="form-group"><label>از واحد *</label><select id="mPtFromUnit" class="form-control" onchange="Modals._refreshPersonTransferParties()">${unitOptions()}</select></div>
-              <div class="form-group"><label>شخص مبدأ *</label><select id="mPtFromParty" class="form-control">${partyOptions(units[0]?.id)}</select></div>
-              <div class="form-group"><label>به واحد *</label><select id="mPtToUnit" class="form-control" onchange="Modals._refreshPersonTransferParties()">${unitOptions(units[1]?.id||units[0]?.id)}</select></div>
-              <div class="form-group"><label>شخص مقصد *</label><select id="mPtToParty" class="form-control">${partyOptions(units[1]?.id||units[0]?.id)}</select></div>
+              <div class="person-transfer-row person-transfer-source"><div class="form-group"><label>از واحد *</label><select id="mPtFromUnit" class="form-control" onchange="Modals._personTransferSourceUnitChanged()">${unitOptions()}</select></div>
+              <div class="form-group"><label>شخص مبدأ *</label><select id="mPtFromParty" class="form-control" onchange="Modals._refreshPersonTransferLedgers()">${partyOptions(units[0]?.id)}</select></div>
+              <div class="form-group"><label>کارتکس مبدأ *</label><select id="mPtFromLedger" class="form-control" onchange="Modals._updatePersonTransferBalance()">${ledgerOptions(units[0]?.id,'owner','capital')}</select></div></div>
+              <div class="person-transfer-row person-transfer-destination"><div class="form-group"><label>به واحد *</label><select id="mPtToUnit" class="form-control" onchange="Modals._refreshPersonTransferParties()">${unitOptions(units[0]?.id)}</select></div>
+              <div class="form-group"><label>شخص مقصد *</label><select id="mPtToParty" class="form-control" onchange="Modals._refreshPersonTransferDestinationLedger()">${partyOptions(units[0]?.id)}</select></div>
+              <div class="form-group"><label>کارتکس مقصد *</label><select id="mPtToLedger" class="form-control" onchange="Modals._updatePersonTransferDescription()">${ledgerOptions(units[0]?.id,'owner','capital')}</select></div></div>
               <div class="form-group"><label>مبلغ انتقال *</label>${Num.renderMoneyInput('mPtAmount',0,true)}</div>
-              <div class="form-group" style="grid-column:1/-1;"><label>شرح و علت انتقال *</label><input id="mPtDesc" class="form-control" placeholder="مثلاً انتقال بدهی شارژ از مستأجر به مالک طبق توافق طرفین" /></div>
-              <div class="form-group" style="grid-column:1/-1;"><small style="color:var(--text-muted);">انتقال فقط در محدوده ساختمان فعال انجام می‌شود. برای انتقال بین مالک و مستأجر یک واحد، واحد مبدأ و مقصد را یکسان انتخاب کنید و اشخاص متفاوت باشند.</small></div>
+              <div class="form-group"><label>مانده کارتکس مبدأ</label><input id="mPtBalance" class="form-control" readonly value="0" /></div>
+              <div class="form-group" style="grid-column:1/-1;"><label>شرح و علت انتقال *</label><input id="mPtDesc" class="form-control" placeholder="شرح انتقال به‌صورت خودکار تکمیل می‌شود" /></div>
+              <div class="form-group" style="grid-column:1/-1;"><label>پیوست ضمائم</label><input id="mPtFiles" class="form-control" type="file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" /></div>
+              <div class="form-group" style="grid-column:1/-1;"><small style="color:var(--text-muted);">کارتکس‌های ۱ و ۲ برای مستأجر و کارتکس‌های ۳ و ۴ برای مالک فعال هستند. مبلغ پیشنهادی برابر مانده قابل انتقال است و قابل ویرایش می‌باشد.</small></div>
             </div>
           `, `<button type="button" class="btn btn-outline" onclick="UI.closeModal()">انصراف</button><button type="button" class="btn btn-teal" onclick="Actions.savePersonTransfer()">ثبت سند انتقال</button>`, true);
           this._refreshPersonTransferParties();
         },
 
+        _personTransferLedger(unitId, ledgerId) {
+          const map={charge:()=>FinanceEngine.getUnitLedger(unitId),current:()=>FinanceEngine.getCurrentCostLedger(unitId),capital:()=>FinanceEngine.getCapitalLedger(unitId),capitalCost:()=>FinanceEngine.getNonCurrentCostLedger(unitId)};
+          const data=map[ledgerId]?.()||{balance:0};
+          return {data, normalized:ledgerId==='current'||ledgerId==='capitalCost'?-Number(data.balance||0):Number(data.balance||0)};
+        },
+
+        _personTransferSourceUnitChanged() {
+          const from=document.getElementById('mPtFromUnit'), to=document.getElementById('mPtToUnit');
+          if(from&&to) to.value=from.value;
+          this._refreshPersonTransferParties();
+        },
+
         _refreshPersonTransferParties() {
-          const units = DB.forBuilding('units').filter(u=>u.active!==false);
-          [['mPtFromUnit','mPtFromParty'],['mPtToUnit','mPtToParty']].forEach(([uId,pId])=>{
-            const unitId=document.getElementById(uId)?.value;
-            const sel=document.getElementById(pId);
-            const u=units.find(x=>x.id===unitId);
+          const units=DB.forBuilding('units').filter(u=>u.active!==false);
+          [['mPtFromUnit','mPtFromParty','mPtFromLedger'],['mPtToUnit','mPtToParty','mPtToLedger']].forEach(([uId,pId,lId])=>{
+            const unitId=document.getElementById(uId)?.value, sel=document.getElementById(pId), led=document.getElementById(lId), u=units.find(x=>x.id===unitId);
             if(!sel||!u)return;
-            const old=sel.value;
-            const owner=DB.state.persons.find(p=>p.id===u.ownerId);
-            const tenant=u.tenantId?DB.state.persons.find(p=>p.id===u.tenantId):null;
-            sel.innerHTML=`<option value="owner">مالک — ${UI.esc(owner?.fullName||'تعریف‌نشده')}</option>${tenant?`<option value="tenant">مستأجر — ${UI.esc(tenant.fullName)}</option>`:''}`;
+            const old=sel.value, owner=DB.state.persons.find(p=>p.id===u.ownerId), tenant=u.tenantId?DB.state.persons.find(p=>p.id===u.tenantId):null;
+            sel.innerHTML=`<option value="owner">مالک — ${UI.esc(owner?.fullName||'تعریف‌نشده')}</option>${tenant?`<option value="tenant">مستأجر — ${UI.esc(tenant.fullName||'')}</option>`:''}`;
             sel.value=(old==='tenant'&&tenant)?'tenant':'owner';
+            if(led) led.innerHTML=this._personTransferLedgerOptions(sel.value, uId==='mPtFromUnit'?'mPtFromLedger':'mPtToLedger');
           });
+          this._updatePersonTransferBalance();
+          this._updatePersonTransferDescription();
+        },
+
+        _personTransferLedgerOptions(party, elementId) {
+          const options=party==='tenant'?[['charge','کارتکس مالی جاری'],['current','کارتکس تسهیم هزینه‌های جاری']]:[['capital','کارتکس مالی غیرجاری'],['capitalCost','کارتکس تسهیم هزینه‌های غیرجاری']];
+          return options.map(([id,label],i)=>`<option value="${id}" ${i===0?'selected':''}>${label}</option>`).join('');
+        },
+
+        _refreshPersonTransferLedgers() {
+          const party=document.getElementById('mPtFromParty')?.value||'owner', led=document.getElementById('mPtFromLedger');
+          if(led)led.innerHTML=this._personTransferLedgerOptions(party,'mPtFromLedger');
+          this._updatePersonTransferBalance(); this._updatePersonTransferDescription();
+        },
+
+        _refreshPersonTransferDestinationLedger() {
+          const party=document.getElementById('mPtToParty')?.value||'owner', led=document.getElementById('mPtToLedger');
+          if(led)led.innerHTML=this._personTransferLedgerOptions(party,'mPtToLedger');
+          this._updatePersonTransferDescription();
+        },
+
+        _updatePersonTransferBalance() {
+          const unitId=document.getElementById('mPtFromUnit')?.value, ledgerId=document.getElementById('mPtFromLedger')?.value;
+          if(!unitId||!ledgerId)return;
+          const {normalized}=this._personTransferLedger(unitId,ledgerId);
+          const amount=Math.abs(normalized);
+          const balance=document.getElementById('mPtBalance'); if(balance)balance.value=Num.format(amount);
+          const amountInput=document.getElementById('mPtAmount');
+          if(amountInput) amountInput.value=Num.format(amount);
+          const kind=document.getElementById('mPtKind'); if(kind&&kind.value==='auto') kind.dataset.autoKind=normalized>=0?'debt':'claim';
+          this._updatePersonTransferDescription();
+        },
+
+        _updatePersonTransferDescription() {
+          const fU=DB.state.units.find(u=>u.id===document.getElementById('mPtFromUnit')?.value), tU=DB.state.units.find(u=>u.id===document.getElementById('mPtToUnit')?.value);
+          const fl=document.getElementById('mPtFromLedger'), tl=document.getElementById('mPtToLedger');
+          const names={charge:'کارتکس مالی جاری',current:'کارتکس تسهیم هزینه‌های جاری',capital:'کارتکس مالی غیرجاری',capitalCost:'کارتکس تسهیم هزینه‌های غیرجاری'};
+          const fromRole=document.getElementById('mPtFromParty')?.value==='tenant'?'مستأجر':'مالک';
+          const desc=document.getElementById('mPtDesc');
+          const kindEl=document.getElementById('mPtKind'), kind=(kindEl?.value==='auto'?(kindEl?.dataset.autoKind||'debt'):kindEl?.value)||'debt';
+          const toRole=document.getElementById('mPtToParty')?.value==='tenant'?'مستأجر':'مالک';
+          if(desc)desc.value=`بابت انتقال ${kind==='claim'?'طلب':'بدهی'} ${fromRole} مربوط به ${names[fl?.value]||'کارتکس'} واحد ${fU?.unitNumber||'؟'} به حساب ${toRole} مربوط به ${names[tl?.value]||'کارتکس'} واحد ${tU?.unitNumber||'؟'}`;
         },
 
         personTransferDetail(id) {
           const t=DB.state.personTransfers.find(x=>x.id===id); if(!t)return;
           const unitLabel=(uid,role,name)=>{const u=DB.state.units.find(x=>x.id===uid);return `${role==='tenant'?'مستأجر':'مالک'} ${name||'-'}، واحد ${u?.unitNumber||'-'}`;};
-          UI.openModal('مشاهده سند انتقال مانده',`<div class="form-grid"><div><strong>شماره سند:</strong> ${UI.esc(t.recordCode||'-')}</div><div><strong>تاریخ:</strong> ${Num.formatText(t.date)}</div><div><strong>نوع:</strong> ${t.transferKind==='claim'?'انتقال طلب':'انتقال بدهی'}</div><div><strong>مبلغ:</strong> ${Num.money(t.amount)}</div><div><strong>از:</strong> ${UI.esc(unitLabel(t.fromUnitId,t.fromPartyType,t.fromPersonName))}</div><div><strong>به:</strong> ${UI.esc(unitLabel(t.toUnitId,t.toPartyType,t.toPersonName))}</div><div style="grid-column:1/-1"><strong>شرح:</strong> ${UI.esc(t.desc||'-')}</div></div>`,`<button class="btn btn-danger" onclick="UI.closeModal();Actions.confirmDeleteRecord('personTransfers','${id}')">حذف سند</button><button class="btn btn-outline" onclick="UI.closeModal()">بستن</button>`);
+          UI.openModal('مشاهده سند انتقال مانده',`<div class="form-grid"><div><strong>شماره سند:</strong> ${UI.esc(t.recordCode||'-')}</div><div><strong>تاریخ:</strong> ${Num.formatText(t.date)}</div><div><strong>نوع:</strong> ${t.transferKind==='claim'?'انتقال طلب':'انتقال بدهی'}</div><div><strong>مبلغ:</strong> ${Num.money(t.amount)}</div><div><strong>کارتکس مبدأ:</strong> ${UI.esc(({charge:"مالی جاری",current:"تسهیم هزینه جاری",capital:"مالی غیرجاری",capitalCost:"تسهیم هزینه غیرجاری"})[t.fromLedgerId]||"-")}</div><div><strong>کارتکس مقصد:</strong> ${UI.esc(({charge:"مالی جاری",current:"تسهیم هزینه جاری",capital:"مالی غیرجاری",capitalCost:"تسهیم هزینه غیرجاری"})[t.toLedgerId]||"-")}</div><div><strong>از:</strong> ${UI.esc(unitLabel(t.fromUnitId,t.fromPartyType,t.fromPersonName))}</div><div><strong>به:</strong> ${UI.esc(unitLabel(t.toUnitId,t.toPartyType,t.toPersonName))}</div><div style="grid-column:1/-1"><strong>شرح:</strong> ${UI.esc(t.desc||'-')}</div><div style="grid-column:1/-1"><strong>ضمائم:</strong> ${Attachments.renderList(t.attachments||[])}</div></div>`,`<button class="btn btn-danger" onclick="UI.closeModal();Actions.confirmDeleteRecord('personTransfers','${id}')">حذف سند</button><button class="btn btn-outline" onclick="UI.closeModal()">بستن</button>`);
         },
 
         transferForm(id = null) {
@@ -10670,6 +10843,11 @@
               <div class="form-group" style="grid-column:1 / -1;">
                 <label>شرح انتقال</label>
                 <input type="text" id="mTrDesc" class="form-control" value="${UI.esc(t?.desc || 'انتقال وجه بین حساب‌های ساختمان')}" />
+              </div>
+              <div class="form-group" style="grid-column:1 / -1;">
+                <label>پیوست ضمائم</label>
+                <input type="file" id="mTrFiles" class="form-control" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" />
+                ${t?.attachments?.length ? Attachments.renderList(t.attachments) : ''}
               </div>
             </div>
           `, `
@@ -12293,6 +12471,40 @@
           DB.save();UI.closeModal();UI.renderCurrentPage();UI.toast('سند انتقال بدهی / طلب ثبت شد.');
         },
 
+        async savePersonTransfer() {
+          const b=DB.activeBuilding(); if(!b)return;
+          const fromUnitId=document.getElementById('mPtFromUnit')?.value||'', toUnitId=document.getElementById('mPtToUnit')?.value||'';
+          const fromPartyType=document.getElementById('mPtFromParty')?.value||'owner', toPartyType=document.getElementById('mPtToParty')?.value||'owner';
+          const fromLedgerId=document.getElementById('mPtFromLedger')?.value||'', toLedgerId=document.getElementById('mPtToLedger')?.value||'';
+          const date=Jalali.normalize(document.getElementById('mPtDate')?.value||''), amount=Num.toBaseRial(document.getElementById('mPtAmount')?.value||0);
+          const from=DB.state.units.find(u=>u.id===fromUnitId&&u.buildingId===b.id), to=DB.state.units.find(u=>u.id===toUnitId&&u.buildingId===b.id);
+          const fromPersonId=fromPartyType==='tenant'?from?.tenantId:from?.ownerId, toPersonId=toPartyType==='tenant'?to?.tenantId:to?.ownerId;
+          if(!from||!to||!fromPersonId||!toPersonId)return UI.toast('واحد و شخص مبدأ و مقصد باید معتبر و متعلق به همین ساختمان باشند.','error');
+          if(fromPersonId===toPersonId)return UI.toast('شخص مبدأ و مقصد نمی‌توانند یکسان باشند.','error');
+          const fromData=Modals._personTransferLedger(fromUnitId,fromLedgerId), toData=Modals._personTransferLedger(toUnitId,toLedgerId);
+          const normalized=fromData.normalized, autoKind=normalized>=0?'debt':'claim', available=Math.abs(normalized);
+          const kindChoice=document.getElementById('mPtKind')?.value||'auto';
+          const suggested=Number(document.getElementById('mPtBalance')?.value?.replace(/[^0-9.-]/g,'')||0);
+          const amountWasChanged=Math.abs(amount-available)>1;
+          if(amountWasChanged&&kindChoice==='auto')return UI.toast('با تغییر مبلغ انتقال، نوع انتقال را به‌صورت بدهی یا طلب مشخص کنید.','error');
+          const transferKind=kindChoice==='auto'?autoKind:kindChoice;
+          if(!date||amount<=0)return UI.toast('تاریخ و مبلغ مثبت الزامی است.','error');
+          if(!fromLedgerId||!toLedgerId)return UI.toast('انتخاب کارتکس مبدأ و مقصد الزامی است.','error');
+          if(available<=0)return UI.toast('کارتکس مبدأ مانده قابل انتقال ندارد.','error');
+          if(amount>available)return UI.toast('مبلغ انتقال نمی‌تواند از مانده کارتکس مبدأ بیشتر باشد.','error');
+          const newAtts=await Attachments.readFilesFromInput('mPtFiles');
+          const fromNames={charge:'کارتکس مالی جاری',current:'کارتکس تسهیم هزینه‌های جاری',capital:'کارتکس مالی غیرجاری',capitalCost:'کارتکس تسهیم هزینه‌های غیرجاری'};
+          const fromRole=fromPartyType==='tenant'?'مستأجر':'مالک';
+          const toRole=toPartyType==='tenant'?'مستأجر':'مالک';
+          const desc=`بابت انتقال ${transferKind==='claim'?'طلب':'بدهی'} ${fromRole} مربوط به ${fromNames[fromLedgerId]} واحد ${from.unitNumber} به حساب ${toRole} مربوط به ${fromNames[toLedgerId]} واحد ${to.unitNumber}`;
+          const id=DB.uid('ptr'), doc={id,recordCode:AuditEngine.nextCode('personTransfers'),buildingId:b.id,fromUnitId,toUnitId,fromPartyType,toPartyType,fromPersonId,toPersonId,
+            fromPersonName:DB.state.persons.find(p=>p.id===fromPersonId)?.fullName||'',toPersonName:DB.state.persons.find(p=>p.id===toPersonId)?.fullName||'',
+            transferKind,date,amount,desc,fromLedgerId,toLedgerId,attachments:newAtts||[]};
+          DB.state.personTransfers.push(doc);
+          AuditEngine.log('ثبت','personTransfers',doc,`ثبت ${transferKind==='claim'?'انتقال طلب':'انتقال بدهی'} بین اشخاص`,[]);
+          DB.save();UI.closeModal();UI.renderCurrentPage();UI.toast('سند انتقال بدهی / طلب ثبت شد.');
+        },
+
         async saveBulkExpenseSettlement(id = '') {
           const b=DB.activeBuilding();if(!b)return;
           const existing=id?DB.state.payments.find(p=>p.id===id&&p.expensePaymentType==='bulk_settlement'):null;
@@ -12361,7 +12573,7 @@
           DB.save();UI.closeModal();UI.renderCurrentPage();UI.toast('پرداخت فاکتور ثبت شد و مانده پیمانکار به‌روزرسانی گردید.');
         },
 
-        saveTransfer(id) {
+        async saveTransfer(id) {
           const b = DB.activeBuilding();
           if (!b) return;
           const fromAccountId = document.getElementById('mTrFrom')?.value || '';
@@ -12369,13 +12581,14 @@
           const date = Jalali.normalize(document.getElementById('mTrDate')?.value || '');
           const amount = Num.toBaseRial(document.getElementById('mTrAmt')?.value || 0);
           const desc = document.getElementById('mTrDesc')?.value.trim() || '';
+          const addedAttachments = await Attachments.readFilesFromInput('mTrFiles');
 
           if (!fromAccountId || !toAccountId || fromAccountId === toAccountId) {
             return UI.toast('حساب مبدأ و مقصد باید متفاوت باشند.', 'error');
           }
           if (!date || amount <= 0) return UI.toast('تاریخ و مبلغ معتبر الزامی است.', 'error');
 
-          const data = { buildingId: b.id, fromAccountId, toAccountId, date, amount, desc };
+          const data = { buildingId: b.id, fromAccountId, toAccountId, date, amount, desc, attachments: [...(id ? (DB.state.transfers.find(x=>x.id===id)?.attachments||[]) : []), ...(addedAttachments||[])] };
           if (id) {
             const idx = DB.state.transfers.findIndex(x => x.id === id);
             if (idx !== -1) {
@@ -12693,42 +12906,53 @@
           } catch (_) {}
         },
 
-        createBackup() {
+        async createBackup() {
           const today = Jalali.todayStr().replace(/\//g, '-');
           const time = Jalali.nowTimeStr().replace(/:/g, '-');
-          const fileName = `MODIRA_Backup_${today}_${time}.json`;
-
-          const payloadObj = {
-            app: 'MODIRA_BUILDING_MANAGER',
-            exportedAt: `${Jalali.todayStr()} ${Jalali.nowTimeStr()}`,
-            state: DB.state
-          };
+          const fileName = `MODIRA_Backup_${today}_${time}.zip`;
+          const payloadObj = { app: 'MODIRA_BUILDING_MANAGER', exportedAt: `${Jalali.todayStr()} ${Jalali.nowTimeStr()}`, state: DB.state };
           const jsonText = JSON.stringify(payloadObj, null, 2);
-
+          const zipBlob = await this.makeZip('modira-backup.json', new TextEncoder().encode(jsonText));
           const arr = this.listBackups();
-          arr.unshift({
-            id: DB.uid('bk'),
-            fileName,
-            date: Jalali.todayStr(),
-            time: Jalali.nowTimeStr(),
-            buildingsCount: DB.state.buildings.length,
-            data: payloadObj
-          });
+          arr.unshift({ id: DB.uid('bk'), fileName, date: Jalali.todayStr(), time: Jalali.nowTimeStr(), buildingsCount: DB.state.buildings.length, data: payloadObj });
           if (arr.length > 15) arr.length = 15;
           this.saveBackupList(arr);
-
-          const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = fileName;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
-
+          const url = URL.createObjectURL(zipBlob);
+          const a = document.createElement('a'); a.href = url; a.download = fileName;
+          document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
           if (UI.currentPage === 'set_backup') UI.renderCurrentPage();
-          UI.toast(`فایل پشتیبان «${fileName}» ایجاد و ذخیره شد.`);
+          UI.toast(`فایل پشتیبان فشرده «${fileName}» ایجاد و دانلود شد.`);
+        },
+
+        async makeZip(name, bytes) {
+          const enc = new TextEncoder(); const nameBytes = enc.encode(name);
+          const crcTable = this._crcTable || (this._crcTable = Array.from({length:256}, (_,n)=>{let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);return c>>>0;}));
+          let crc=0xFFFFFFFF; for(const b of bytes) crc=crcTable[(crc^b)&255]^(crc>>>8); crc=(crc^0xFFFFFFFF)>>>0;
+          const u16=(v)=>[v&255,(v>>>8)&255], u32=(v)=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+          const local=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(bytes.length),...u32(bytes.length),...u16(nameBytes.length),...u16(0),...nameBytes,...bytes]);
+          const central=new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(bytes.length),...u32(bytes.length),...u16(nameBytes.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(0),...nameBytes]);
+          const end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(1),...u16(1),...u32(central.length),...u32(local.length),...u16(0)]);
+          return new Blob([local,central,end],{type:'application/zip'});
+        },
+
+        async unzipJson(file) {
+          const bytes=new Uint8Array(await file.arrayBuffer()); const dv=new DataView(bytes.buffer);
+          let eocd=-1; for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65558);i--) if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}
+          if(eocd<0) throw new Error('ZIP نامعتبر است');
+          const count=dv.getUint16(eocd+10,true); let pos=dv.getUint32(eocd+16,true);
+          for(let n=0;n<count;n++){
+            if(dv.getUint32(pos,true)!==0x02014b50) throw new Error('ساختار ZIP نامعتبر است');
+            const method=dv.getUint16(pos+10,true), csize=dv.getUint32(pos+20,true), nlen=dv.getUint16(pos+28,true), elen=dv.getUint16(pos+30,true), clen=dv.getUint16(pos+32,true), lo=dv.getUint32(pos+42,true);
+            const name=new TextDecoder().decode(bytes.slice(pos+46,pos+46+nlen));
+            if(name.toLowerCase().endsWith('.json')){
+              const ln=dv.getUint16(lo+26,true), le=dv.getUint16(lo+28,true), off=lo+30+ln+le; let data=bytes.slice(off,off+csize);
+              if(method===8){ if(typeof DecompressionStream==='undefined') throw new Error('مرورگر از بازکردن این ZIP پشتیبانی نمی‌کند'); const ds=new DecompressionStream('deflate-raw'); data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer()); }
+              else if(method!==0) throw new Error('روش فشرده‌سازی ZIP پشتیبانی نمی‌شود');
+              return JSON.parse(new TextDecoder('utf-8').decode(data));
+            }
+            pos+=46+nlen+elen+clen;
+          }
+          throw new Error('فایل JSON داخل ZIP پیدا نشد');
         },
 
         restoreFromFolder(bkId) {
@@ -12737,22 +12961,12 @@
           this.confirmAndApplyRestore(bk.data, bk.fileName);
         },
 
-        restoreFromInputFile() {
+        async restoreFromInputFile() {
           const inp = document.getElementById('restoreJsonFile');
-          if (!inp || !inp.files || inp.files.length === 0) {
-            return UI.toast('لطفاً ابتدا یک فایل پشتیبان JSON انتخاب کنید.', 'error');
-          }
-          const file = inp.files[0];
-          const reader = new FileReader();
-          reader.onload = () => {
-            try {
-              const parsed = JSON.parse(reader.result);
-              this.confirmAndApplyRestore(parsed, file.name);
-            } catch (_) {
-              UI.toast('ساختار فایل JSON انتخاب‌شده معتبر نیست.', 'error');
-            }
-          };
-          reader.readAsText(file, 'utf-8');
+          if (!inp || !inp.files || inp.files.length === 0) return UI.toast('لطفاً ابتدا فایل ZIP پشتیبان را انتخاب کنید.', 'error');
+          const file=inp.files[0];
+          try { const parsed=await this.unzipJson(file); this.confirmAndApplyRestore(parsed,file.name); }
+          catch (e) { UI.toast(e?.message || 'فایل ZIP انتخاب‌شده معتبر نیست.', 'error'); }
         },
 
         confirmAndApplyRestore(parsedObj, sourceName) {
@@ -13738,6 +13952,30 @@
         await DB.load();
         UI.applyTheme();
         UI.renderSidebar();
+        const mainHost = document.getElementById('mainContent');
+        if (mainHost && !window.__modiraV45ToolbarObserver) {
+          const moveToolbarActions = () => {
+            const controls = mainHost.querySelector('.page-window-controls');
+            if (!controls) return;
+            // خود دکمه اصلی را جابه‌جا می‌کنیم (clone نمی‌سازیم) تا در محل قبلی باقی نماند.
+            // دکمه‌های داخل بخش فیلتر/بازه‌ها و ردیف‌های جدول جزو اکشن‌های سربرگ نیستند.
+            const candidates = mainHost.querySelectorAll('.toolbar-bar button.btn, .expense-coding-toolbar-actions button.btn');
+            candidates.forEach(btn => {
+              if (controls.contains(btn)) return;
+              if (btn.closest('.toolbar-filters, .journal-date-range, .date-range-bar, .journal-amount-range, .expense-coding-search, .table-wrap')) return;
+              if (btn.closest('.toolbar-bar') === null) return;
+              btn.classList.add('modira-v45-header-action');
+              controls.insertBefore(btn, controls.querySelector('.win-ctrl-btn') || null);
+            });
+            // نوار خالیِ باقی‌مانده پس از انتقال اکشن‌ها حذف شود.
+            mainHost.querySelectorAll('.toolbar-bar').forEach(bar => {
+              const hasContent = bar.querySelector('input, select, .toolbar-filters, .journal-date-range, .journal-amount-range, .expense-coding-toolbar, button:not(.modira-v45-header-action)');
+              if (!hasContent && !bar.textContent.trim()) bar.remove();
+            });
+          };
+          window.__modiraV45ToolbarObserver = new MutationObserver(() => requestAnimationFrame(moveToolbarActions));
+          window.__modiraV45ToolbarObserver.observe(mainHost, { childList: true, subtree: true });
+        }
         UI.renderCurrentPage();
         const menuTab = document.getElementById('sidebarToggleTab');
         if (menuTab) menuTab.style.display = '';
@@ -13757,6 +13995,45 @@
         }
       });
     })();
+  
   </script>
+
+<script>
+(function(){
+  const fa=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const faNum=n=>new Intl.NumberFormat('fa-IR').format(n);
+  const parts=d=>{const p=new Intl.DateTimeFormat('en-u-ca-persian',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(d);return {y:+p.find(x=>x.type==='year').value,m:+p.find(x=>x.type==='month').value,d:+p.find(x=>x.type==='day').value};};
+  function updateClock(){const el=document.getElementById('topbarDateBtn');if(!el)return;const d=new Date();const pp=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).formatToParts(d);const val=t=>pp.find(x=>x.type===t)?.value||'';el.textContent=`امروز ${val('weekday')} ، ${val('day')} ${val('month')} ماه ${val('year')} - ساعت ${[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>faNum(String(x).padStart(2,'0'))).join(':')}`;}
+  const holidays={1:{1:'عید فطر و نوروز',2:'تعطیل عید فطر و نوروز',3:'نوروز',4:'نوروز',12:'روز جمهوری اسلامی',13:'روز طبیعت',25:'شهادت امام جعفر صادق'},3:{6:'عید قربان',14:'عید غدیر و رحلت امام خمینی',15:'قیام ۱۵ خرداد'},4:{3:'تاسوعای حسینی',4:'عاشورای حسینی'},5:{13:'اربعین حسینی',21:'رحلت پیامبر و شهادت امام حسن',22:'شهادت امام رضا',30:'شهادت امام حسن عسکری'},6:{8:'میلاد پیامبر و امام جعفر صادق'},8:{22:'شهادت حضرت فاطمه زهرا'},10:{2:'ولادت امام علی و روز پدر',16:'مبعث رسول اکرم'},11:{4:'ولادت حضرت قائم (عج)',22:'پیروزی انقلاب اسلامی'},12:{9:'شهادت حضرت علی',19:'عید سعید فطر',20:'تعطیل عید فطر',29:'ملی شدن صنعت نفت'}};
+  function renderCalendar(pop,anchor){
+    const view=new Date(anchor), today=new Date(), vp=parts(view), monthKey=vp.y+'/'+vp.m;
+    let first=new Date(view);while(parts(first).d!==1)first.setDate(first.getDate()-1);
+    const start=new Date(first);start.setDate(first.getDate()-((first.getDay()+1)%7));
+    const names=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
+    const monthTitle=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{month:'long',year:'numeric'}).format(view);
+    let cells='';for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const q=parts(d), same=d.toDateString()===today.toDateString(), inMonth=q.y+'/'+q.m===monthKey, friday=d.getDay()===5, holidayName=holidays[q.m]?.[q.d]||'', holiday=friday||!!holidayName;cells+=`<button type="button" class="mc-day ${same?'today':''} ${holiday?'holiday':''} ${!inMonth?'other-month':''}" title="${holiday?(holidayName||'تعطیل هفتگی'):''}">${faNum(q.d)}</button>`;}
+    pop.innerHTML=`<div class="mc-head"><strong>تقویم شمسی</strong><button type="button" class="mc-close" aria-label="بستن" title="بستن" data-close>×</button></div><div class="mc-nav"><button type="button" data-prev aria-label="ماه قبل">‹</button><strong>${monthTitle}</strong><button type="button" data-next aria-label="ماه بعد">›</button></div><div class="modira-calendar-grid">${names.map(x=>`<b>${x.slice(0,1)}</b>`).join('')}${cells}</div><div class="mc-legend"><span><i class="holiday-dot"></i> تعطیل</span><span><i class="today-dot"></i> امروز</span></div>`;
+    pop.querySelector('[data-close]').onclick=()=>pop.remove();
+    pop.querySelector('[data-prev]').onclick=()=>{const d=new Date(view);d.setDate(1);d.setMonth(d.getMonth()-1);renderCalendar(pop,d);};
+    pop.querySelector('[data-next]').onclick=()=>{const d=new Date(view);d.setDate(1);d.setMonth(d.getMonth()+1);renderCalendar(pop,d);};
+  }
+  window.ModiraCalendar={toggle(){const old=document.getElementById('modiraCalendar');if(old){old.remove();return;}const btn=document.getElementById('topbarDateBtn');const pop=document.createElement('div');pop.id='modiraCalendar';pop.className='modira-calendar-pop';document.body.appendChild(pop);const r=btn?.getBoundingClientRect();const w=Math.min(340,window.innerWidth-20);pop.style.width=w+'px';pop.style.top=Math.max(8,(r?r.bottom+7:70))+'px';pop.style.right=Math.max(10,window.innerWidth-(r?r.right:window.innerWidth-18))+'px';pop.style.left='auto';renderCalendar(pop,new Date());},close(){document.getElementById('modiraCalendar')?.remove();}};
+  document.addEventListener('pointerdown',e=>{const p=document.getElementById('modiraCalendar'),b=document.getElementById('topbarDateBtn');if(p&&!p.contains(e.target)&&!b?.contains(e.target))p.remove();},true);
+  window.ModiraCalc={toggle(){let old=document.getElementById('modiraCalc');if(old){old.remove();return;}const p=document.createElement('div');p.id='modiraCalc';p.className='modira-calc';p.innerHTML=`<div class="modira-calc-head" id="modiraCalcDrag"><strong>ماشین حساب</strong><button type="button" aria-label="بستن" title="بستن" id="mcClose">×</button></div><div class="mc-subtitle">Standard</div><input id="modiraCalcDisplay" readonly value="0" aria-label="نمایشگر ماشین حساب"><div class="modira-calc-grid">${['MC','MR','M+','M−','%','CE','C','⌫','1/x','x²','√','÷','7','8','9','×','4','5','6','−','1','2','3','+','±','0','.','='].map(k=>`<button type="button" data-k="${k}" class="${k==='='?'mc-equal':''}">${k}</button>`).join('')}</div>`;document.body.appendChild(p);
+    let current='0',stored=null,op=null,reset=false,lastOp=null,lastVal=null,memory=0;const display=p.querySelector('input');
+    const show=()=>display.value=current;const num=()=>Number(current.replace(/,/g,''));const fmt=n=>{if(!Number.isFinite(n))return 'خطا';return String(Number(n.toPrecision(12)));};
+    function digit(k){if(reset||current==='0'||current==='خطا'){current=k==='.'?'0.':k;reset=false;}else if(k==='.'&&!current.includes('.'))current+='.';else if(k!=='.')current+=k;show();}
+    function calculate(a,b,o){return o==='+'?a+b:o==='−'?a-b:o==='×'?a*b:o==='÷'?a/b:a;}
+    function equal(){if(op!==null&&stored!==null){const b=num(),v=calculate(stored,b,op);current=fmt(v);lastOp=op;lastVal=b;stored=null;op=null;reset=true;show();}else if(lastOp){current=fmt(calculate(num(),lastVal,lastOp));reset=true;show();}}
+    function press(k){if(/^\d$/.test(k)||k==='.')return digit(k);if(k==='MC'){memory=0;return;}if(k==='MR'){current=fmt(memory);show();reset=true;return;}if(k==='M+'){memory+=num();return;}if(k==='M−'){memory-=num();return;}if(k==='C'||k==='CE'){current='0';if(k==='C'){stored=null;op=null;lastOp=null;}reset=false;show();return;}if(k==='⌫'){current=current.length>1?current.slice(0,-1):'0';show();return;}if(k==='±'){current=fmt(-num());show();return;}if(k==='%'){current=fmt(num()/100);show();return;}if(k==='1/x'||k==='x²'||k==='√'){const n=num();current=fmt(k==='1/x'?1/n:k==='x²'?n*n:Math.sqrt(n));show();reset=true;return;}if(k==='=')return equal();if(['+','−','×','÷'].includes(k)){if(op&&stored!==null){const v=calculate(stored,num(),op);current=fmt(v);show();}stored=num();op=k;reset=true;}}
+    p.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>press(b.dataset.k)));p.querySelector('#mcClose').onclick=()=>p.remove();
+    const keyHandler=e=>{if(!document.getElementById('modiraCalc')){document.removeEventListener('keydown',keyHandler);return;}if(e.ctrlKey||e.metaKey||e.altKey)return;let k=e.key;if(/^\d$/.test(k)||k==='.') {e.preventDefault();press(k);}else if(k==='+'||k==='-'||k==='*'||k==='/'){e.preventDefault();press(k==='-'?'−':k==='*'?'×':k==='/'?'÷':k);}else if(k==='Enter'||k==='='){e.preventDefault();press('=');}else if(k==='Backspace'){e.preventDefault();press('⌫');}else if(k==='Escape'){p.remove();document.removeEventListener('keydown',keyHandler);}else if(k==='%'){e.preventDefault();press('%');}};
+    document.addEventListener('keydown',keyHandler);
+    const h=p.querySelector('#modiraCalcDrag');let ox=0,oy=0,moving=false;h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;moving=true;ox=e.clientX-p.offsetLeft;oy=e.clientY-p.offsetTop;h.setPointerCapture(e.pointerId);});h.addEventListener('pointermove',e=>{if(moving){p.style.left=(e.clientX-ox)+'px';p.style.top=(e.clientY-oy)+'px';}});h.addEventListener('pointerup',()=>moving=false);
+  }};
+  updateClock();setInterval(updateClock,1000);
+})();
+</script>
+
 </body>
 </html>

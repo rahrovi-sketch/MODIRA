@@ -1,4 +1,4 @@
-const CACHE_NAME = 'modira-pwa-cache-v32-charge-collection-chart-cssfix';
+const CACHE_NAME = 'modira-pwa-cache-v47-charge-filters-print-layout';
 
 const LOCAL_ASSETS = [
   './',
