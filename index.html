@@ -1882,9 +1882,13 @@
     .dash-expansion-toggle { display:flex; align-items:center; justify-content:center; width:100%; min-height:34px; flex:0 0 34px; margin-top:auto; border:0; border-top:1px solid var(--border-color); background:transparent; color:var(--text-secondary); cursor:pointer; }
     .dash-expansion-toggle svg { width:18px; height:18px; }
     .dashboard-expense-analysis-card + .dashboard-cashflow-card { margin-top:0; }
-    .dash-two-col:has(> .dashboard-expense-analysis-card) { display:flex; flex-direction:column; align-items:stretch; gap:16px; }
-    .dash-two-col:has(> .dashboard-expense-analysis-card) > .dashboard-expense-analysis-card,
-    .dash-two-col:has(> .dashboard-expense-analysis-card) > .dashboard-cashflow-card { width:100%; min-width:0; }
+    /* ترتیب قطعی کارت‌های داشبورد در دسکتاپ و موبایل: نمودار، سپس تحلیل هزینه */
+    .dash-two-col:has(> .dashboard-expense-analysis-card) { display:flex !important; flex-direction:column !important; align-items:stretch; gap:16px; }
+    .dash-two-col:has(> .dashboard-expense-analysis-card) > .dashboard-cashflow-card { order:1 !important; width:100%; min-width:0; }
+    .dash-two-col:has(> .dashboard-expense-analysis-card) > .dashboard-expense-analysis-card { order:2 !important; width:100%; min-width:0; }
+    .dash-financial-order-v55 { display:flex !important; flex-direction:column !important; align-items:stretch; gap:16px; }
+    .dash-financial-order-v55 > .dashboard-cashflow-card { order:1 !important; }
+    .dash-financial-order-v55 > .dashboard-expense-analysis-card { order:2 !important; }
     .dashboard-cashflow-card { display:flex; flex-direction:column; overflow:hidden; }
     .dashboard-cashflow-card #dashCashflowChart { flex:1 1 auto; min-height:0; overflow:auto; }
     @media(max-width:768px) { .dashboard-expense-analysis-card, .dashboard-cashflow-card { min-height:390px; height:390px; } .dashboard-expense-analysis-card.is-collapsed .dash-exp-groups { max-height:190px; } }
@@ -4647,7 +4651,7 @@
                 </div>
               </div>
 
-              <div class="dash-two-col">
+              <div class="dash-two-col dash-financial-order-v55">
                 <div class="card dashboard-cashflow-card">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
                     <h3 style="font-size:15px;font-weight:800;">نمودار ستونی گردش مالی ساختمان</h3>
@@ -14235,47 +14239,26 @@
         // فقط انتخاب صریح کاربر از طریق دکمه «بارگذاری داده‌های نمونه» مجاز است.
 
         if ('serviceWorker' in navigator) {
-          // MODIRA safe update flow: refresh app files on launch; never clear user data.
-          // Do not clear localStorage, IndexedDB, databases, or user records here.
-          const MODIRA_SW_VERSION_KEY = 'modira-pwa-active-worker-version';
+          // On every launch check the worker script bypassing the HTTP cache.
+          // CacheStorage is managed by the worker; user data in localStorage/IndexedDB is never cleared.
           let modiraReloadQueued = false;
-
-          navigator.serviceWorker.addEventListener('message', (event) => {
-            const message = event.data;
-            if (!message || message.type !== 'MODIRA_SW_VERSION' || !message.version) return;
-
-            const incomingVersion = String(message.version);
-            try {
-              const previousVersion = localStorage.getItem(MODIRA_SW_VERSION_KEY);
-              if (!previousVersion) {
-                // First installation: record the version without an unnecessary reload.
-                localStorage.setItem(MODIRA_SW_VERSION_KEY, incomingVersion);
-                return;
-              }
-              if (previousVersion !== incomingVersion) {
-                // This key stores only the worker version; application records remain untouched.
-                localStorage.setItem(MODIRA_SW_VERSION_KEY, incomingVersion);
-                if (!modiraReloadQueued) {
-                  modiraReloadQueued = true;
-                  window.location.reload();
-                }
-              }
-            } catch (_) {
-              // If storage is unavailable, keep the current page usable; no user data is cleared.
-            }
+          const reloadOnce = () => {
+            if (modiraReloadQueued) return;
+            modiraReloadQueued = true;
+            window.location.reload();
+          };
+          navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (window.__modiraHadController) reloadOnce();
+            window.__modiraHadController = true;
           });
+          if (navigator.serviceWorker.controller) window.__modiraHadController = true;
 
           navigator.serviceWorker.register('./service_worker.js', { updateViaCache: 'none' })
-            .then((registration) => {
-              // Ask the browser to check the worker script on every app launch.
-              registration.update().catch(() => {});
-              const activeWorker = registration.active || navigator.serviceWorker.controller;
-              if (activeWorker) activeWorker.postMessage({ type: 'MODIRA_GET_VERSION' });
-              navigator.serviceWorker.ready.then((readyRegistration) => {
-                if (readyRegistration.active) {
-                  readyRegistration.active.postMessage({ type: 'MODIRA_GET_VERSION' });
-                }
-              }).catch(() => {});
+            .then(async (registration) => {
+              try { await registration.update(); } catch (_) {}
+              if (registration.waiting) registration.waiting.postMessage({ type: 'MODIRA_ACTIVATE_UPDATE' });
+              const active = registration.active || navigator.serviceWorker.controller;
+              if (active) active.postMessage({ type: 'MODIRA_GET_VERSION' });
             })
             .catch(() => {});
         }
