@@ -3,7 +3,7 @@
  * localStorage, IndexedDB and application records are never cleared or reset.
  */
 const CACHE_PREFIX = 'modira-pwa-';
-const CACHE_NAME = `${CACHE_PREFIX}v52-dashboard-ledger-sample-refresh`;
+const CACHE_NAME = `${CACHE_PREFIX}v53-user-opt-in-samples-safe-update`;
 const APP_ROOT = new URL('./', self.registration.scope);
 const INDEX_URL = new URL('index.html', APP_ROOT).href;
 
@@ -32,10 +32,8 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    const names = await caches.keys();
-    await Promise.all(names
-      .filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME)
-      .map((name) => caches.delete(name)));
+    // Cacheهای نسخه‌های قبلی مدیرا در زمان فعال‌سازی حذف نمی‌شوند؛
+    // نسخه جاری فقط از CACHE_NAME استفاده می‌کند و نسخه‌های قبلی برای بازگشت امن/آفلاین باقی می‌مانند.
     await self.clients.claim();
     const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const client of clients) {
