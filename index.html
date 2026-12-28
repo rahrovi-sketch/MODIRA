@@ -1868,20 +1868,21 @@
     .charge-stat-collected { background:#70a943;border-color:rgba(0,0,0,.12); }
     .charge-stat-uncollected { background:#e60000;border-color:rgba(0,0,0,.12); }
     @media (max-width:650px) { .charge-status-card { height:164px;min-height:164px; } .charge-donut-layout { grid-template-columns:34% 66%;height:100%;max-height:164px; } .charge-donut-left { min-height:0;border-right:1px solid var(--border-color);border-bottom:0;padding:5px; } .charge-donut-3d { width:clamp(76px,24vw,100px);height:clamp(76px,24vw,100px); } .charge-stat { min-height:0;padding:5px 7px; } }
-    /* کارت تحلیل هزینه: در حالت بسته هم‌اندازه نمودار؛ در حالت باز تمام گزارش داخل همان کارت رشد می‌کند. */
+    /* کارت تحلیل هزینه: حالت بسته هم‌ارتفاع نمودار؛ حالت باز با تمام محتوای داخلی رشد می‌کند. */
     .dashboard-expense-analysis-card, .dashboard-cashflow-card { box-sizing:border-box; min-height:390px; height:390px; }
-    .dashboard-expense-analysis-card { display:flex; flex-direction:column; overflow:hidden; }
-    .dashboard-expense-analysis-card #dashExpenseBreakdown { display:flex; flex:1 1 auto; flex-direction:column; min-height:0; overflow:hidden; }
-    .dashboard-expense-analysis-card .dash-exp-groups { flex:1 1 auto; min-height:0; overflow:hidden; }
-    .dashboard-expense-analysis-card.is-collapsed .dash-exp-groups { max-height:190px; overflow:hidden; }
-    .dashboard-expense-analysis-card.is-expanded { height:auto; min-height:390px; max-height:none; overflow:visible; align-self:stretch; }
-    .dashboard-expense-analysis-card.is-expanded #dashExpenseBreakdown { display:flex; flex:1 1 auto; flex-direction:column; min-height:0; height:auto; max-height:none; overflow:visible; padding-inline:2px; }
-    .dashboard-expense-analysis-card.is-expanded .dash-exp-groups { max-height:none; overflow:visible; }
+    .dashboard-expense-analysis-card { display:flex; flex-direction:column; min-width:0; overflow:hidden; align-self:start; }
+    .dashboard-expense-analysis-card.is-collapsed { height:390px; min-height:390px; max-height:390px; }
+    .dashboard-expense-analysis-card #dashExpenseBreakdown { display:flex; flex:1 1 auto; flex-direction:column; min-height:0; min-width:0; overflow:hidden; }
+    .dashboard-expense-analysis-card .dash-exp-groups { flex:0 0 auto; min-height:0; min-width:0; overflow:visible; }
+    .dashboard-expense-analysis-card.is-collapsed .dash-exp-groups { flex:1 1 auto; max-height:180px; overflow:hidden; }
+    .dashboard-expense-analysis-card.is-expanded { height:auto; min-height:390px; max-height:none; overflow:visible; align-self:start; }
+    .dashboard-expense-analysis-card.is-expanded #dashExpenseBreakdown { flex:0 0 auto; height:auto; max-height:none; overflow:visible; padding-inline:2px; }
+    .dashboard-expense-analysis-card.is-expanded .dash-exp-groups { flex:0 0 auto; max-height:none; overflow:visible; }
     .dash-exp-total { border-top:1px solid var(--border-color); padding-top:8px; margin-top:8px; display:flex; justify-content:space-between; gap:10px; font-size:12.5px; font-weight:800; flex:0 0 auto; }
     .dash-expansion-toggle { display:flex; align-items:center; justify-content:center; width:100%; min-height:34px; flex:0 0 34px; margin-top:auto; border:0; border-top:1px solid var(--border-color); background:transparent; color:var(--text-secondary); cursor:pointer; }
     .dash-expansion-toggle svg { width:18px; height:18px; }
     .dashboard-expense-analysis-card + .dashboard-cashflow-card { margin-top:0; }
-    /* ترتیب قطعی کارت‌های داشبورد در دسکتاپ و موبایل: نمودار، سپس تحلیل هزینه */
+    /* ترتیب قطعی کارت‌ها در دسکتاپ و موبایل: نمودار گردش مالی، سپس تحلیل هزینه */
     .dash-two-col:has(> .dashboard-expense-analysis-card) { display:flex !important; flex-direction:column !important; align-items:stretch; gap:16px; }
     .dash-two-col:has(> .dashboard-expense-analysis-card) > .dashboard-cashflow-card { order:1 !important; width:100%; min-width:0; }
     .dash-two-col:has(> .dashboard-expense-analysis-card) > .dashboard-expense-analysis-card { order:2 !important; width:100%; min-width:0; }
@@ -1890,7 +1891,12 @@
     .dash-financial-order-v55 > .dashboard-expense-analysis-card { order:2 !important; }
     .dashboard-cashflow-card { display:flex; flex-direction:column; overflow:hidden; }
     .dashboard-cashflow-card #dashCashflowChart { flex:1 1 auto; min-height:0; overflow:auto; }
-    @media(max-width:768px) { .dashboard-expense-analysis-card, .dashboard-cashflow-card { min-height:390px; height:390px; } .dashboard-expense-analysis-card.is-expanded { height:auto; min-height:390px; } .dashboard-expense-analysis-card.is-collapsed .dash-exp-groups { max-height:150px; } }
+    @media(max-width:768px) {
+      .dashboard-expense-analysis-card, .dashboard-cashflow-card { min-height:390px; height:390px; }
+      .dashboard-expense-analysis-card.is-collapsed { height:390px; min-height:390px; max-height:390px; }
+      .dashboard-expense-analysis-card.is-expanded { height:auto; min-height:390px; max-height:none; }
+      .dashboard-expense-analysis-card.is-collapsed .dash-exp-groups { max-height:150px; }
+    }
     .dash-exp-group { margin:0 0 12px;padding:7px 0;border-bottom:1px solid var(--border-color); }
     .dash-exp-chart-row { display:grid;grid-template-columns:minmax(145px,30%) minmax(80px,1fr) auto;align-items:center;gap:10px;direction:rtl; }
     .dash-exp-group-row { min-width:0;width:100%;display:flex;align-items:center;gap:7px;text-align:right;border:0;background:transparent;color:var(--text);padding:3px 2px;cursor:pointer;font:inherit;font-size:12.5px; }
@@ -4753,7 +4759,7 @@
           if (exps.length === 0 || total <= 0) {
             const expenseCard = cont.closest('.dashboard-expense-analysis-card');
             const isExpanded = !!this._dashExpenseListExpanded?.[buildingId];
-            if (expenseCard) expenseCard.classList.toggle('is-expanded', isExpanded);
+            if (expenseCard) { expenseCard.classList.toggle('is-expanded', isExpanded); expenseCard.classList.toggle('is-collapsed', !isExpanded); }
             this._lastDashExpState = { buildingId, period, fromD, toD, total: 0, items: [] };
             cont.innerHTML = `<div class="dash-exp-groups"><p style="color:var(--text-muted);padding:16px 0;">در بازه زمانی انتخاب‌شده هزینه‌ای برای نمایش وجود ندارد.</p></div>
               <div class="dash-exp-total"><span>جمع کل هزینه‌های بازه:</span><span style="color:var(--danger);">${Num.money(0)}</span></div>
@@ -4827,7 +4833,7 @@
           });
           this._lastDashExpState.items = allPrintItems;
           const hasMoreGroups = sorted.length > 0;
-          if (expenseCard) expenseCard.classList.toggle('is-expanded', isExpanded);
+          if (expenseCard) { expenseCard.classList.toggle('is-expanded', isExpanded); expenseCard.classList.toggle('is-collapsed', !isExpanded); }
           cont.innerHTML = `<div class="dash-exp-groups">${rows}</div>
             <div class="dash-exp-total">
               <span>جمع کل هزینه‌های بازه:</span>
@@ -13214,6 +13220,10 @@
         // در هر اجرای برنامه فقط رکوردهای صریحاً علامت‌گذاری‌شده به‌عنوان نمونه حذف می‌شوند.
         // رکوردهای واقعی کاربر حتی اگر در ساختمانی ایجاد شده باشند که ابتدا نمونه بوده، حفظ می‌شوند.
         async removeSampleDataForLaunch() {
+          // فقط یک‌بار هنگام ورود به این مرحله، نمونه‌های به‌جامانده از نسخه‌های قبلی پاک می‌شوند.
+          // نمونه‌هایی که کاربر بعداً در همین نسخه آگاهانه بارگذاری کند، در اجرای بعدی باقی می‌مانند.
+          const cleanupMarker = 'MODIRA_LEGACY_SAMPLE_CLEANUP_2026_12';
+          if (DB.state.sampleCleanupVersion === cleanupMarker) return;
           const collections = [
             'units', 'persons', 'accounts', 'charges', 'discounts', 'autoChargePatterns',
             'receipts', 'payments', 'expenses', 'transfers', 'tasks', 'repairs',
@@ -13221,9 +13231,25 @@
             'reserveTransactions', 'personTransfers', 'unitAccountTransfers'
           ];
           let changed = false;
+          // ارجاعات رکوردهای واقعی را قبل از حذف نمونه‌ها جمع می‌کنیم تا واحد/شخص/حساب
+          // نمونه‌ای که بعداً در یک سند واقعی استفاده شده، حذف و باعث یتیم‌شدن اطلاعات نشود.
+          const realReferencedIds = new Set();
+          const collectRealReferences = (value) => {
+            if (!value || typeof value !== 'object') return;
+            if (Array.isArray(value)) { value.forEach(collectRealReferences); return; }
+            for (const [key, val] of Object.entries(value)) {
+              if (/Id$/.test(key) && typeof val === 'string' && val) realReferencedIds.add(val);
+              else if (/Ids$/.test(key) && Array.isArray(val)) val.forEach(id => { if (typeof id === 'string' && id) realReferencedIds.add(id); });
+              else if (val && typeof val === 'object') collectRealReferences(val);
+            }
+          };
+          for (const col of collections) {
+            for (const item of (DB.state[col] || [])) if (item?.isSample !== true) collectRealReferences(item);
+          }
           for (const col of collections) {
             if (Array.isArray(DB.state[col])) {
-              const next = DB.state[col].filter(item => item?.isSample !== true);
+              const next = DB.state[col].filter(item => item?.isSample !== true || realReferencedIds.has(item.id));
+              next.forEach(item => { if (item?.isSample === true) { item.isSample = false; changed = true; } });
               if (next.length !== DB.state[col].length) changed = true;
               DB.state[col] = next;
             }
@@ -13255,6 +13281,8 @@
             DB.state.auditLogs = nextLogs;
           }
           if (DB.state.sampleDataVersion) { DB.state.sampleDataVersion = ''; changed = true; }
+          DB.state.sampleCleanupVersion = cleanupMarker;
+          changed = true;
           const activeId = DB.state.settings?.activeBuildingId;
           if (activeId && !DB.state.buildings.some(b => b.id === activeId)) {
             DB.state.settings.activeBuildingId = DB.state.buildings[0]?.id || '';
