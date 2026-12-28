@@ -1009,6 +1009,20 @@
     }
     .banner-building-counts strong { font-size: 15px; font-weight: 900; }
 
+    /* انتخاب ساختمان با کشیدن بنر در داشبورد موبایل */
+    .dashboard-building-carousel, .dashboard-building-carousel-hint { display: none; }
+    .dashboard-building-slide {
+      position: relative; flex: 0 0 100%; min-width: 100%; min-height: 126px;
+      overflow: hidden; display: flex; align-items: flex-start; padding: 18px 20px 16px;
+      color: #fff; background: linear-gradient(125deg,#142B4A 0%,#1B3B66 58%,#165B63 100%);
+      scroll-snap-align: center; direction: rtl;
+    }
+    .dashboard-building-slide .dashboard-banner-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.24; pointer-events:none; }
+    .dashboard-building-slide-content { position:relative; z-index:2; width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .dashboard-building-slide .banner-building-title { font-size:19px; }
+    .dashboard-building-slide .banner-building-meta { line-height:1.9; }
+    .dashboard-building-carousel-hint { text-align:center; color:var(--text-muted); font-size:10.5px; padding:5px 0 0; }
+
 
     /* ==========================================================================
        ۷. مودال‌ها، Toast، برگه‌های رسمی و پیش‌نمایش چاپ استاندارد مدیرا
@@ -1614,6 +1628,16 @@
 
     /* مرحله ۲: تجربه مستقل موبایل و تبلت مدیرا */
     @media (max-width: 768px) {
+      .dashboard-banner { display: none !important; }
+      .dashboard-building-carousel {
+        display: flex; width: 100%; overflow-x: auto; overflow-y: hidden; direction: ltr;
+        scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain; scrollbar-width: none; border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-md); border: 1px solid rgba(255,255,255,.12);
+      }
+      .dashboard-building-carousel::-webkit-scrollbar { display:none; }
+      .dashboard-building-slide { border-radius: var(--radius-lg); }
+      .dashboard-building-carousel-hint { display: block; }
       html, body { min-height: 100%; height: auto; overflow-x: hidden; }
       .app-shell { min-height: 100dvh; width: 100%; overflow-x: clip; }
       .sidebar, .sidebar.collapsed {
@@ -1647,9 +1671,8 @@
       .topbar-right, .topbar-left { min-width: 0; gap: 6px; }
       .topbar-right { flex: 1 1 auto; justify-content: flex-start; }
       .topbar-left { flex: 0 0 auto; justify-content: flex-end; }
-      .mobile-menu-btn { display: inline-flex !important; flex: 0 0 auto; width: auto !important; min-width: 62px; height: 42px !important; padding: 0 9px; gap: 6px; border: 1px solid #142B4A; border-radius: 10px; background: #142B4A; color: #fff; font-size: 12px; font-weight: 800; box-shadow: 0 2px 6px rgba(20,43,74,.18); }
-      .mobile-menu-btn svg { flex: 0 0 21px; }
-      .mobile-menu-btn span { line-height: 1; }
+      .mobile-menu-btn { display: inline-flex !important; flex: 0 0 42px; width: 42px !important; min-width: 42px; height: 42px !important; padding: 0; border: 1px solid #142B4A; border-radius: 10px; background: #142B4A; color: #fff; box-shadow: 0 2px 6px rgba(20,43,74,.18); }
+      .mobile-menu-btn svg { flex: 0 0 22px; }
       .topbar-date-btn, #topbarCalcBtn { display: none !important; }
       .topbar-building-select { max-width: min(34vw, 155px); font-size: 11.5px; }
       .active-building-chip { max-width: 52vw; padding: 4px 7px; gap: 5px; }
@@ -1686,7 +1709,7 @@
       .main-content { padding-inline: 8px; }
       .topbar { padding-inline: 7px; }
       .topbar-right, .topbar-left { gap: 4px; }
-      .mobile-menu-btn { min-width: 58px; padding-inline: 7px; font-size: 11px; }
+      .mobile-menu-btn { flex-basis: 40px; width: 40px !important; min-width: 40px; height: 40px !important; }
       .topbar-building-select { max-width: min(31vw, 126px); font-size: 10.5px; }
       .active-building-chip { max-width: 36vw; padding: 4px 5px; }
       .currency-badge-btn { max-width: 92px; font-size: 10px; }
@@ -2078,8 +2101,7 @@
       <header class="topbar">
         <div class="topbar-right">
           <button type="button" id="mobileMenuBtn" class="icon-action-btn mobile-menu-btn" aria-label="باز کردن منوی اصلی" title="باز کردن منوی اصلی" onclick="UI.handleMenuToggle()">
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-            <span>منو</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
           </button>
           <div class="active-building-chip" title="تغییر سریع ساختمان فعال">
             <span class="active-building-dot"></span>
@@ -4498,6 +4520,24 @@
                 </div>
               </div>
 
+              <div id="dashboardBuildingCarousel" class="dashboard-building-carousel" aria-label="جابه‌جایی بین ساختمان‌ها" onscroll="ModiraBuildingCarousel.onScroll(this)">
+                ${DB.state.buildings.filter(item => !item.archived && item.active !== false).map(item => {
+                  const itemUnits = DB.forBuilding('units', item.id).filter(u => u.active !== false);
+                  const itemResidents = itemUnits.reduce((sum, u) => sum + Number(u.residentsCount || 0), 0);
+                  return `<section class="dashboard-building-slide" data-building-id="${UI.esc(item.id)}" dir="rtl">
+                    <img src="modira_assets/modira_banner.png" alt="" class="dashboard-banner-img" onerror="this.style.display='none';" />
+                    <div class="dashboard-building-slide-content">
+                      <div>
+                        <div class="banner-building-title">${UI.esc(item.name)}</div>
+                        <div class="banner-building-counts">تعداد واحد: <strong>${Num.format(itemUnits.length)}</strong> واحد &nbsp; | &nbsp; تعداد ساکنین: <strong>${Num.format(itemResidents)}</strong> نفر</div>
+                        <div class="banner-building-meta">نوع ساختمان: ${UI.esc(item.type || '-')} &nbsp;|&nbsp; شروع دوره مالی: ${Num.formatText(item.startDate || '-')}</div>
+                      </div>
+                    </div>
+                  </section>`;
+                }).join('')}
+              </div>
+              ${DB.state.buildings.filter(item => !item.archived && item.active !== false).length > 1 ? '<div class="dashboard-building-carousel-hint">برای جابه‌جایی بین ساختمان‌ها، بنر را به چپ یا راست بکشید <span aria-hidden="true">↔</span></div>' : ''}
+
               <div class="kpi-grid-4 dashboard-summary-kpis">
                 <div class="kpi-card success">
                   <div class="kpi-title">مجموع کل دریافتی شارژ + درآمد ساختمان</div>
@@ -4641,6 +4681,7 @@
             false
           );
 
+          ModiraBuildingCarousel.sync();
           this._renderDashExpenseBreakdown(b.id);
           this._renderDashCashflow(b.id);
         },
@@ -14029,6 +14070,44 @@
     pop.querySelector('[data-prev]').onclick=()=>{const d=new Date(view);d.setDate(1);d.setMonth(d.getMonth()-1);renderCalendar(pop,d);};
     pop.querySelector('[data-next]').onclick=()=>{const d=new Date(view);d.setDate(1);d.setMonth(d.getMonth()+1);renderCalendar(pop,d);};
   }
+  window.ModiraBuildingCarousel = (() => {
+    let scrollTimer = null;
+    let syncing = false;
+    return {
+      sync() {
+        const rail = document.getElementById('dashboardBuildingCarousel');
+        if (!rail) return;
+        const activeId = window.DB?.state?.settings?.activeBuildingId;
+        const activeSlide = [...rail.querySelectorAll('[data-building-id]')].find(el => el.dataset.buildingId === activeId);
+        if (!activeSlide) return;
+        syncing = true;
+        const previousBehavior = rail.style.scrollBehavior;
+        rail.style.scrollBehavior = 'auto';
+        rail.scrollLeft = activeSlide.offsetLeft;
+        rail.style.scrollBehavior = previousBehavior || '';
+        window.setTimeout(() => { syncing = false; }, 120);
+      },
+      onScroll(rail) {
+        if (syncing || !rail || window.innerWidth > 768) return;
+        window.clearTimeout(scrollTimer);
+        scrollTimer = window.setTimeout(() => {
+          const slides = [...rail.querySelectorAll('[data-building-id]')];
+          if (!slides.length) return;
+          const center = rail.scrollLeft + rail.clientWidth / 2;
+          let nearest = slides[0], nearestDistance = Infinity;
+          slides.forEach(slide => {
+            const slideCenter = slide.offsetLeft + slide.offsetWidth / 2;
+            const distance = Math.abs(slideCenter - center);
+            if (distance < nearestDistance) { nearest = slide; nearestDistance = distance; }
+          });
+          const buildingId = nearest.dataset.buildingId;
+          if (buildingId && buildingId !== window.DB?.state?.settings?.activeBuildingId) {
+            window.Actions?.selectBuilding(buildingId);
+          }
+        }, 220);
+      }
+    };
+  })();
   window.ModiraCalendar={toggle(){const old=document.getElementById('modiraCalendar');if(old){old.remove();return;}const btn=document.getElementById('topbarDateBtn');const pop=document.createElement('div');pop.id='modiraCalendar';pop.className='modira-calendar-pop';document.body.appendChild(pop);const r=btn?.getBoundingClientRect();const w=Math.min(340,window.innerWidth-20);pop.style.width=w+'px';pop.style.top=Math.max(8,(r?r.bottom+7:70))+'px';pop.style.right=Math.max(10,window.innerWidth-(r?r.right:window.innerWidth-18))+'px';pop.style.left='auto';renderCalendar(pop,new Date());},close(){document.getElementById('modiraCalendar')?.remove();}};
   document.addEventListener('pointerdown',e=>{const p=document.getElementById('modiraCalendar'),b=document.getElementById('topbarDateBtn');if(p&&!p.contains(e.target)&&!b?.contains(e.target))p.remove();},true);
   window.ModiraCalc={toggle(){let old=document.getElementById('modiraCalc');if(old){old.remove();return;}const p=document.createElement('div');p.id='modiraCalc';p.className='modira-calc';p.innerHTML=`<div class="modira-calc-head" id="modiraCalcDrag"><strong>ماشین حساب</strong><button type="button" aria-label="بستن" title="بستن" id="mcClose">×</button></div><div class="mc-subtitle">Standard</div><input id="modiraCalcDisplay" readonly value="0" aria-label="نمایشگر ماشین حساب"><div class="modira-calc-grid">${['MC','MR','M+','M−','%','CE','C','⌫','1/x','x²','√','÷','7','8','9','×','4','5','6','−','1','2','3','+','±','0','.','='].map(k=>`<button type="button" data-k="${k}" class="${k==='='?'mc-equal':''}">${k}</button>`).join('')}</div>`;document.body.appendChild(p);
