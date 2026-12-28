@@ -1011,6 +1011,9 @@
 
     /* انتخاب ساختمان با کشیدن بنر در داشبورد موبایل */
     .dashboard-building-carousel, .dashboard-building-carousel-hint { display: none; }
+    .dashboard-building-pagination { display:none; align-items:center; justify-content:center; gap:7px; padding:8px 0 2px; direction:ltr; }
+    .dashboard-building-pagination button { width:8px; height:8px; min-width:8px; min-height:8px; padding:0; border:1.5px solid #142B4A; border-radius:50%; background:transparent; cursor:pointer; transition:background .18s ease, transform .18s ease; }
+    .dashboard-building-pagination button.active { background:#142B4A; transform:scale(1.12); }
     .dashboard-building-slide {
       position: relative; flex: 0 0 100%; min-width: 100%; min-height: 126px;
       overflow: hidden; display: flex; align-items: flex-start; padding: 18px 20px 16px;
@@ -1637,7 +1640,8 @@
       }
       .dashboard-building-carousel::-webkit-scrollbar { display:none; }
       .dashboard-building-slide { border-radius: var(--radius-lg); }
-      .dashboard-building-carousel-hint { display: block; }
+      .dashboard-building-carousel-hint { display: none !important; }
+      .dashboard-building-pagination { display:flex; }
       html, body { min-height: 100%; height: auto; overflow-x: hidden; }
       .app-shell { min-height: 100dvh; width: 100%; overflow-x: clip; }
       .sidebar, .sidebar.collapsed {
@@ -1674,8 +1678,8 @@
       .mobile-menu-btn { display: inline-flex !important; flex: 0 0 42px; width: 42px !important; min-width: 42px; height: 42px !important; padding: 0; border: 1px solid #142B4A; border-radius: 10px; background: #142B4A; color: #fff; box-shadow: 0 2px 6px rgba(20,43,74,.18); }
       .mobile-menu-btn svg { flex: 0 0 22px; }
       .topbar-date-btn, #topbarCalcBtn { display: none !important; }
-      .topbar-building-select { max-width: min(34vw, 155px); font-size: 11.5px; }
-      .active-building-chip { max-width: 52vw; padding: 4px 7px; gap: 5px; }
+      .topbar-building-select { max-width: min(43vw, 190px); min-width: 0; font-size: 12px; }
+      .active-building-chip { max-width: 62vw; padding: 6px 9px; gap: 6px; min-height: 36px; }
       .currency-badge-btn { max-width: 118px; padding: 6px 7px; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; }
       .icon-action-btn { width: 40px; height: 40px; flex: 0 0 40px; }
       .main-content { padding: 12px 10px 28px; width: 100%; max-width: 100%; }
@@ -1710,8 +1714,8 @@
       .topbar { padding-inline: 7px; }
       .topbar-right, .topbar-left { gap: 4px; }
       .mobile-menu-btn { flex-basis: 40px; width: 40px !important; min-width: 40px; height: 40px !important; }
-      .topbar-building-select { max-width: min(31vw, 126px); font-size: 10.5px; }
-      .active-building-chip { max-width: 36vw; padding: 4px 5px; }
+      .topbar-building-select { max-width: min(40vw, 158px); min-width: 0; font-size: 11px; }
+      .active-building-chip { max-width: 54vw; padding: 6px 7px; min-height: 36px; }
       .currency-badge-btn { max-width: 92px; font-size: 10px; }
       .toolbar-filters { grid-template-columns: minmax(0,1fr); }
       .kpi-grid-4 { grid-template-columns: minmax(0,1fr) !important; }
@@ -1866,6 +1870,15 @@
     .charge-stat-collected { background:#70a943;border-color:rgba(0,0,0,.12); }
     .charge-stat-uncollected { background:#e60000;border-color:rgba(0,0,0,.12); }
     @media (max-width:650px) { .charge-status-card { height:164px;min-height:164px; } .charge-donut-layout { grid-template-columns:34% 66%;height:100%;max-height:164px; } .charge-donut-left { min-height:0;border-right:1px solid var(--border-color);border-bottom:0;padding:5px; } .charge-donut-3d { width:clamp(76px,24vw,100px);height:clamp(76px,24vw,100px); } .charge-stat { min-height:0;padding:5px 7px; } }
+    .dashboard-expense-analysis-card { display:flex; flex-direction:column; min-height:390px; }
+    .dashboard-expense-analysis-card #dashExpenseBreakdown { flex:1 1 auto; min-height:0; }
+    .dashboard-expense-analysis-card .dash-exp-groups { overflow:hidden; transition:max-height .22s ease; }
+    .dashboard-expense-analysis-card.is-collapsed .dash-exp-groups { max-height:218px; }
+    .dashboard-expense-analysis-card.is-expanded .dash-exp-groups { max-height:none; }
+    .dash-expansion-toggle { display:flex; align-items:center; justify-content:center; width:100%; min-height:30px; margin-top:5px; border:0; border-top:1px solid var(--border-color); background:transparent; color:var(--text-secondary); cursor:pointer; }
+    .dash-expansion-toggle svg { width:17px; height:17px; }
+    .dashboard-cashflow-card { min-height:390px; }
+    @media(max-width:768px) { .dashboard-expense-analysis-card, .dashboard-cashflow-card { min-height:0; } .dashboard-expense-analysis-card.is-collapsed .dash-exp-groups { max-height:190px; } }
     .dash-exp-group { margin:0 0 12px;padding:7px 0;border-bottom:1px solid var(--border-color); }
     .dash-exp-chart-row { display:grid;grid-template-columns:minmax(145px,30%) minmax(80px,1fr) auto;align-items:center;gap:10px;direction:rtl; }
     .dash-exp-group-row { min-width:0;width:100%;display:flex;align-items:center;gap:7px;text-align:right;border:0;background:transparent;color:var(--text);padding:3px 2px;cursor:pointer;font:inherit;font-size:12.5px; }
@@ -4536,7 +4549,7 @@
                   </section>`;
                 }).join('')}
               </div>
-              ${DB.state.buildings.filter(item => !item.archived && item.active !== false).length > 1 ? '<div class="dashboard-building-carousel-hint">برای جابه‌جایی بین ساختمان‌ها، بنر را به چپ یا راست بکشید <span aria-hidden="true">↔</span></div>' : ''}
+              ${(() => { const activeBuildings = DB.state.buildings.filter(item => !item.archived && item.active !== false); return activeBuildings.length > 1 ? `<div class="dashboard-building-pagination" id="dashboardBuildingPagination" aria-label="صفحه‌های ساختمان">${activeBuildings.map((item, index) => `<button type="button" class="${item.id === DB.state.settings.activeBuildingId ? 'active' : ''}" data-page-index="${index}" aria-label="انتخاب ${UI.esc(item.name)}" aria-current="${item.id === DB.state.settings.activeBuildingId ? 'true' : 'false'}" onclick="ModiraBuildingCarousel.goTo(${index})"></button>`).join('')}</div>` : ''; })()}
 
               <div class="kpi-grid-4 dashboard-summary-kpis">
                 <div class="kpi-card success">
@@ -4623,7 +4636,7 @@
               </div>
 
               <div class="dash-two-col">
-                <div class="card">
+                <div class="card dashboard-expense-analysis-card is-collapsed">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
                     <h3 style="font-size:15px;font-weight:800;">تحلیل هزینه‌ها بر اساس گروه‌ها</h3>
                     <div class="no-print" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -4650,7 +4663,7 @@
                   <div id="dashExpenseBreakdown"></div>
                 </div>
 
-                <div class="card">
+                <div class="card dashboard-cashflow-card">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
                     <h3 style="font-size:15px;font-weight:800;">نمودار ستونی گردش مالی ساختمان</h3>
                     <div class="no-print" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -4737,7 +4750,10 @@
           const sorted = Object.entries(byGroup).sort((a, z) => z[1] - a[1]);
           if (!this._dashExpenseExpanded) this._dashExpenseExpanded = {};
           const parsedItems = [];
-          const rows = sorted.map(([gId, amt], idx) => {
+          const expenseCard = cont.closest('.dashboard-expense-analysis-card');
+          const isExpanded = !!this._dashExpenseListExpanded?.[buildingId];
+          const visibleSorted = isExpanded ? sorted : sorted.slice(0, 3);
+          const rows = visibleSorted.map(([gId, amt], idx) => {
             const grp = DB.state.expenseGroups.find(g => g.id === gId);
             const grpTitle = grp ? `${Num.formatText(grp.code)} - ${grp.title}` : 'سایر هزینه‌ها';
             const pct = Math.round((amt / total) * 100);
@@ -4776,12 +4792,21 @@
           }).join('');
 
           this._lastDashExpState.items = parsedItems;
+          const hasMoreGroups = sorted.length > 3 || sorted.some(([gId]) => !!this._dashExpenseExpanded[gId]);
+          if (expenseCard) expenseCard.classList.toggle('is-expanded', isExpanded);
           cont.innerHTML = `<div class="dash-exp-groups">${rows}</div>` + `
             <div style="border-top:1px solid var(--border-color);padding-top:8px;margin-top:8px;display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;">
               <span>جمع کل هزینه‌های بازه:</span>
               <span style="color:var(--danger);">${Num.money(total)}</span>
             </div>
+            ${hasMoreGroups ? `<button type="button" class="dash-expansion-toggle" aria-expanded="${isExpanded}" aria-label="${isExpanded ? 'بستن جزئیات گروه‌ها' : 'نمایش همه گروه‌ها'}" onclick="Pages._toggleDashExpenseList('${buildingId}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${isExpanded ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6'}"/></svg></button>` : ''}
           `;
+        },
+
+        _toggleDashExpenseList(buildingId) {
+          if (!this._dashExpenseListExpanded) this._dashExpenseListExpanded = {};
+          this._dashExpenseListExpanded[buildingId] = !this._dashExpenseListExpanded[buildingId];
+          this._renderDashExpenseBreakdown(buildingId);
         },
 
         _toggleDashExpenseGroup(groupId, buildingId) {
@@ -14044,7 +14069,48 @@
         }
 
         if ('serviceWorker' in navigator) {
-          navigator.serviceWorker.register('./service_worker.js').catch(() => {});
+          // MODIRA safe update flow: update application files only; never clear user data.
+          const MODIRA_SW_VERSION_KEY = 'modira-pwa-active-worker-version';
+          let modiraReloadQueued = false;
+
+          navigator.serviceWorker.addEventListener('message', (event) => {
+            const message = event.data;
+            if (!message || message.type !== 'MODIRA_SW_VERSION' || !message.version) return;
+
+            const incomingVersion = String(message.version);
+            try {
+              const previousVersion = localStorage.getItem(MODIRA_SW_VERSION_KEY);
+              if (!previousVersion) {
+                // First installation: record the version without an unnecessary reload.
+                localStorage.setItem(MODIRA_SW_VERSION_KEY, incomingVersion);
+                return;
+              }
+              if (previousVersion !== incomingVersion) {
+                // This key stores only the worker version; application records remain untouched.
+                localStorage.setItem(MODIRA_SW_VERSION_KEY, incomingVersion);
+                if (!modiraReloadQueued) {
+                  modiraReloadQueued = true;
+                  window.location.reload();
+                }
+              }
+            } catch (_) {
+              // If storage is unavailable, keep the current page usable; no user data is cleared.
+            }
+          });
+
+          navigator.serviceWorker.register('./service_worker.js', { updateViaCache: 'none' })
+            .then((registration) => {
+              // Ask the browser to check the worker script on every app launch.
+              registration.update().catch(() => {});
+              const activeWorker = registration.active || navigator.serviceWorker.controller;
+              if (activeWorker) activeWorker.postMessage({ type: 'MODIRA_GET_VERSION' });
+              navigator.serviceWorker.ready.then((readyRegistration) => {
+                if (readyRegistration.active) {
+                  readyRegistration.active.postMessage({ type: 'MODIRA_GET_VERSION' });
+                }
+              }).catch(() => {});
+            })
+            .catch(() => {});
         }
       });
     })();
@@ -14073,34 +14139,60 @@
   window.ModiraBuildingCarousel = (() => {
     let scrollTimer = null;
     let syncing = false;
+    function updateDots(index) {
+      const dots = document.querySelectorAll('#dashboardBuildingPagination button');
+      dots.forEach((dot, i) => {
+        const active = i === index;
+        dot.classList.toggle('active', active);
+        dot.setAttribute('aria-current', active ? 'true' : 'false');
+      });
+    }
+    function nearestIndex(rail) {
+      const slides = [...rail.querySelectorAll('[data-building-id]')];
+      if (!slides.length) return -1;
+      const center = rail.scrollLeft + rail.clientWidth / 2;
+      let nearestIndex = 0, nearestDistance = Infinity;
+      slides.forEach((slide, i) => {
+        const distance = Math.abs(slide.offsetLeft + slide.offsetWidth / 2 - center);
+        if (distance < nearestDistance) { nearestIndex = i; nearestDistance = distance; }
+      });
+      return nearestIndex;
+    }
     return {
       sync() {
         const rail = document.getElementById('dashboardBuildingCarousel');
         if (!rail) return;
         const activeId = window.DB?.state?.settings?.activeBuildingId;
-        const activeSlide = [...rail.querySelectorAll('[data-building-id]')].find(el => el.dataset.buildingId === activeId);
-        if (!activeSlide) return;
+        const slides = [...rail.querySelectorAll('[data-building-id]')];
+        const activeIndex = slides.findIndex(el => el.dataset.buildingId === activeId);
+        if (activeIndex < 0) return;
+        updateDots(activeIndex);
         syncing = true;
         const previousBehavior = rail.style.scrollBehavior;
         rail.style.scrollBehavior = 'auto';
-        rail.scrollLeft = activeSlide.offsetLeft;
+        rail.scrollLeft = slides[activeIndex].offsetLeft;
         rail.style.scrollBehavior = previousBehavior || '';
-        window.setTimeout(() => { syncing = false; }, 120);
+        window.setTimeout(() => { syncing = false; }, 160);
+      },
+      goTo(index) {
+        const rail = document.getElementById('dashboardBuildingCarousel');
+        const slides = rail ? [...rail.querySelectorAll('[data-building-id]')] : [];
+        if (!rail || !slides[index]) return;
+        updateDots(index);
+        rail.scrollTo({ left: slides[index].offsetLeft, behavior: 'smooth' });
       },
       onScroll(rail) {
-        if (syncing || !rail || window.innerWidth > 768) return;
+        if (!rail || window.innerWidth > 768) return;
+        const liveIndex = nearestIndex(rail);
+        if (liveIndex >= 0) updateDots(liveIndex);
+        if (syncing) return;
         window.clearTimeout(scrollTimer);
         scrollTimer = window.setTimeout(() => {
-          const slides = [...rail.querySelectorAll('[data-building-id]')];
-          if (!slides.length) return;
-          const center = rail.scrollLeft + rail.clientWidth / 2;
-          let nearest = slides[0], nearestDistance = Infinity;
-          slides.forEach(slide => {
-            const slideCenter = slide.offsetLeft + slide.offsetWidth / 2;
-            const distance = Math.abs(slideCenter - center);
-            if (distance < nearestDistance) { nearest = slide; nearestDistance = distance; }
-          });
-          const buildingId = nearest.dataset.buildingId;
+          const index = nearestIndex(rail);
+          if (index < 0) return;
+          updateDots(index);
+          const slide = rail.querySelectorAll('[data-building-id]')[index];
+          const buildingId = slide?.dataset?.buildingId;
           if (buildingId && buildingId !== window.DB?.state?.settings?.activeBuildingId) {
             window.Actions?.selectBuilding(buildingId);
           }

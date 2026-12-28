@@ -3,7 +3,7 @@
  * Does not modify application data or delete caches owned by other apps.
  */
 const CACHE_PREFIX = 'modira-pwa-';
-const CACHE_NAME = `${CACHE_PREFIX}v48-pwa-builder-compatible`;
+const CACHE_NAME = `${CACHE_PREFIX}v50-safe-auto-update`;
 const APP_ROOT = new URL('./', self.registration.scope);
 const INDEX_URL = new URL('index.html', APP_ROOT).href;
 
@@ -42,7 +42,18 @@ self.addEventListener('activate', (event) => {
       .filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME)
       .map((name) => caches.delete(name)));
     await self.clients.claim();
+    // Notify open app tabs that a new application worker is active.
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of clients) {
+      client.postMessage({ type: 'MODIRA_SW_VERSION', version: CACHE_NAME });
+    }
   })());
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'MODIRA_GET_VERSION' && event.source) {
+    event.source.postMessage({ type: 'MODIRA_SW_VERSION', version: CACHE_NAME });
+  }
 });
 
 self.addEventListener('fetch', (event) => {
