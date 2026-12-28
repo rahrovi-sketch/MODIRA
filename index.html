@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#142B4A" />
   <meta name="description" content="نرم‌افزار جامع مدیریت ساختمان، شارژ و حسابداری مجتمع‌های مسکونی، اداری و تجاری مدیرا" />
   <title>مدیرا | نرم‌افزار جامع مدیریت ساختمان، شارژ و حسابداری</title>
-  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="modira_assets/modira_logo.png" />
 
   <style>
@@ -1645,7 +1645,13 @@
       .main-area, .main-area.expanded { margin-right: 0 !important; width: 100%; min-width: 0; }
       .topbar { min-height: 58px; height: auto; padding: 8px 10px; gap: 7px; flex-wrap: nowrap; }
       .topbar-right, .topbar-left { min-width: 0; gap: 6px; }
-      .topbar-building-select { max-width: min(42vw, 190px); font-size: 12px; }
+      .topbar-right { flex: 1 1 auto; justify-content: flex-start; }
+      .topbar-left { flex: 0 0 auto; justify-content: flex-end; }
+      .mobile-menu-btn { display: inline-flex !important; flex: 0 0 auto; width: auto !important; min-width: 62px; height: 42px !important; padding: 0 9px; gap: 6px; border: 1px solid #142B4A; border-radius: 10px; background: #142B4A; color: #fff; font-size: 12px; font-weight: 800; box-shadow: 0 2px 6px rgba(20,43,74,.18); }
+      .mobile-menu-btn svg { flex: 0 0 21px; }
+      .mobile-menu-btn span { line-height: 1; }
+      .topbar-date-btn, #topbarCalcBtn { display: none !important; }
+      .topbar-building-select { max-width: min(34vw, 155px); font-size: 11.5px; }
       .active-building-chip { max-width: 52vw; padding: 4px 7px; gap: 5px; }
       .currency-badge-btn { max-width: 118px; padding: 6px 7px; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; }
       .icon-action-btn { width: 40px; height: 40px; flex: 0 0 40px; }
@@ -1679,7 +1685,10 @@
     @media (max-width: 420px) {
       .main-content { padding-inline: 8px; }
       .topbar { padding-inline: 7px; }
-      .topbar-left { gap: 4px; }
+      .topbar-right, .topbar-left { gap: 4px; }
+      .mobile-menu-btn { min-width: 58px; padding-inline: 7px; font-size: 11px; }
+      .topbar-building-select { max-width: min(31vw, 126px); font-size: 10.5px; }
+      .active-building-chip { max-width: 36vw; padding: 4px 5px; }
       .currency-badge-btn { max-width: 92px; font-size: 10px; }
       .toolbar-filters { grid-template-columns: minmax(0,1fr); }
       .kpi-grid-4 { grid-template-columns: minmax(0,1fr) !important; }
@@ -2068,6 +2077,10 @@
     <div id="mainArea" class="main-area">
       <header class="topbar">
         <div class="topbar-right">
+          <button type="button" id="mobileMenuBtn" class="icon-action-btn mobile-menu-btn" aria-label="باز کردن منوی اصلی" title="باز کردن منوی اصلی" onclick="UI.handleMenuToggle()">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <span>منو</span>
+          </button>
           <div class="active-building-chip" title="تغییر سریع ساختمان فعال">
             <span class="active-building-dot"></span>
             <select
@@ -2079,7 +2092,6 @@
           </div>
         </div>
         <div class="topbar-left">
-          <button type="button" id="mobileMenuBtn" class="icon-action-btn mobile-menu-btn" aria-label="باز کردن منو" onclick="UI.handleMenuToggle()">☰</button>
           <button type="button" id="topbarDateBtn" class="topbar-date-btn" onclick="ModiraCalendar.toggle()" title="نمایش تقویم شمسی">امروز —</button>
           <button type="button" id="topbarCalcBtn" class="icon-action-btn" aria-label="ماشین حساب" title="ماشین حساب" onclick="ModiraCalc.toggle()"> <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.4"/><rect x="7" y="5.5" width="10" height="3.5" rx=".7"/><path d="M7.5 12h1m3 0h1m3 0h1M7.5 15.5h1m3 0h1m3 0h1M7.5 19h1m3 0h1m3 0h1"/></svg></button>
           <button type="button" id="topbarCurrencyBtn" class="currency-badge-btn" title="تغییر سریع واحد پولی" onclick="Actions.toggleCurrencyQuick()">
