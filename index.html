@@ -4648,33 +4648,6 @@
               </div>
 
               <div class="dash-two-col">
-                <div class="card dashboard-expense-analysis-card is-collapsed">
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-                    <h3 style="font-size:15px;font-weight:800;">تحلیل هزینه‌ها بر اساس گروه‌ها</h3>
-                    <div class="no-print" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                      <select id="dashExpPeriod" class="form-control" style="width:auto;padding:4px 8px;font-size:11.5px;" onchange="Pages._onDashExpPeriodChange('${b.id}')">
-                        <option value="all">کل دوره مالی</option>
-                        <option value="thisMonth">ماه جاری</option>
-                        <option value="last3">۳ ماه اخیر</option>
-                        <option value="custom">بازه سفارشی</option>
-                      </select>
-                      <button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;font-size:11px;" onclick="Pages._printDashExpenseReport('${b.id}')">🖨️ چاپ گزارش</button>
-                    </div>
-                  </div>
-                  <div id="dashExpCustomRange" class="no-print" style="display:none;margin-bottom:10px;gap:6px;flex-wrap:wrap;align-items:flex-end;">
-                    <div style="min-width:130px;">
-                      <label style="font-size:11px;font-weight:700;color:var(--text-muted);">از تاریخ</label>
-                      ${Jalali.renderField('dashExpFrom', b.startDate || `${Jalali.todayParts().jy}/01/01`)}
-                    </div>
-                    <div style="min-width:130px;">
-                      <label style="font-size:11px;font-weight:700;color:var(--text-muted);">تا تاریخ</label>
-                      ${Jalali.renderField('dashExpTo', Jalali.todayStr())}
-                    </div>
-                    <button type="button" class="btn btn-teal btn-sm" onclick="Pages._renderDashExpenseBreakdown('${b.id}')">اعمال</button>
-                  </div>
-                  <div id="dashExpenseBreakdown"></div>
-                </div>
-
                 <div class="card dashboard-cashflow-card">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
                     <h3 style="font-size:15px;font-weight:800;">نمودار ستونی گردش مالی ساختمان</h3>
@@ -4700,6 +4673,33 @@
                     <button type="button" class="btn btn-teal btn-sm" onclick="Pages._renderDashCashflow('${b.id}')">اعمال</button>
                   </div>
                   <div id="dashCashflowChart"></div>
+                </div>
+
+                <div class="card dashboard-expense-analysis-card is-collapsed">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+                    <h3 style="font-size:15px;font-weight:800;">تحلیل هزینه‌ها بر اساس گروه‌ها</h3>
+                    <div class="no-print" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                      <select id="dashExpPeriod" class="form-control" style="width:auto;padding:4px 8px;font-size:11.5px;" onchange="Pages._onDashExpPeriodChange('${b.id}')">
+                        <option value="all">کل دوره مالی</option>
+                        <option value="thisMonth">ماه جاری</option>
+                        <option value="last3">۳ ماه اخیر</option>
+                        <option value="custom">بازه سفارشی</option>
+                      </select>
+                      <button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;font-size:11px;" onclick="Pages._printDashExpenseReport('${b.id}')">🖨️ چاپ گزارش</button>
+                    </div>
+                  </div>
+                  <div id="dashExpCustomRange" class="no-print" style="display:none;margin-bottom:10px;gap:6px;flex-wrap:wrap;align-items:flex-end;">
+                    <div style="min-width:130px;">
+                      <label style="font-size:11px;font-weight:700;color:var(--text-muted);">از تاریخ</label>
+                      ${Jalali.renderField('dashExpFrom', b.startDate || `${Jalali.todayParts().jy}/01/01`)}
+                    </div>
+                    <div style="min-width:130px;">
+                      <label style="font-size:11px;font-weight:700;color:var(--text-muted);">تا تاریخ</label>
+                      ${Jalali.renderField('dashExpTo', Jalali.todayStr())}
+                    </div>
+                    <button type="button" class="btn btn-teal btn-sm" onclick="Pages._renderDashExpenseBreakdown('${b.id}')">اعمال</button>
+                  </div>
+                  <div id="dashExpenseBreakdown"></div>
                 </div>
               </div>
             `,

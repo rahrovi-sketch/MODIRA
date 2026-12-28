@@ -3,7 +3,7 @@
  * localStorage, IndexedDB and application records are never cleared or reset.
  */
 const CACHE_PREFIX = 'modira-pwa-';
-const CACHE_NAME = `${CACHE_PREFIX}v53-user-opt-in-samples-safe-update`;
+const CACHE_NAME = `${CACHE_PREFIX}v54-dashboard-chart-first-safe-update`;
 const APP_ROOT = new URL('./', self.registration.scope);
 const INDEX_URL = new URL('index.html', APP_ROOT).href;
 
