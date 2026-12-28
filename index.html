@@ -1874,9 +1874,11 @@
     .dashboard-expense-analysis-card #dashExpenseBreakdown { display:flex; flex:1 1 auto; flex-direction:column; min-height:0; overflow:hidden; }
     .dashboard-expense-analysis-card .dash-exp-groups { flex:0 1 auto; min-height:0; overflow:hidden; transition:max-height .22s ease; }
     .dashboard-expense-analysis-card.is-collapsed .dash-exp-groups { max-height:218px; }
-    .dashboard-expense-analysis-card.is-expanded { height:auto; min-height:390px; overflow:visible; }
-    .dashboard-expense-analysis-card.is-expanded #dashExpenseBreakdown { overflow:visible; }
+    /* حالت باز: کارت فضای بیشتری می‌گیرد و خود محتوای گزارش اسکرول می‌شود؛ کارت مجاور کشیده نمی‌شود. */
+    .dashboard-expense-analysis-card.is-expanded { height:min(78vh,900px); min-height:390px; max-height:78vh; overflow:hidden; align-self:start; }
+    .dashboard-expense-analysis-card.is-expanded #dashExpenseBreakdown { display:block; flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; scrollbar-gutter:stable; padding-inline:2px; }
     .dashboard-expense-analysis-card.is-expanded .dash-exp-groups { max-height:none; overflow:visible; }
+    .dashboard-expense-analysis-card.is-expanded .dash-expansion-toggle { position:sticky; bottom:0; background:var(--bg-card); z-index:2; }
     .dash-expansion-toggle { display:flex; align-items:center; justify-content:center; width:100%; min-height:34px; flex:0 0 34px; margin-top:auto; border:0; border-top:1px solid var(--border-color); background:transparent; color:var(--text-secondary); cursor:pointer; }
     .dash-expansion-toggle svg { width:18px; height:18px; }
     .dashboard-cashflow-card { display:flex; flex-direction:column; overflow:hidden; }
@@ -4484,6 +4486,9 @@
          ====================================================================== */
       const Pages = {
         dashboard() {
+          // هر بار ورود مجدد به داشبورد، گزارش تحلیل هزینه‌ها از حالت باز خارج شود.
+          this._dashExpenseListExpanded = {};
+          this._dashExpenseExpanded = {};
           const b = DB.activeBuilding();
           const root = document.getElementById('mainContent');
 
