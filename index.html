@@ -1868,17 +1868,16 @@
     .charge-stat-collected { background:#70a943;border-color:rgba(0,0,0,.12); }
     .charge-stat-uncollected { background:#e60000;border-color:rgba(0,0,0,.12); }
     @media (max-width:650px) { .charge-status-card { height:164px;min-height:164px; } .charge-donut-layout { grid-template-columns:34% 66%;height:100%;max-height:164px; } .charge-donut-left { min-height:0;border-right:1px solid var(--border-color);border-bottom:0;padding:5px; } .charge-donut-3d { width:clamp(76px,24vw,100px);height:clamp(76px,24vw,100px); } .charge-stat { min-height:0;padding:5px 7px; } }
-    /* کارت تحلیل هزینه و نمودار گردش مالی در حالت اولیه هم‌اندازه هستند. */
+    /* کارت تحلیل هزینه: در حالت بسته هم‌اندازه نمودار؛ در حالت باز تمام گزارش داخل همان کارت رشد می‌کند. */
     .dashboard-expense-analysis-card, .dashboard-cashflow-card { box-sizing:border-box; min-height:390px; height:390px; }
     .dashboard-expense-analysis-card { display:flex; flex-direction:column; overflow:hidden; }
     .dashboard-expense-analysis-card #dashExpenseBreakdown { display:flex; flex:1 1 auto; flex-direction:column; min-height:0; overflow:hidden; }
-    .dashboard-expense-analysis-card .dash-exp-groups { flex:0 1 auto; min-height:0; overflow:hidden; transition:max-height .22s ease; }
-    .dashboard-expense-analysis-card.is-collapsed .dash-exp-groups { max-height:218px; }
-    /* حالت باز: تمام گزارش در جریان عادی صفحه نمایش داده می‌شود و اسکرول خود صفحه ادامه می‌یابد. */
+    .dashboard-expense-analysis-card .dash-exp-groups { flex:1 1 auto; min-height:0; overflow:hidden; }
+    .dashboard-expense-analysis-card.is-collapsed .dash-exp-groups { max-height:190px; overflow:hidden; }
     .dashboard-expense-analysis-card.is-expanded { height:auto; min-height:390px; max-height:none; overflow:visible; align-self:stretch; }
-    .dashboard-expense-analysis-card.is-expanded #dashExpenseBreakdown { display:block; flex:0 0 auto; min-height:0; height:auto; max-height:none; overflow:visible; padding-inline:2px; }
+    .dashboard-expense-analysis-card.is-expanded #dashExpenseBreakdown { display:flex; flex:1 1 auto; flex-direction:column; min-height:0; height:auto; max-height:none; overflow:visible; padding-inline:2px; }
     .dashboard-expense-analysis-card.is-expanded .dash-exp-groups { max-height:none; overflow:visible; }
-    .dashboard-expense-analysis-card.is-expanded .dash-expansion-toggle { position:static; background:var(--bg-card); z-index:2; margin-top:12px; }
+    .dash-exp-total { border-top:1px solid var(--border-color); padding-top:8px; margin-top:8px; display:flex; justify-content:space-between; gap:10px; font-size:12.5px; font-weight:800; flex:0 0 auto; }
     .dash-expansion-toggle { display:flex; align-items:center; justify-content:center; width:100%; min-height:34px; flex:0 0 34px; margin-top:auto; border:0; border-top:1px solid var(--border-color); background:transparent; color:var(--text-secondary); cursor:pointer; }
     .dash-expansion-toggle svg { width:18px; height:18px; }
     .dashboard-expense-analysis-card + .dashboard-cashflow-card { margin-top:0; }
@@ -1891,7 +1890,7 @@
     .dash-financial-order-v55 > .dashboard-expense-analysis-card { order:2 !important; }
     .dashboard-cashflow-card { display:flex; flex-direction:column; overflow:hidden; }
     .dashboard-cashflow-card #dashCashflowChart { flex:1 1 auto; min-height:0; overflow:auto; }
-    @media(max-width:768px) { .dashboard-expense-analysis-card, .dashboard-cashflow-card { min-height:390px; height:390px; } .dashboard-expense-analysis-card.is-collapsed .dash-exp-groups { max-height:190px; } }
+    @media(max-width:768px) { .dashboard-expense-analysis-card, .dashboard-cashflow-card { min-height:390px; height:390px; } .dashboard-expense-analysis-card.is-expanded { height:auto; min-height:390px; } .dashboard-expense-analysis-card.is-collapsed .dash-exp-groups { max-height:150px; } }
     .dash-exp-group { margin:0 0 12px;padding:7px 0;border-bottom:1px solid var(--border-color); }
     .dash-exp-chart-row { display:grid;grid-template-columns:minmax(145px,30%) minmax(80px,1fr) auto;align-items:center;gap:10px;direction:rtl; }
     .dash-exp-group-row { min-width:0;width:100%;display:flex;align-items:center;gap:7px;text-align:right;border:0;background:transparent;color:var(--text);padding:3px 2px;cursor:pointer;font:inherit;font-size:12.5px; }
@@ -4752,7 +4751,13 @@
           this._lastDashExpState = { buildingId, period, fromD, toD, total, items: [] };
 
           if (exps.length === 0 || total <= 0) {
-            cont.innerHTML = `<p style="color:var(--text-muted);padding:16px 0;">در بازه زمانی انتخاب‌شده هزینه‌ای برای نمایش وجود ندارد.</p>`;
+            const expenseCard = cont.closest('.dashboard-expense-analysis-card');
+            const isExpanded = !!this._dashExpenseListExpanded?.[buildingId];
+            if (expenseCard) expenseCard.classList.toggle('is-expanded', isExpanded);
+            this._lastDashExpState = { buildingId, period, fromD, toD, total: 0, items: [] };
+            cont.innerHTML = `<div class="dash-exp-groups"><p style="color:var(--text-muted);padding:16px 0;">در بازه زمانی انتخاب‌شده هزینه‌ای برای نمایش وجود ندارد.</p></div>
+              <div class="dash-exp-total"><span>جمع کل هزینه‌های بازه:</span><span style="color:var(--danger);">${Num.money(0)}</span></div>
+              <button type="button" class="dash-expansion-toggle" aria-expanded="${isExpanded}" aria-label="${isExpanded ? 'بستن گزارش' : 'باز کردن گزارش'}" onclick="Pages._toggleDashExpenseList('${buildingId}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${isExpanded ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6'}"/></svg></button>`;
             return;
           }
 
@@ -4774,7 +4779,7 @@
             const grpTitle = grp ? `${Num.formatText(grp.code)} - ${grp.title}` : 'سایر هزینه‌ها';
             const pct = Math.round((amt / total) * 100);
             const col = palette[idx % palette.length];
-            const expanded = isExpanded || !!this._dashExpenseExpanded[gId];
+            const expanded = !!this._dashExpenseExpanded[`${buildingId}:${gId}`];
             const groupExps = exps.filter(e => (e.groupId || 'eg_220') === gId);
             const headTotals = {};
             groupExps.forEach(e => {
@@ -4795,7 +4800,7 @@
             return `
               <div class="dash-exp-group" style="--dash-exp-color:${col};">
                 <div class="dash-exp-chart-row">
-                  <button type="button" class="dash-exp-group-row" aria-expanded="${expanded}" ${isExpanded ? 'disabled' : `onclick="Pages._toggleDashExpenseGroup('${UI.esc(gId)}','${buildingId}')"` }>
+                  <button type="button" class="dash-exp-group-row" aria-expanded="${expanded}" onclick="Pages._toggleDashExpenseGroup('${UI.esc(gId)}','${buildingId}')">
                     <span class="dash-exp-plus" aria-hidden="true">${expanded ? '−' : '+'}</span>
                     <span class="dash-exp-group-name">${UI.esc(grpTitle)}</span>
                   </button>
@@ -4823,12 +4828,12 @@
           this._lastDashExpState.items = allPrintItems;
           const hasMoreGroups = sorted.length > 0;
           if (expenseCard) expenseCard.classList.toggle('is-expanded', isExpanded);
-          cont.innerHTML = `<div class="dash-exp-groups">${rows}</div>` + `
-            <div style="border-top:1px solid var(--border-color);padding-top:8px;margin-top:8px;display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;">
+          cont.innerHTML = `<div class="dash-exp-groups">${rows}</div>
+            <div class="dash-exp-total">
               <span>جمع کل هزینه‌های بازه:</span>
               <span style="color:var(--danger);">${Num.money(total)}</span>
             </div>
-            ${hasMoreGroups ? `<button type="button" class="dash-expansion-toggle" aria-expanded="${isExpanded}" aria-label="${isExpanded ? 'بستن جزئیات گزارش' : 'نمایش همه گروه‌ها و سرفصل‌ها'}" onclick="Pages._toggleDashExpenseList('${buildingId}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${isExpanded ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6'}"/></svg></button>` : ''}
+            ${hasMoreGroups ? `<button type="button" class="dash-expansion-toggle" aria-expanded="${isExpanded}" aria-label="${isExpanded ? 'بستن گزارش' : 'باز کردن گزارش'}" onclick="Pages._toggleDashExpenseList('${buildingId}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${isExpanded ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6'}"/></svg></button>` : ''}
           `;
         },
 
@@ -4840,7 +4845,8 @@
 
         _toggleDashExpenseGroup(groupId, buildingId) {
           if (!this._dashExpenseExpanded) this._dashExpenseExpanded = {};
-          this._dashExpenseExpanded[groupId] = !this._dashExpenseExpanded[groupId];
+          const key = `${buildingId}:${groupId}`;
+          this._dashExpenseExpanded[key] = !this._dashExpenseExpanded[key];
           this._renderDashExpenseBreakdown(buildingId);
         },
 
@@ -13205,6 +13211,58 @@
           `);
         },
 
+        // در هر اجرای برنامه فقط رکوردهای صریحاً علامت‌گذاری‌شده به‌عنوان نمونه حذف می‌شوند.
+        // رکوردهای واقعی کاربر حتی اگر در ساختمانی ایجاد شده باشند که ابتدا نمونه بوده، حفظ می‌شوند.
+        async removeSampleDataForLaunch() {
+          const collections = [
+            'units', 'persons', 'accounts', 'charges', 'discounts', 'autoChargePatterns',
+            'receipts', 'payments', 'expenses', 'transfers', 'tasks', 'repairs',
+            'notices', 'documents', 'buildingRules', 'autoChargeIssueLogs',
+            'reserveTransactions', 'personTransfers', 'unitAccountTransfers'
+          ];
+          let changed = false;
+          for (const col of collections) {
+            if (Array.isArray(DB.state[col])) {
+              const next = DB.state[col].filter(item => item?.isSample !== true);
+              if (next.length !== DB.state[col].length) changed = true;
+              DB.state[col] = next;
+            }
+          }
+          const realBuildingIds = new Set();
+          for (const col of collections) {
+            for (const item of (DB.state[col] || [])) if (item?.buildingId) realBuildingIds.add(item.buildingId);
+          }
+          const oldBuildings = DB.state.buildings || [];
+          DB.state.buildings = oldBuildings.filter(b => {
+            if (b?.isSample !== true) return true;
+            if (realBuildingIds.has(b.id)) { b.isSample = false; changed = true; return true; }
+            changed = true;
+            return false;
+          });
+          const usedContractorIds = new Set();
+          for (const col of ['expenses', 'payments']) {
+            for (const item of (DB.state[col] || [])) {
+              const id = item?.contractorId || item?.payeeId;
+              if (id) usedContractorIds.add(id);
+            }
+          }
+          const contractors = DB.state.contractors || [];
+          DB.state.contractors = contractors.filter(c => c?.isSample !== true || usedContractorIds.has(c.id));
+          if (DB.state.contractors.length !== contractors.length) changed = true;
+          if (DB.state.auditLogs) {
+            const nextLogs = DB.state.auditLogs.filter(x => x?.isSample !== true);
+            if (nextLogs.length !== DB.state.auditLogs.length) changed = true;
+            DB.state.auditLogs = nextLogs;
+          }
+          if (DB.state.sampleDataVersion) { DB.state.sampleDataVersion = ''; changed = true; }
+          const activeId = DB.state.settings?.activeBuildingId;
+          if (activeId && !DB.state.buildings.some(b => b.id === activeId)) {
+            DB.state.settings.activeBuildingId = DB.state.buildings[0]?.id || '';
+            changed = true;
+          }
+          if (changed) await DB.save();
+        },
+
         confirmRemoveOnlySample() {
           const hasSample = DB.state.buildings.some(b => b.isSample === true);
           if (!hasSample) {
@@ -14200,6 +14258,7 @@
 
       window.addEventListener('DOMContentLoaded', async () => {
         await DB.load();
+        await SampleData.removeSampleDataForLaunch();
         UI.applyTheme();
         UI.renderSidebar();
         const mainHost = document.getElementById('mainContent');
