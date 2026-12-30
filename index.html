@@ -4494,6 +4494,12 @@
 
         renderCurrentPage() {
           this.updateHeaderInfo();
+          // همگام‌سازی خودکار نوبت‌های قرارداد و یادآوری‌ها در هر بار ورود/بازنمایی صفحات
+          const activeForContractReminders = DB.activeBuilding();
+          if (activeForContractReminders) {
+            Actions.syncContractOccurrences(activeForContractReminders.id);
+            Actions.syncContractTaskReminders(activeForContractReminders.id);
+          }
           const map = {
             dashboard: () => Pages.dashboard(),
             def_buildings: () => Pages.buildings(),
@@ -5537,7 +5543,7 @@
           const root=document.getElementById('mainContent');
           root.innerHTML=UI.pageShell('تعریف قراردادهای پیمانکاران','ثبت و مشاهده قراردادهای خدمات پیمانکاری',`
             <style>.ccdef-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.ccdef-toolbar input{flex:1;min-width:220px}.ccdef-table td{vertical-align:middle}.ccdef-state{white-space:nowrap}.ccdef-toolbar select{width:max-content;max-width:100%;flex:0 0 auto}.ccdef-table .ccdef-view{background:#2879C7!important;border-color:#2879C7!important;color:#fff!important}</style>
-            <div class="toolbar-bar" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="badge-pill badge-info">${Num.format(all.length)} قرارداد ثبت‌شده · ${UI.esc(b.name)}</span><button class="btn btn-teal" onclick="Modals.contractForm()"><span aria-hidden="true">＋</span> تعریف قرارداد جدید</button></div>
+            <div class="toolbar-bar" style="display:flex;direction:rtl;justify-content:space-between;align-items:center;gap:8px;flex-wrap:nowrap;width:100%"><span class="badge-pill badge-info">${Num.format(all.length)} قرارداد ثبت‌شده</span><button class="btn btn-teal" style="flex:0 0 auto" onclick="Modals.contractForm()"><span aria-hidden="true">＋</span> تعریف قرارداد جدید</button></div>
             <div class="ccdef-toolbar"><input id="ccDefSearch" class="form-control" placeholder="جست‌وجو در تمام مشخصات قراردادها..." oninput="Pages.filterContractDefinitions()"><select id="ccDefStatus" class="form-control" style="width:max-content;max-width:100%;flex:0 0 auto" onchange="Pages.filterContractDefinitions()"><option value="">همه وضعیت‌ها</option><option value="active">فعال</option><option value="inactive">غیرفعال</option><option value="paused">متوقف‌شده</option><option value="ended">خاتمه‌یافته</option></select></div>
             <div class="card" style="padding:12px"><div class="table-wrap"><table class="ccdef-table" id="ccDefTable"><thead><tr><th>ردیف</th><th>عنوان قرارداد / خدمت</th><th>نام پیمانکار</th><th>تاریخ شروع / پایان</th><th>تناوب دوره</th><th>سرفصل هزینه</th><th>مبلغ ثابت / درصد متغیر</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>${all.map((c,i)=>{const h=DB.state.expenseHeads.find(x=>x.id===c.headId);const st=c.status==='ended'?'ended':c.status==='inactive'?'inactive':c.status==='paused'||c.active===false?'paused':'active';return `<tr data-search="${UI.esc(`${c.title||''} ${c.serviceTitle||''} ${vendor(c.contractorId)} ${DB.state.contractors.find(v=>v.id===c.contractorId)?.mobile||''} ${c.contractNumber||''} ${c.contractDate||''} ${c.startDate||''} ${c.endDate||''} ${c.firstDueDate||''} ${c.frequency||''} ${h?.title||''} ${c.baseAmount||''} ${c.percent||''} ${c.reminderDays||''} ${c.notes||''} ${c.pricingModel||''} ${st}`.toLowerCase())}" data-status="${st}"><td>${Num.format(i+1)}</td><td><strong>${UI.esc(c.title||'-')}</strong><small style="display:block;color:var(--text-muted)">${UI.esc(c.serviceTitle||'')}</small></td><td>${UI.esc(vendor(c.contractorId))}</td><td>${Num.formatText(c.startDate||'-')} الی ${Num.formatText(c.endDate||'بدون پایان')}</td><td>${UI.esc(c.periodLabel||c.frequency||'-')}</td><td>${UI.esc(h?.title||'-')}</td><td>${Num.money(c.baseAmount||0)}${c.pricingModel==='fixed_invoice_percent'?` / ${Num.format(c.percent||0)}٪`:''}</td><td class="ccdef-state"><span class="badge-pill ${st==='active'?'badge-success':st==='paused'?'badge-warning':'badge-neutral'}">${state(c)}</span></td><td><button class="btn btn-outline btn-sm ccdef-view" onclick="Modals.contractDetail('${c.id}')">مشاهده</button></td></tr>`}).join('')||'<tr><td colspan="9" style="text-align:center;padding:25px;color:var(--text-muted)">هنوز قراردادی ثبت نشده است.</td></tr>'}</tbody></table></div></div>
           `,false);
@@ -5546,8 +5552,8 @@
 
         contractorContracts() {
           const b=UI.requireActiveBuilding();if(!b)return;
-          Actions.syncContractOccurrences(b.id);
           const contracts=(DB.state.contractorContracts||[]).filter(c=>c.buildingId===b.id);
+          const activeContracts=contracts.filter(c=>!['paused','inactive','ended'].includes(c.status)&&c.active!==false);
           const occurrences=(DB.state.contractorServiceOccurrences||[]).filter(o=>o.buildingId===b.id);
           const today=Jalali.todayStr();
           const vendor=id=>DB.state.contractors.find(v=>v.id===id);
@@ -5617,7 +5623,7 @@
               }
               @media print{.cc-toolbar,.cc-kpis,.no-print{display:none!important}}
             </style>
-            <div class="toolbar-bar" style="display:flex;justify-content:flex-start;align-items:center;gap:10px;flex-wrap:wrap;direction:rtl"><button class="btn btn-primary" onclick="UI.printCurrentPage('مدیریت قراردادهای پیمانکاران - ${UI.esc(b.name)}')">🖨️ چاپ</button><span class="badge-pill badge-info">${Num.format(contracts.length)} قرارداد</span></div>
+            <div class="toolbar-bar" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:nowrap;direction:rtl;width:100%"><span class="badge-pill badge-info">${Num.format(activeContracts.length)} قرارداد فعال</span><button class="btn btn-primary" style="flex:0 0 auto" onclick="UI.printCurrentPage('مدیریت قراردادهای پیمانکاران - ${UI.esc(b.name)}')">🖨️ چاپ</button></div>
             <div class="cc-kpis">${['near','follow','doing','waiting','stopped','completed'].map(k=>`<div class="cc-kpi ${k==='near'?'active':''}" data-cc-card="${k}" onclick="Pages.selectContractDashboard('${k}')"><div class="cc-ico">${icons[k]}</div><strong>${labels[k]}</strong><b>${Num.format(count[k])}</b></div>`).join('')}</div>
             <div id="ccDashboardPanel" class="card cc-dashboard-panel" data-cc-tone="near" style="padding:13px;margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><h3 id="ccDashboardTitle" style="margin:0;font-size:14px">${labels.near}</h3><span class="cc-hint">برای تغییر وضعیت، تأیید مدیر دریافت می‌شود.</span></div>
               <div class="cc-toolbar"><input id="ccDashSearch" class="form-control" placeholder="جست‌وجو در سررسید، قرارداد، خدمت، پیمانکار، تلفن و وضعیت..." oninput="Pages.renderContractDashboardRows()"></div>
@@ -5635,6 +5641,7 @@
           pager.innerHTML=all.length>size?`<button class="btn btn-outline btn-sm" ${this._ccActivityPage===0?'disabled':''} onclick="Pages.changeContractActivityPage(-1)">صفحه قبل</button><span>صفحه ${Num.format(this._ccActivityPage+1)} از ${Num.format(total)} · ${Num.format(all.length)} رکورد</span><button class="btn btn-outline btn-sm" ${this._ccActivityPage>=total-1?'disabled':''} onclick="Pages.changeContractActivityPage(1)">صفحه بعد</button>`:`<span>${Num.format(all.length)} رکورد · نمایش حداکثر ۱۰ رکورد در هر صفحه</span>`;
         },
         changeContractActivityPage(delta){this._ccActivityPage=(this._ccActivityPage||0)+delta;this.renderContractActivityPage();},
+        openContractTaskReminder(taskId){const t=(DB.state.tasks||[]).find(x=>x.id===taskId);if(!t||!t.autoContractReminderType)return UI.toast('پیوند این یادآوری به قرارداد معتبر نیست.','warning');this._ccDashboardReturnSelection=t.autoContractReminderType==='waiting_cost'?'waiting':'follow';UI.navigate('manage_contractor_contracts');},
         selectContractDashboard(key){this._ccDashboardSelection=key;document.querySelectorAll('[data-cc-card]').forEach(x=>x.classList.toggle('active',x.dataset.ccCard===key));const title=document.getElementById('ccDashboardTitle');if(title)title.textContent=({near:'قراردادهای به تاریخ سررسید نزدیک',follow:'قراردادهای سررسیدشده',doing:'قراردادهای در حال انجام',waiting:'قراردادهای در انتظار ثبت هزینه',stopped:'قراردادهای متوقف / خاتمه‌یافته',completed:'خدمات انجام‌شده'})[key];const panel=document.getElementById('ccDashboardPanel');if(panel)panel.dataset.ccTone=key;this.renderContractDashboardRows();},
         renderContractDashboardRows(){const body=document.getElementById('ccDashTbody');if(!body)return;const d=this._ccDashboardData||{};const list=d[this._ccDashboardSelection||'near']||[];const q=Num.normalizeSearch(document.getElementById('ccDashSearch')?.value||'');const today=Jalali.todayStr();const st=o=>o.status==='scheduled'&&Jalali.compare(o.dueDate,today)<=0?'due':o.status;const statusLabel=o=>({scheduled:'سررسید نزدیک',due:'سررسیدشده / نیازمند پیگیری',followup:'نیازمند پیگیری',in_progress:'در حال انجام',done_waiting_cost:'در انتظار ثبت هزینه',closed:'ثبت هزینه شده',cancelled:'لغوشده'})[st(o)]||st(o);const rows=list.map((x,idx)=>{const isOcc=!!x.contractId;const c=isOcc?(d.contracts||[]).find(z=>z.id===x.contractId):x;const v=DB.state.contractors.find(z=>z.id===(x.contractorIdSnapshot||c?.contractorId));const date=x.dueDate||c?.startDate||'-';const text=`${date} ${c?.title||''} ${x.serviceTitle||c?.serviceTitle||''} ${x.contractorNameSnapshot||v?.name||''} ${v?.mobile||v?.phone||''} ${statusLabel(x)} ${c?.contractNumber||''}`;if(q&&!Num.normalizeSearch(text).includes(q))return '';const state= c?.status==='ended'?'خاتمه‌یافته':c?.status==='inactive'?'غیرفعال':c?.status==='paused'||c?.active===false?'متوقف‌شده':statusLabel(x);let ops='';if(this._ccDashboardSelection==='near'||this._ccDashboardSelection==='follow')ops=`<button class="btn btn-sm cc-op-call" onclick="Modals.contractorCallLog('${x.id}')">پیگیری تماس‌ها</button><button class="btn btn-sm cc-op-start" onclick="Actions.confirmOccurrenceTransition('${x.id}','in_progress')">شروع انجام خدمت</button><button class="btn btn-sm cc-op-stop" onclick="Actions.confirmContractPause('${c?.id||x.contractId}')">توقف قرارداد</button><button class="btn btn-sm cc-op-invoice" onclick="Modals.occurrenceDetail('${x.id}')">مشاهده سوابق / ویرایش</button>`;else if(this._ccDashboardSelection==='doing')ops=`<button class="btn btn-sm cc-op-invoice" onclick="Modals.occurrenceDetail('${x.id}')">جزئیات / فاکتور</button><button class="btn btn-teal btn-sm" onclick="Actions.completeOccurrence('${x.id}')">اتمام خدمت</button><button class="btn btn-sm cc-op-stop" onclick="Actions.confirmContractPause('${c?.id||x.contractId}')">توقف قرارداد</button>`;else if(this._ccDashboardSelection==='waiting')ops=`<button class="btn btn-teal btn-sm" onclick="Actions.openContractExpense('${x.id}')">بررسی و ثبت هزینه</button><button class="btn btn-sm cc-op-invoice" onclick="Modals.occurrenceDetail('${x.id}')">مشاهده سوابق / ویرایش</button>`;else if(this._ccDashboardSelection==='completed')ops=`<button class="btn btn-sm cc-op-invoice" onclick="Modals.occurrenceDetail('${x.id}')">مشاهده / پیگیری / ویرایش</button>`;else ops=`<button class="btn btn-outline btn-sm" onclick="Modals.contractDetail('${c?.id||x.id}')">مشاهده قرارداد</button>`;return `<tr><td>${Num.format(idx+1)}</td><td>${Num.formatText(date)}</td><td>${UI.esc(c?.title||'-')}</td><td>${UI.esc(x.serviceTitle||c?.serviceTitle||'-')}</td><td>${UI.esc(x.contractorNameSnapshot||v?.name||'-')}</td><td>${UI.esc(v?.mobile||v?.phone||'-')}</td><td>${UI.esc(state)}</td><td><div class="cc-ops">${ops}</div></td></tr>`}).filter(Boolean);body.innerHTML=rows.length?rows.join(''):'<tr><td colspan="8" style="text-align:center;padding:22px;color:var(--text-muted)">موردی در این وضعیت وجود ندارد.</td></tr>';},
         filterContractStatus(){},filterContractOccurrences(){},applyContractFilters(){},
@@ -8354,10 +8361,12 @@
                       <td><span class="rec-code-badge">${UI.esc(t.recordCode || '-')}</span></td>
                       <td><strong>${UI.esc(t.title)}</strong><div style="font-size:11.5px;color:var(--text-muted);">${UI.esc(t.desc || '')}</div></td>
                       <td>${Num.formatText(t.dueDate || '-')}</td>
-                      <td><span class="badge-pill ${t.priority === 'فوری' ? 'badge-danger' : 'badge-info'}">${UI.esc(t.priority || 'عادی')}</span></td>
+                      <td><span class="badge-pill ${t.priority === 'فوری' ? 'badge-danger' : t.priority === 'مهم' ? 'badge-warning' : 'badge-info'}">${UI.esc(t.priority || 'عادی')}</span></td>
                       <td><span class="badge-pill ${isDone ? 'badge-success' : 'badge-warning'}">${isDone ? 'انجام شده' : 'در انتظار'}</span></td>
                       <td class="no-print">
-                        <div style="display:flex;gap:4px;">
+                        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                          ${t.autoContractReminderType ? `<button type="button" class="btn btn-outline btn-sm" onclick="Pages.openContractTaskReminder('${t.id}')">مشاهده در مدیریت قراردادها</button>` : ''}
+                          ${!isDone ? `<button type="button" class="btn btn-teal btn-sm" onclick="Actions.toggleTaskDone('${t.id}')">انجام شد</button>` : ''}
                           <button type="button" class="btn btn-yellow btn-sm" onclick="Modals.taskForm('${t.id}')">ویرایش / وضعیت</button>
                           <button type="button" class="btn btn-danger btn-sm" onclick="Actions.confirmDeleteRecord('tasks','${t.id}')">حذف</button>
                         </div>
@@ -11916,6 +11925,35 @@
             }
           });
           if(changed)DB.save();
+        },
+        syncContractTaskReminders(buildingId) {
+          DB.state.tasks=DB.state.tasks||[];
+          const today=Jalali.todayStr();
+          const contracts=DB.state.contractorContracts||[];
+          const occurrences=(DB.state.contractorServiceOccurrences||[]).filter(o=>o.buildingId===buildingId);
+          const existingKeys=new Set(DB.state.tasks.filter(t=>t.buildingId===buildingId&&t.autoContractReminderKey).map(t=>t.autoContractReminderKey));
+          let changed=false;
+          occurrences.forEach(o=>{
+            const c=contracts.find(x=>x.id===o.contractId&&x.buildingId===buildingId);
+            if(!c||['paused','inactive','ended'].includes(c.status)||c.active===false)return;
+            const vendor=(DB.state.contractors||[]).find(v=>v.id===(o.contractorIdSnapshot||c.contractorId));
+            const vendorName=o.contractorNameSnapshot||vendor?.name||'پیمانکار';
+            const contractTitle=c.title||o.serviceTitle||'قرارداد پیمانکار';
+            const due=Jalali.normalize(o.dueDate||'');
+            const isNear=o.status==='scheduled'&&!!due&&Jalali.compare(today,Jalali.addDays(due,-Number(c.reminderDays??3)))>=0&&Jalali.compare(today,due)<0;
+            const isWaiting=o.status==='done_waiting_cost';
+            const types=[];
+            if(isNear)types.push({type:'near_due',title:`پیگیری سررسید قرارداد: ${contractTitle}`,date:due,priority:'مهم',desc:`قرارداد «${contractTitle}» متعلق به پیمانکار «${vendorName}» به تاریخ سررسید نزدیک رسیده است. برای بررسی، وارد باکس قراردادهای سررسیدشده شوید.`});
+            if(isWaiting)types.push({type:'waiting_cost',title:`ثبت هزینه خدمت پیمانکار: ${contractTitle}`,date:Jalali.normalize(o.completedAt||o.dueDate||today),priority:'عادی',desc:`خدمت «${o.serviceTitle||c.serviceTitle||contractTitle}» برای پیمانکار «${vendorName}» انجام شده و در انتظار ثبت هزینه است. برای ثبت سند، باکس در انتظار ثبت هزینه را بررسی کنید.`});
+            types.forEach(meta=>{
+              const key=`contract:${meta.type}:${o.id}`;
+              if(existingKeys.has(key))return;
+              DB.state.tasks.push({id:DB.uid('tsk'),recordCode:AuditEngine.nextCode('tasks'),buildingId,title:meta.title,dueDate:meta.date,priority:meta.priority,desc:meta.desc,status:'در انتظار',autoContractReminderType:meta.type,autoContractReminderKey:key,contractId:c.id,contractOccurrenceId:o.id,createdAt:today});
+              existingKeys.add(key);changed=true;
+            });
+          });
+          if(changed)DB.save();
+          return changed;
         },
         occurrenceStatusLabel(o) {
           const s=o.status==='scheduled'&&Jalali.compare(o.dueDate,Jalali.todayStr())<=0?'due':o.status;
