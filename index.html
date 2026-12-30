@@ -7195,7 +7195,7 @@
               const c = DB.state.contractors.find(x => x.id === e.contractorId);
               const hay = Num.normalizeSearch(`${e.recordCode || ''} ${e.date || ''} ${e.title || ''} ${c?.name || ''} ${g?.code || ''} ${g?.title || ''} ${h?.code || ''} ${h?.title || ''} ${e.amount || ''} ${Num.format(Num.fromBaseRial(Number(e.amount || 0)))}`);
               return !q || hay.includes(q);
-            });
+            }).sort((a, z) => Jalali.compare(z.date, a.date));
 
             const total = list.reduce((s, e) => s + Number(e.amount || 0), 0);
 
@@ -7348,7 +7348,7 @@
               const c = DB.state.contractors.find(x => x.id === e.contractorId);
               const hay = Num.normalizeSearch(`${e.recordCode || ''} ${e.date || ''} ${e.title || ''} ${c?.name || ''} ${g?.code || ''} ${g?.title || ''} ${h?.code || ''} ${h?.title || ''} ${e.amount || ''} ${Num.format(Num.fromBaseRial(Number(e.amount || 0)))}`);
               return !q || hay.includes(q);
-            });
+            }).sort((a, z) => Jalali.compare(z.date, a.date));
 
             const total = list.reduce((s, e) => s + Number(e.amount || 0), 0);
 
