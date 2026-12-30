@@ -5565,7 +5565,7 @@
           const root=document.getElementById('mainContent');
           root.innerHTML=UI.pageShell('مدیریت قراردادهای پیمانکاران','داشبورد عملیاتی سررسیدها، پیگیری خدمات و ثبت هزینه پیمانکاران',`
             <style>
-              .cc-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:12px 0}
+              .cc-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
               .cc-kpi{min-width:0;padding:13px 9px;border:1px solid var(--cc-border);border-radius:12px;background:var(--cc-bg);cursor:pointer;text-align:center;transition:.16s ease;box-shadow:0 2px 7px rgba(20,43,74,.045);color:var(--cc-ink)}
               .cc-kpi:hover{border-color:var(--cc-accent);transform:translateY(-2px);filter:saturate(1.06)}.cc-kpi.active{border:2px solid var(--cc-accent);background:var(--cc-active);box-shadow:0 3px 10px rgba(20,43,74,.09)}
               .cc-kpi .cc-ico{width:37px;height:37px;margin:0 auto 7px;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.62);color:var(--cc-accent)}.cc-kpi .cc-ico svg{width:23px;height:23px}
@@ -5609,7 +5609,7 @@
                 .cc-kpi .cc-ico{width:28px;height:28px;margin:0 auto 4px;border-radius:8px}.cc-kpi .cc-ico svg{width:18px;height:18px}
                 .cc-kpi strong{font-size:10px;line-height:1.55;min-height:31px;display:flex;align-items:center;justify-content:center;text-align:center}
                 .cc-kpi b{font-size:19px;margin-top:1px;line-height:1.2}
-                .cc-kpi:last-child{grid-column:1/-1;width:calc(50% - 4px);justify-self:center;min-height:82px}.cc-kpi[data-cc-card="completed"]{background:linear-gradient(145deg,#F5EFFB,#E6D8F4);border:1px solid #D2BDE8;color:#624080}
+                .cc-kpi[data-cc-card="completed"]{background:linear-gradient(145deg,#F5EFFB,#E6D8F4);border:1px solid #D2BDE8;color:#624080}
                 .cc-dashboard-panel,.cc-activity-panel{padding:9px!important;border-radius:11px}
                 .cc-toolbar>*{flex:1 1 100%;max-width:none!important}
                 .cc-ops{min-width:190px}
@@ -5617,7 +5617,7 @@
               }
               @media print{.cc-toolbar,.cc-kpis,.no-print{display:none!important}}
             </style>
-            <div class="toolbar-bar" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="badge-pill badge-info">${Num.format(contracts.length)} قرارداد · ${UI.esc(b.name)}</span><button class="btn btn-primary" onclick="UI.printCurrentPage('مدیریت قراردادهای پیمانکاران - ${UI.esc(b.name)}')">🖨️ چاپ</button></div>
+            <div class="toolbar-bar" style="display:flex;justify-content:flex-start;align-items:center;gap:10px;flex-wrap:wrap;direction:rtl"><button class="btn btn-primary" onclick="UI.printCurrentPage('مدیریت قراردادهای پیمانکاران - ${UI.esc(b.name)}')">🖨️ چاپ</button><span class="badge-pill badge-info">${Num.format(contracts.length)} قرارداد</span></div>
             <div class="cc-kpis">${['near','follow','doing','waiting','stopped','completed'].map(k=>`<div class="cc-kpi ${k==='near'?'active':''}" data-cc-card="${k}" onclick="Pages.selectContractDashboard('${k}')"><div class="cc-ico">${icons[k]}</div><strong>${labels[k]}</strong><b>${Num.format(count[k])}</b></div>`).join('')}</div>
             <div id="ccDashboardPanel" class="card cc-dashboard-panel" data-cc-tone="near" style="padding:13px;margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><h3 id="ccDashboardTitle" style="margin:0;font-size:14px">${labels.near}</h3><span class="cc-hint">برای تغییر وضعیت، تأیید مدیر دریافت می‌شود.</span></div>
               <div class="cc-toolbar"><input id="ccDashSearch" class="form-control" placeholder="جست‌وجو در سررسید، قرارداد، خدمت، پیمانکار، تلفن و وضعیت..." oninput="Pages.renderContractDashboardRows()"></div>
