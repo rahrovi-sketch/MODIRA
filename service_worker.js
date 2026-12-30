@@ -1,6 +1,6 @@
 /* MODIRA PWA Service Worker — update app cache, preserve all user records. */
 const CACHE_PREFIX = 'modira-pwa-';
-const CACHE_NAME = `${CACHE_PREFIX}expense-report-layout-cleanup-20261228`;
+const CACHE_NAME = `${CACHE_PREFIX}contractor-workflow-redesign-20261229-v2`;
 const APP_ROOT = new URL('./', self.registration.scope);
 const INDEX_URL = new URL('index.html', APP_ROOT).href;
 const CORE_ASSETS = [

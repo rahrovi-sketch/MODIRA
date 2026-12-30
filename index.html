@@ -1317,24 +1317,24 @@
       padding: 6px 8px !important;
     }
 
-    /* دفتر روزنامه در تمام صفحات پرتره می‌ماند و ستون‌ها در عرض A4 جا می‌گیرند. */
+    /* دفتر روزنامه در قطع A4 افقی چاپ می‌شود تا ستون‌های مالی فضای کافی داشته باشند. */
     .print-a4-paper.print-journal table {
       table-layout: fixed !important;
     }
     .print-a4-paper.print-journal th:nth-child(1),
-    .print-a4-paper.print-journal td:nth-child(1) { width: 6%; }
+    .print-a4-paper.print-journal td:nth-child(1) { width: 5%; }
     .print-a4-paper.print-journal th:nth-child(2),
-    .print-a4-paper.print-journal td:nth-child(2) { width: 11%; }
+    .print-a4-paper.print-journal td:nth-child(2) { width: 9%; }
     .print-a4-paper.print-journal th:nth-child(3),
-    .print-a4-paper.print-journal td:nth-child(3) { width: 11%; }
+    .print-a4-paper.print-journal td:nth-child(3) { width: 9%; }
     .print-a4-paper.print-journal th:nth-child(4),
-    .print-a4-paper.print-journal td:nth-child(4) { width: 14%; }
+    .print-a4-paper.print-journal td:nth-child(4) { width: 12%; }
     .print-a4-paper.print-journal th:nth-child(5),
-    .print-a4-paper.print-journal td:nth-child(5) { width: 34%; }
+    .print-a4-paper.print-journal td:nth-child(5) { width: 35%; }
     .print-a4-paper.print-journal th:nth-child(6),
     .print-a4-paper.print-journal td:nth-child(6),
     .print-a4-paper.print-journal th:nth-child(7),
-    .print-a4-paper.print-journal td:nth-child(7) { width: 12%; }
+    .print-a4-paper.print-journal td:nth-child(7) { width: 15%; }
 
     @media print {
       /* صفحه‌بندی طبیعی مرورگر روی کاغذ واقعی A4؛ بدون برش یا تقسیم دستی ردیف‌ها */
@@ -1496,6 +1496,26 @@
         break-after: avoid-page !important;
       }
       .print-a4-paper p { orphans: 3; widows: 3; }
+    }
+
+    /* پیش‌نمایش A4 در موبایل در عرض صفحه جا می‌گیرد؛ ابعاد واقعی چاپ همچنان A4 است. */
+    @media screen and (max-width: 700px) {
+      .print-sheet-scroll { padding: 8px !important; justify-content: flex-start !important; }
+      .print-a4-paper { transform-origin: top left; zoom: calc(100vw / 820px); }
+      .print-a4-paper.print-landscape { zoom: calc(100vw / 1140px); }
+    }
+    .print-a4-paper.print-unit-ledger table { table-layout:fixed !important; width:100% !important; }
+    .print-a4-paper.print-unit-ledger th:nth-child(1), .print-a4-paper.print-unit-ledger td:nth-child(1) { width:5%; }
+    .print-a4-paper.print-unit-ledger th:nth-child(2), .print-a4-paper.print-unit-ledger td:nth-child(2) { width:9%; }
+    .print-a4-paper.print-unit-ledger th:nth-child(3), .print-a4-paper.print-unit-ledger td:nth-child(3) { width:10%; }
+    .print-a4-paper.print-unit-ledger th:nth-child(4), .print-a4-paper.print-unit-ledger td:nth-child(4) { width:13%; }
+    .print-a4-paper.print-unit-ledger th:nth-child(5), .print-a4-paper.print-unit-ledger td:nth-child(5) { width:29%; }
+    .print-a4-paper.print-unit-ledger th:nth-child(6), .print-a4-paper.print-unit-ledger td:nth-child(6),
+    .print-a4-paper.print-unit-ledger th:nth-child(7), .print-a4-paper.print-unit-ledger td:nth-child(7),
+    .print-a4-paper.print-unit-ledger th:nth-child(8), .print-a4-paper.print-unit-ledger td:nth-child(8) { width:11.33%; }
+    @media print {
+      .print-a4-paper.print-unit-ledger table { table-layout:fixed !important; width:100% !important; }
+      .print-a4-paper.print-unit-ledger th, .print-a4-paper.print-unit-ledger td { font-size:9pt !important; padding:4px 3px !important; overflow-wrap:anywhere !important; }
     }
 
     /* ==========================================================================
@@ -1870,7 +1890,7 @@
     @media (max-width:650px) { .charge-status-card { height:164px;min-height:164px; } .charge-donut-layout { grid-template-columns:34% 66%;height:100%;max-height:164px; } .charge-donut-left { min-height:0;border-right:1px solid var(--border-color);border-bottom:0;padding:5px; } .charge-donut-3d { width:clamp(76px,24vw,100px);height:clamp(76px,24vw,100px); } .charge-stat { min-height:0;padding:5px 7px; } }
     /* کارت تحلیل هزینه‌ها همیشه با ارتفاع طبیعی کل گزارش نمایش داده می‌شود. */
     .dashboard-expense-analysis-card { box-sizing:border-box; display:flex; flex-direction:column; min-width:0; min-height:0; height:auto !important; max-height:none !important; overflow:visible !important; align-self:stretch; }
-    .dashboard-cashflow-card { box-sizing:border-box; min-height:390px; height:390px; }
+    .dashboard-cashflow-card { box-sizing:border-box; min-height:0 !important; height:auto !important; max-height:none !important; }
     .dashboard-expense-analysis-card #dashExpenseBreakdown { display:block; flex:0 0 auto; min-height:0; min-width:0; height:auto !important; max-height:none !important; overflow:visible !important; }
     .dashboard-expense-analysis-card .dash-exp-groups { display:block; flex:0 0 auto; min-height:0; min-width:0; max-height:none !important; height:auto !important; overflow:visible !important; }
     .dash-exp-total { border-top:1px solid var(--border-color); padding-top:10px; margin-top:10px; display:flex; justify-content:space-between; gap:10px; font-size:12.5px; font-weight:800; flex:0 0 auto; }
@@ -1882,10 +1902,12 @@
     .dash-financial-order-v55 { display:flex !important; flex-direction:column !important; align-items:stretch; gap:16px; }
     .dash-financial-order-v55 > .dashboard-cashflow-card { order:1 !important; }
     .dash-financial-order-v55 > .dashboard-expense-analysis-card { order:2 !important; }
-    .dashboard-cashflow-card { display:flex; flex-direction:column; overflow:hidden; }
-    .dashboard-cashflow-card #dashCashflowChart { flex:1 1 auto; min-height:0; overflow:auto; }
+    .dashboard-cashflow-card { display:flex; flex-direction:column; min-height:0 !important; height:auto !important; max-height:none !important; overflow:visible !important; }
+    .dashboard-cashflow-card #dashCashflowChart { flex:0 0 auto; min-height:0; height:auto !important; max-height:none !important; overflow:visible !important; }
+    .dashboard-cashflow-card #dashCashflowChart > div:last-child { width:100% !important; overflow:visible !important; }
+    .dashboard-cashflow-card #dashCashflowChart svg { display:block; width:100% !important; height:auto !important; min-width:0 !important; max-width:100%; overflow:visible; }
     @media(max-width:768px) {
-      .dashboard-cashflow-card { min-height:390px; height:390px; }
+      .dashboard-cashflow-card { min-height:0 !important; height:auto !important; max-height:none !important; }
       .dashboard-expense-analysis-card { min-height:0; height:auto !important; max-height:none !important; overflow:visible !important; }
     }
     .dash-exp-group { margin:0 0 12px;padding:7px 0;border-bottom:1px solid var(--border-color); }
@@ -3071,6 +3093,11 @@
         units: [],
         persons: [],
         contractors: [],
+        contractorContracts: [],
+        contractorServiceOccurrences: [],
+        contractorServiceInvoices: [],
+        contractorContractHistory: [],
+        contractorOccurrenceHistory: [],
         accounts: [],
         expenseGroups: JSON.parse(JSON.stringify(OFFICIAL_CODING_GROUPS)),
         expenseHeads: JSON.parse(JSON.stringify(OFFICIAL_CODING_HEADS)),
@@ -3806,6 +3833,7 @@
             { label: 'مدیریت واحدها', page: 'def_units' , icon: 'modira_assets/icons3d/11_unit_management.png'},
             { label: 'مالکین و مستأجرها', page: 'def_persons' , icon: 'modira_assets/icons3d/12_residents.png'},
             { label: 'مدیریت پیمانکاران و فروشندگان', page: 'def_contractors' , icon: 'modira_assets/icons3d/13_contractors_vendors.png'},
+            { label: 'تعریف قراردادهای پیمانکاران', page: 'def_contractor_contracts', icon: 'modira_assets/icons3d/13_contractors_vendors.png'},
             { label: 'حساب‌های بانکی و صندوق', page: 'def_accounts' , icon: 'modira_assets/icons3d/14_bank_accounts.png'},
             { label: 'تعریف گروه‌ها و سرفصل‌های هزینه‌ای', page: 'def_expense_heads' , icon: 'modira_assets/icons3d/15_expense_groups.png'}
           ]
@@ -3835,11 +3863,13 @@
         },
         {
           id: 'expenses_main',
-          label: 'ثبت هزینه‌ها و فاکتورها',
+          label: 'ثبت هزینه / فاکتور',
           icon: 'modira_assets/icons3d/05_expenses_invoices.png',
           fallback: '▤',
-          page: 'fin_expenses',
-          children: []
+          children: [
+            { label: 'ثبت هزینه و فاکتور دستی', page: 'fin_expenses', icon: 'modira_assets/icons3d/05_expenses_invoices.png' },
+            { label: 'مدیریت قراردادهای پیمانکاران', page: 'manage_contractor_contracts', icon: 'modira_assets/icons3d/13_contractors_vendors.png' }
+          ]
         },
         {
           id: 'reports',
@@ -4335,20 +4365,39 @@
           if (!overlay || !paper) return;
           const b = DB.activeBuilding();
 
-          const temp = document.createElement('div');
-          temp.innerHTML = innerHtml;
-          temp.querySelectorAll('.no-print, button, select, input').forEach(el => el.remove());
-          const alreadyHasHeader = temp.querySelector('.official-doc-header') || temp.querySelector('.modira-unified-print-header');
+          /* گزارش فقط یک‌بار parse می‌شود؛ ساختن چند div موقت و کپی دوباره
+             innerHTML برای گزارش‌های حجیم فشار حافظه و هزینه GC را بالا می‌برد. */
+          const reportTemplate = document.createElement('template');
+          reportTemplate.innerHTML = String(innerHtml || '');
+          reportTemplate.content.querySelectorAll('.no-print, .page-header-bar, .toolbar-bar, button, select, input').forEach(el => el.remove());
+          const alreadyHasHeader = reportTemplate.content.querySelector('.official-doc-header') ||
+            reportTemplate.content.querySelector('.modira-unified-print-header');
           const reportHeader = alreadyHasHeader ? '' : this.renderUnifiedPrintHeader(b, titleText, metaLines);
+
+          paper.replaceChildren();
           paper.classList.remove('print-landscape');
-          paper.innerHTML = `
-            ${reportHeader ? `<div class="print-report-heading">${reportHeader}</div>` : ''}
-            <div class="print-report-content">${temp.innerHTML}</div>
-            <div class="print-report-footer">
-              <span>تهیه شده در نرم‌افزار جامع مدیریت ساختمان مدیرا (MODIRA)</span>
-              <span>تاریخ و ساعت چاپ: ${Num.formatText(Jalali.todayStr())} — ${Num.formatText(Jalali.nowTimeStr())}</span>
-            </div>
-          `;
+
+          if (reportHeader) {
+            const heading = document.createElement('div');
+            heading.className = 'print-report-heading';
+            heading.innerHTML = reportHeader;
+            paper.appendChild(heading);
+          }
+
+          const reportContent = document.createElement('div');
+          reportContent.className = 'print-report-content';
+          reportContent.appendChild(reportTemplate.content);
+          paper.appendChild(reportContent);
+
+          const footer = document.createElement('div');
+          footer.className = 'print-report-footer';
+          const brand = document.createElement('span');
+          brand.textContent = 'تهیه شده در نرم‌افزار جامع مدیریت ساختمان مدیرا (MODIRA)';
+          const printedAt = document.createElement('span');
+          printedAt.textContent = `تاریخ و ساعت چاپ: ${Num.formatText(Jalali.todayStr())} — ${Num.formatText(Jalali.nowTimeStr())}`;
+          footer.append(brand, printedAt);
+          paper.appendChild(footer);
+
           overlay.classList.add('open');
           requestAnimationFrame(() => {
             /* صفحه‌بندی به موتور چاپ مرورگر سپرده می‌شود تا همه ردیف‌های همه جدول‌ها
@@ -4364,6 +4413,7 @@
              اجازه تغییر جهت صفحات میانی را ندارد. دفتر روزنامه به‌دلیل ستون‌های
              متعدد همیشه در قطع A4 افقی چاپ می‌شود. */
           const isJournal = /دفتر\s*روزنامه/.test(String(titleText || ''));
+          const isUnitLedger = /کارتکس\s*مالی\s*واحد/.test(String(titleText || ''));
           const printablePortraitWidth = 180 * (96 / 25.4);
           const hasWideContent = Array.from(paper.querySelectorAll('table, .table-wrap, .table-responsive'))
             .some(el => {
@@ -4371,12 +4421,11 @@
               const minWidth = parseFloat(style.minWidth) || 0;
               return Math.max(el.scrollWidth || 0, minWidth) > printablePortraitWidth + 8;
             });
-          /* جهت صفحه فقط یک بار برای کل گزارش تعیین می‌شود.
-             دفتر روزنامه همیشه A4 پرتره است؛ عرض جدول و ستون‌ها در همین عرض مهار می‌شود
-             تا مرورگر برای صفحات میانی مجبور به تغییر جهت یا بزرگ‌نمایی نشود. */
-          const landscape = isJournal ? false : hasWideContent;
+          /* دفتر روزنامه الزاماً A4 افقی است؛ سایر گزارش‌ها بر اساس عرض محتوا تنظیم می‌شوند. */
+          const landscape = isJournal ? true : (isUnitLedger || hasWideContent);
           paper.classList.toggle('print-landscape', landscape);
           paper.classList.toggle('print-journal', isJournal);
+          paper.classList.toggle('print-unit-ledger', isUnitLedger);
           paper.dataset.printOrientation = landscape ? 'landscape' : 'portrait';
 
           /* یک @page واحد برای کل سند چاپی تزریق می‌شود. استفاده از page name
@@ -4394,17 +4443,22 @@
 
         closePrintOverlay() {
           const overlay = document.getElementById('printOverlay');
+          const paper = document.getElementById('printA4Content');
           if (overlay) overlay.classList.remove('open');
+          /* گزارش چاپی پس از بستن پیش‌نمایش دیگر لازم نیست؛ آزادسازی DOM حجیم
+             مانع باقی‌ماندن جدول‌ها و ردیف‌های چاپ در حافظه هنگام ادامه کار می‌شود. */
+          if (paper) {
+            paper.replaceChildren();
+            paper.classList.remove('print-landscape', 'print-journal', 'print-unit-ledger');
+            delete paper.dataset.printOrientation;
+          }
         },
 
         printCurrentModal() {
           const modalBodyEl = document.getElementById('modalBody');
           if (!modalBodyEl) return;
           const titleText = document.getElementById('modalTitleText')?.textContent || 'گزارش رسمی مدیرا';
-          const temp = document.createElement('div');
-          temp.innerHTML = modalBodyEl.innerHTML;
-          temp.querySelectorAll('.no-print, button').forEach(el => el.remove());
-          this.openPrintPreview(titleText, temp.innerHTML);
+          this.openPrintPreview(titleText, modalBodyEl.innerHTML);
         },
 
         printCurrentPage(pageTitle = 'گزارش سیستم مدیرا', customHtml = null, metaLines = []) {
@@ -4414,10 +4468,7 @@
           }
           const mainEl = document.getElementById('mainContent');
           if (!mainEl) return;
-          const temp = document.createElement('div');
-          temp.innerHTML = mainEl.innerHTML;
-          temp.querySelectorAll('.no-print, .page-header-bar, .toolbar-bar, button, select, input').forEach(el => el.remove());
-          this.openPrintPreview(pageTitle, temp.innerHTML, metaLines);
+          this.openPrintPreview(pageTitle, mainEl.innerHTML, metaLines);
         },
 
         requireActiveBuilding() {
@@ -4449,6 +4500,8 @@
             def_units: () => Pages.units(),
             def_persons: () => Pages.persons(),
             def_contractors: () => Pages.contractors(),
+            def_contractor_contracts: () => Pages.contractorContractDefinitions(),
+            manage_contractor_contracts: () => Pages.contractorContracts(),
             def_accounts: () => Pages.accounts(),
             def_expense_heads: () => Pages.expenseHeads(),
             chg_issue: () => Pages.chargeIssueManual(),
@@ -4957,7 +5010,7 @@
           });
           this._lastDashCashflowState={buildingId,series};
           if (!series.some(x=>x.recSum||x.expSum||x.balance)) { cont.innerHTML='<p style="color:var(--text-muted);padding:18px 0;text-align:center;">داده‌ای برای رسم نمودار گردش مالی در این بازه ثبت نشده است.</p>'; return; }
-          const W=760,H=270,L=90,R=18,T=18,B=48,PW=W-L-R,PH=H-T-B;
+          const W=760,H=350,L=90,R=18,T=24,B=54,PW=W-L-R,PH=H-T-B;
           const minValue=Math.min(0,...series.flatMap(x=>[x.recSum,x.expSum,x.balance]));
           const maxValue=Math.max(1,...series.flatMap(x=>[x.recSum,x.expSum,x.balance]));
           const span=Math.max(1,maxValue-minValue);
@@ -4968,10 +5021,61 @@
           let bars='';
           series.forEach((x,i)=>{
             const cx=L+slot*(i+.5), vals=[x.recSum,x.expSum,x.balance], colors=['#20a464','#e5484d','#3478c8'];
-            vals.forEach((v,j)=>{const xx=cx+(j-1)*(bw+3)-bw/2, yy=v>=0?y(v):zeroY, hh=Math.max(1,Math.abs(y(v)-zeroY));bars+=`<rect x="${xx}" y="${yy}" width="${bw}" height="${hh}" rx="3" fill="${colors[j]}"><title>${x.label}: ${['دریافتی‌های ماه','هزینه‌های ثبت‌شده ماه','مانده واقعی پایان ماه'][j]} ${Num.money(v)}</title></rect>`;});
+            vals.forEach((v,j)=>{const xx=cx+(j-1)*(bw+3)-bw/2, yy=v>=0?y(v):zeroY, hh=Math.max(1,Math.abs(y(v)-zeroY));bars+=`<rect class="dash-cf-bar" tabindex="0" role="button" aria-label="${x.label}، ${['دریافتی‌های ماه','هزینه‌های ثبت‌شده ماه','مانده واقعی پایان ماه'][j]}: ${Num.money(v)}" data-value="${v}" data-label="${x.label} — ${['دریافتی‌های ماه','هزینه‌های ثبت‌شده ماه','مانده واقعی پایان ماه'][j]}" x="${xx}" y="${yy}" width="${bw}" height="${hh}" rx="3" fill="${colors[j]}" onclick="Pages._selectDashCashflowBar(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();Pages._selectDashCashflowBar(this)}"><title>${x.label}: ${['دریافتی‌های ماه','هزینه‌های ثبت‌شده ماه','مانده واقعی پایان ماه'][j]} ${Num.money(v)}</title></rect>`;});
             bars+=`<text x="${cx}" y="${H-13}" text-anchor="middle" fill="var(--text-secondary)" font-size="10" font-weight="700">${x.label}</text>`;
           });
-          cont.innerHTML=`<div style="display:flex;gap:14px;font-size:11.5px;margin-bottom:8px;flex-wrap:wrap;color:var(--text-secondary);"><span><i style="display:inline-block;width:10px;height:10px;background:#20a464;margin-left:5px"></i>دریافتی‌های همان ماه</span><span><i style="display:inline-block;width:10px;height:10px;background:#e5484d;margin-left:5px"></i>هزینه‌های ثبت‌شده همان ماه</span><span><i style="display:inline-block;width:10px;height:10px;background:#3478c8;margin-left:5px"></i>مانده واقعی بانک و صندوق در پایان ماه</span></div><div style="width:100%;overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;min-width:520px;display:block">${grid}<line x1="${L}" y1="${zeroY}" x2="${W-R}" y2="${zeroY}" stroke="var(--border-strong)"/>${bars}</svg></div>`;
+          cont.innerHTML=`<div style="display:flex;gap:14px;font-size:11.5px;margin-bottom:8px;flex-wrap:wrap;color:var(--text-secondary);"><span><i style="display:inline-block;width:10px;height:10px;background:#20a464;margin-left:5px"></i>دریافتی‌های همان ماه</span><span><i style="display:inline-block;width:10px;height:10px;background:#e5484d;margin-left:5px"></i>هزینه‌های ثبت‌شده همان ماه</span><span><i style="display:inline-block;width:10px;height:10px;background:#3478c8;margin-left:5px"></i>مانده واقعی بانک و صندوق در پایان ماه</span></div><div style="width:100%;overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto;min-width:0;max-width:100%;display:block;overflow:visible">${grid}<line x1="${L}" y1="${zeroY}" x2="${W-R}" y2="${zeroY}" stroke="var(--border-strong)"/>${bars}</svg></div>`;
+        },
+
+        _selectDashCashflowBar(bar) {
+          if (!bar) return;
+          const svg = bar.ownerSVGElement;
+          if (!svg) return;
+          svg.querySelectorAll('.dash-cf-value-label').forEach(el => el.remove());
+          svg.querySelectorAll('.dash-cf-bar').forEach(el => el.setAttribute('stroke', 'none'));
+          bar.setAttribute('stroke', '#142B4A');
+          bar.setAttribute('stroke-width', '2');
+
+          const x = Number(bar.getAttribute('x')) + Number(bar.getAttribute('width')) / 2;
+          const barTop = Number(bar.getAttribute('y'));
+          const barHeight = Number(bar.getAttribute('height'));
+          const barWidth = Number(bar.getAttribute('width'));
+          const value = Number(bar.dataset.value || 0);
+          const labelText = Num.toDisplayDigits(Num.money(value));
+          const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          label.setAttribute('class', 'dash-cf-value-label');
+          label.setAttribute('text-anchor', 'middle');
+          label.setAttribute('dominant-baseline', 'middle');
+          label.setAttribute('font-size', '10');
+          label.setAttribute('font-weight', '900');
+          label.setAttribute('letter-spacing', '.1px');
+          label.setAttribute('paint-order', 'stroke');
+          label.textContent = labelText;
+          svg.appendChild(label);
+
+          // چون متن پس از چرخش عمودی می‌شود، طول واقعی متن روی محور ارتفاع ستون سنجیده می‌شود.
+          let textLength = 0;
+          try { textLength = label.getComputedTextLength(); } catch (_) {}
+          if (!Number.isFinite(textLength) || textLength < 1) textLength = labelText.length * 6.2;
+          const innerGap = 9;
+          const fitsInside = barHeight >= textLength + innerGap * 2 && barWidth >= 13;
+          const labelY = fitsInside
+            ? barTop + innerGap + textLength / 2
+            : Math.max(textLength / 2 + 3, barTop - 7 - textLength / 2);
+
+          label.setAttribute('x', String(x));
+          label.setAttribute('y', String(labelY));
+          label.setAttribute('transform', `rotate(-90 ${x} ${labelY})`);
+          if (fitsInside) {
+            label.setAttribute('fill', '#FFFFFF');
+            label.setAttribute('stroke', 'rgba(0,0,0,.48)');
+            label.setAttribute('stroke-width', '.9');
+          } else {
+            // برای ستون کوتاه، برچسب مشکی بیرون ستون و با فاصله از لبه بالایی قرار می‌گیرد.
+            label.setAttribute('fill', '#111827');
+            label.setAttribute('stroke', '#FFFFFF');
+            label.setAttribute('stroke-width', '1.5');
+          }
         },
 
         _printDashCashflowReport(buildingId) {
@@ -5421,6 +5525,69 @@
             document.querySelectorAll('#mainContent [data-account-search]').forEach(row => row.style.display = !q || Num.normalizeSearch(row.getAttribute('data-account-search') || '').includes(q) ? '' : 'none');
           };
         },
+
+
+
+        contractorContractDefinitions() {
+          const b=UI.requireActiveBuilding();if(!b)return;
+          const all=(DB.state.contractorContracts||[]).filter(c=>c.buildingId===b.id);
+          const vendor=id=>DB.state.contractors.find(v=>v.id===id)?.name||'-';
+          const state=c=>c.status==='ended'?'خاتمه‌یافته':c.status==='inactive'?'غیرفعال':c.status==='paused'||c.active===false?'متوقف‌شده':'فعال';
+          const method=c=>c.pricingModel==='fixed'?'فقط مبلغ ثابت':c.pricingModel==='fixed_invoice'?'ثابت + فاکتور':`ثابت + فاکتور + ${Num.format(c.percent||0)}٪`;
+          const root=document.getElementById('mainContent');
+          root.innerHTML=UI.pageShell('تعریف قراردادهای پیمانکاران','ثبت و مشاهده قراردادهای خدمات پیمانکاری',`
+            <style>.ccdef-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.ccdef-toolbar input{flex:1;min-width:220px}.ccdef-table td{vertical-align:middle}.ccdef-state{white-space:nowrap}</style>
+            <div class="toolbar-bar" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="badge-pill badge-info">${Num.format(all.length)} قرارداد ثبت‌شده · ${UI.esc(b.name)}</span><button class="btn btn-teal" onclick="Modals.contractForm()"><span aria-hidden="true">＋</span> تعریف قرارداد جدید</button></div>
+            <div class="ccdef-toolbar"><input id="ccDefSearch" class="form-control" placeholder="جست‌وجو در تمام مشخصات قراردادها..." oninput="Pages.filterContractDefinitions()"><select id="ccDefStatus" class="form-control" onchange="Pages.filterContractDefinitions()"><option value="">همه وضعیت‌ها</option><option value="active">فعال</option><option value="inactive">غیرفعال</option><option value="paused">متوقف‌شده</option><option value="ended">خاتمه‌یافته</option></select></div>
+            <div class="card" style="padding:12px"><div class="table-wrap"><table class="ccdef-table" id="ccDefTable"><thead><tr><th>ردیف</th><th>عنوان قرارداد / خدمت</th><th>نام پیمانکار</th><th>تاریخ شروع / پایان</th><th>تناوب دوره</th><th>سرفصل هزینه</th><th>مبلغ ثابت / درصد متغیر</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>${all.map((c,i)=>{const h=DB.state.expenseHeads.find(x=>x.id===c.headId);const st=c.status==='ended'?'ended':c.status==='inactive'?'inactive':c.status==='paused'||c.active===false?'paused':'active';return `<tr data-search="${UI.esc(`${c.title||''} ${c.serviceTitle||''} ${vendor(c.contractorId)} ${DB.state.contractors.find(v=>v.id===c.contractorId)?.mobile||''} ${c.contractNumber||''} ${c.contractDate||''} ${c.startDate||''} ${c.endDate||''} ${c.firstDueDate||''} ${c.frequency||''} ${h?.title||''} ${c.baseAmount||''} ${c.percent||''} ${c.reminderDays||''} ${c.notes||''} ${c.pricingModel||''} ${st}`.toLowerCase())}" data-status="${st}"><td>${Num.format(i+1)}</td><td><strong>${UI.esc(c.title||'-')}</strong><small style="display:block;color:var(--text-muted)">${UI.esc(c.serviceTitle||'')}</small></td><td>${UI.esc(vendor(c.contractorId))}</td><td>${Num.formatText(c.startDate||'-')} / ${Num.formatText(c.endDate||'بدون پایان')}</td><td>${UI.esc(c.periodLabel||c.frequency||'-')}</td><td>${UI.esc(h?.title||'-')}</td><td>${Num.money(c.baseAmount||0)}${c.pricingModel==='fixed_invoice_percent'?` / ${Num.format(c.percent||0)}٪`:''}</td><td class="ccdef-state"><span class="badge-pill ${st==='active'?'badge-success':st==='paused'?'badge-warning':'badge-neutral'}">${state(c)}</span></td><td><button class="btn btn-outline btn-sm" onclick="Modals.contractDetail('${c.id}')">مشاهده</button></td></tr>`}).join('')||'<tr><td colspan="9" style="text-align:center;padding:25px;color:var(--text-muted)">هنوز قراردادی ثبت نشده است.</td></tr>'}</tbody></table></div></div>
+          `,false);
+        },
+        filterContractDefinitions(){const q=Num.normalizeSearch(document.getElementById('ccDefSearch')?.value||'');const st=document.getElementById('ccDefStatus')?.value||'';document.querySelectorAll('#ccDefTable tbody tr[data-search]').forEach(tr=>tr.style.display=(!q||Num.normalizeSearch(tr.dataset.search||'').includes(q))&&(!st||tr.dataset.status===st)?'':'none');},
+
+        contractorContracts() {
+          const b=UI.requireActiveBuilding();if(!b)return;
+          Actions.syncContractOccurrences(b.id);
+          const contracts=(DB.state.contractorContracts||[]).filter(c=>c.buildingId===b.id);
+          const occurrences=(DB.state.contractorServiceOccurrences||[]).filter(o=>o.buildingId===b.id);
+          const today=Jalali.todayStr();
+          const vendor=id=>DB.state.contractors.find(v=>v.id===id);
+          const statusOf=o=>o.status==='scheduled'&&Jalali.compare(o.dueDate,today)<=0?'due':o.status;
+          const contractOf=o=>contracts.find(c=>c.id===o.contractId);
+          const near=occurrences.filter(o=>{const c=contractOf(o);return c&&c.status!=='paused'&&c.status!=='inactive'&&c.status!=='ended'&&o.status==='scheduled'&&Jalali.compare(today,Jalali.addDays(o.dueDate,-Number(c.reminderDays??3)))>=0&&Jalali.compare(today,o.dueDate)<=0;});
+          const follow=occurrences.filter(o=>['due','followup'].includes(statusOf(o))&&contractOf(o)?.status!=='paused'&&contractOf(o)?.status!=='inactive'&&contractOf(o)?.status!=='ended'&&contractOf(o)?.active!==false);
+          const doing=occurrences.filter(o=>statusOf(o)==='in_progress'&&contractOf(o)?.status!=='paused'&&contractOf(o)?.status!=='inactive'&&contractOf(o)?.status!=='ended'&&contractOf(o)?.active!==false);
+          const waiting=occurrences.filter(o=>statusOf(o)==='done_waiting_cost');
+          const stopped=contracts.filter(c=>['paused','inactive','ended'].includes(c.status)||c.active===false);
+          const labels={near:'قراردادهای به تاریخ سررسید نزدیک',follow:'قراردادهای سررسیدشده / نیازمند پیگیری',doing:'قراردادهای در حال انجام',waiting:'قراردادهای در انتظار ثبت هزینه',stopped:'قراردادهای متوقف / خاتمه‌یافته'};
+          const icons={near:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M7 2.8v3.4M17 2.8v3.4M3 9h18M8 13h3M8 17h2"/></svg>',follow:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M12 3v1"/></svg>',doing:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 13l-3-3z"/></svg>',waiting:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg>',stopped:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 8v8M15 8v8"/></svg>'};
+          const count={near:near.length,follow:follow.length,doing:doing.length,waiting:waiting.length,stopped:stopped.length};
+          const activity=[...(DB.state.contractorContractHistory||[]).filter(h=>contracts.some(c=>c.id===h.contractId)).map(h=>({...h,kind:'contract'})),...(DB.state.contractorOccurrenceHistory||[]).filter(h=>occurrences.some(o=>o.id===h.occurrenceId)).map(h=>({...h,kind:'occurrence'}))].sort((a,z)=>(z.date||'').localeCompare(a.date||'')||(z.time||'').localeCompare(a.time||'')).slice(0,12);
+          const root=document.getElementById('mainContent');
+          root.innerHTML=UI.pageShell('مدیریت قراردادهای پیمانکاران','داشبورد عملیاتی سررسیدها، پیگیری خدمات و ثبت هزینه پیمانکاران',`
+            <style>
+              .cc-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:12px 0}
+              .cc-kpi{min-width:0;padding:13px 9px;border:1px solid var(--border-color);border-radius:12px;background:var(--card-bg,var(--bg-card));cursor:pointer;text-align:center;transition:.16s ease;box-shadow:0 2px 7px rgba(20,43,74,.045)}
+              .cc-kpi:hover{border-color:var(--primary);transform:translateY(-2px)}.cc-kpi.active{border:2px solid var(--primary);background:rgba(20,43,74,.055)}
+              .cc-kpi .cc-ico{width:37px;height:37px;margin:0 auto 7px;border-radius:11px;display:grid;place-items:center;background:rgba(20,43,74,.08);color:var(--primary)}.cc-kpi .cc-ico svg{width:23px;height:23px}
+              .cc-kpi strong{display:block;font-size:11px;line-height:1.7;color:var(--text-main)}.cc-kpi b{display:block;font-size:23px;margin-top:3px;color:var(--primary)}
+              .cc-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.cc-toolbar input{flex:1;min-width:230px}
+              .cc-ops{display:flex;gap:5px;flex-wrap:wrap}.cc-activity{font-size:12px}
+              @media(max-width:900px){.cc-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.cc-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-toolbar>*{flex:1 1 100%;max-width:none!important}}
+              @media print{.cc-toolbar,.cc-kpis,.no-print{display:none!important}}
+            </style>
+            <div class="toolbar-bar" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="badge-pill badge-info">${Num.format(contracts.length)} قرارداد · ${UI.esc(b.name)}</span><button class="btn btn-primary" onclick="UI.printCurrentPage('مدیریت قراردادهای پیمانکاران - ${UI.esc(b.name)}')">🖨️ چاپ</button></div>
+            <div class="cc-kpis">${['near','follow','doing','waiting','stopped'].map(k=>`<div class="cc-kpi ${k==='near'?'active':''}" data-cc-card="${k}" onclick="Pages.selectContractDashboard('${k}')"><div class="cc-ico">${icons[k]}</div><strong>${labels[k]}</strong><b>${Num.format(count[k])}</b></div>`).join('')}</div>
+            <div class="card" style="padding:13px;margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><h3 id="ccDashboardTitle" style="margin:0;font-size:14px">${labels.near}</h3><span class="cc-hint">برای تغییر وضعیت، تأیید مدیر دریافت می‌شود.</span></div>
+              <div class="cc-toolbar"><input id="ccDashSearch" class="form-control" placeholder="جست‌وجو در سررسید، قرارداد، خدمت، پیمانکار، تلفن و وضعیت..." oninput="Pages.renderContractDashboardRows()"></div>
+              <div class="table-wrap"><table id="ccDashTable"><thead><tr><th>ردیف</th><th>سررسید</th><th>قرارداد</th><th>نوع خدمت</th><th>نام پیمانکار</th><th>شماره تلفن پیمانکار</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="ccDashTbody"></tbody></table></div>
+            </div>
+            <div class="card" style="padding:13px"><h3 style="font-size:14px;margin:0 0 9px">آخرین فعالیت‌ها و پیگیری‌ها</h3><div class="table-wrap"><table class="cc-activity"><thead><tr><th>تاریخ و ساعت</th><th>قرارداد / خدمت</th><th>نوع فعالیت</th><th>شرح فعالیت</th><th>عملیات</th></tr></thead><tbody>${activity.map(a=>{const o=a.occurrenceId?occurrences.find(x=>x.id===a.occurrenceId):null;const c=contracts.find(x=>x.id===(a.contractId||o?.contractId));return `<tr><td>${Num.formatText(a.date||'-')} ${UI.esc(a.time||'')}</td><td>${UI.esc(c?.title||o?.serviceTitle||'-')}</td><td>${UI.esc(a.type||'-')}</td><td>${UI.esc(a.description||'-')}</td><td>${o?`<button class="btn btn-outline btn-sm" onclick="Modals.occurrenceDetail('${o.id}')">مشاهده</button>`:c?`<button class="btn btn-outline btn-sm" onclick="Modals.contractDetail('${c.id}')">مشاهده</button>`:'-'}</td></tr>`}).join('')||'<tr><td colspan="5" style="text-align:center;padding:18px;color:var(--text-muted)">هنوز فعالیتی ثبت نشده است.</td></tr>'}</tbody></table></div></div>
+          `,false);
+          this._ccDashboardData={near,follow,doing,waiting,stopped,contracts};this._ccDashboardSelection='near';this.renderContractDashboardRows();
+        },
+        selectContractDashboard(key){this._ccDashboardSelection=key;document.querySelectorAll('[data-cc-card]').forEach(x=>x.classList.toggle('active',x.dataset.ccCard===key));const title=document.getElementById('ccDashboardTitle');if(title)title.textContent=({near:'قراردادهای به تاریخ سررسید نزدیک',follow:'قراردادهای سررسیدشده / نیازمند پیگیری',doing:'قراردادهای در حال انجام',waiting:'قراردادهای در انتظار ثبت هزینه',stopped:'قراردادهای متوقف / خاتمه‌یافته'})[key];this.renderContractDashboardRows();},
+        renderContractDashboardRows(){const body=document.getElementById('ccDashTbody');if(!body)return;const d=this._ccDashboardData||{};const list=d[this._ccDashboardSelection||'near']||[];const q=Num.normalizeSearch(document.getElementById('ccDashSearch')?.value||'');const today=Jalali.todayStr();const st=o=>o.status==='scheduled'&&Jalali.compare(o.dueDate,today)<=0?'due':o.status;const statusLabel=o=>({scheduled:'سررسید نزدیک',due:'سررسیدشده / نیازمند پیگیری',followup:'نیازمند پیگیری',in_progress:'در حال انجام',done_waiting_cost:'در انتظار ثبت هزینه',closed:'ثبت هزینه شده',cancelled:'لغوشده'})[st(o)]||st(o);const rows=list.map((x,idx)=>{const isOcc=!!x.contractId;const c=isOcc?(d.contracts||[]).find(z=>z.id===x.contractId):x;const v=DB.state.contractors.find(z=>z.id===(x.contractorIdSnapshot||c?.contractorId));const date=x.dueDate||c?.startDate||'-';const text=`${date} ${c?.title||''} ${x.serviceTitle||c?.serviceTitle||''} ${x.contractorNameSnapshot||v?.name||''} ${v?.mobile||v?.phone||''} ${statusLabel(x)} ${c?.contractNumber||''}`;if(q&&!Num.normalizeSearch(text).includes(q))return '';const state= c?.status==='ended'?'خاتمه‌یافته':c?.status==='inactive'?'غیرفعال':c?.status==='paused'||c?.active===false?'متوقف‌شده':statusLabel(x);let ops='';if(this._ccDashboardSelection==='near'||this._ccDashboardSelection==='follow')ops=`<button class="btn btn-outline btn-sm" onclick="Modals.contractorCallLog('${x.id}')">پیگیری تماس‌ها</button><button class="btn btn-teal btn-sm" onclick="Actions.confirmOccurrenceTransition('${x.id}','in_progress')">شروع انجام خدمت</button><button class="btn btn-outline btn-sm" onclick="Actions.confirmContractPause('${c?.id||x.contractId}')">توقف قرارداد</button>`;else if(this._ccDashboardSelection==='doing')ops=`<button class="btn btn-outline btn-sm" onclick="Modals.occurrenceDetail('${x.id}')">جزئیات / فاکتور</button><button class="btn btn-teal btn-sm" onclick="Actions.completeOccurrence('${x.id}')">اتمام خدمت</button><button class="btn btn-outline btn-sm" onclick="Actions.confirmContractPause('${c?.id||x.contractId}')">توقف قرارداد</button>`;else if(this._ccDashboardSelection==='waiting')ops=`<button class="btn btn-teal btn-sm" onclick="Actions.openContractExpense('${x.id}')">بررسی و ثبت هزینه</button>`;else ops=`<button class="btn btn-outline btn-sm" onclick="Modals.contractDetail('${c?.id||x.id}')">مشاهده قرارداد</button>`;return `<tr><td>${Num.format(idx+1)}</td><td>${Num.formatText(date)}</td><td>${UI.esc(c?.title||'-')}</td><td>${UI.esc(x.serviceTitle||c?.serviceTitle||'-')}</td><td>${UI.esc(x.contractorNameSnapshot||v?.name||'-')}</td><td>${UI.esc(v?.mobile||v?.phone||'-')}</td><td>${UI.esc(state)}</td><td><div class="cc-ops">${ops}</div></td></tr>`}).filter(Boolean);body.innerHTML=rows.length?rows.join(''):'<tr><td colspan="8" style="text-align:center;padding:22px;color:var(--text-muted)">موردی در این وضعیت وجود ندارد.</td></tr>';},
+        filterContractStatus(){},filterContractOccurrences(){},applyContractFilters(){},
 
         expenseHeads() {
           const root = document.getElementById('mainContent');
@@ -6423,6 +6590,7 @@
                 </div>
                 <div style="display:flex;gap:6px;">
                   <button type="button" class="btn btn-outline btn-sm" onclick="UI.printCurrentPage('گزارش هزینه‌ها و فاکتورها')">🖨️ چاپ</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="UI.navigateTo('manage_contractor_contracts')">مدیریت قراردادها</button>
                   <button type="button" class="btn btn-teal" onclick="Modals.expenseForm()">+ ثبت هزینه / فاکتور جدید</button>
                 </div>
               </div>
@@ -8998,7 +9166,7 @@
             value = Number(value || 0);
             if (!value) return compact ? '۰' : 'تسویه';
             const isDebit = item.balanceMode === 'debit' ? value > 0 : value < 0;
-            return `${Num.money(Math.abs(value))}${compact ? '' : (isDebit ? ' (بدهکار)' : ' (بستانکار)')}`;
+            return `${Num.money(Math.abs(value))}${compact ? '' : (isDebit ? ' (بد)' : ' (بس)')}`;
           };
           // مانده خالص تجمیعی: بدهکار مثبت و بستانکار منفی در جمع کل لحاظ می‌شود.
           const totalBalance = Object.values(ledgers).reduce((sum, item) => sum + (item.balanceMode === 'debit' ? 1 : -1) * Number(item.data.balance || 0), 0);
@@ -9013,8 +9181,8 @@
                   sDeb += Number(r.debit || 0); sCred += Number(r.credit || 0);
                   const isOp = r.isOpening === true; if (!isOp) realRowNo += 1;
                   let balTxt = `<span class="amt-settled-green">تسویه</span>`;
-                  if (r.balance > 0) balTxt = `<span class="amt-debtor-black">${Num.money(Math.abs(r.balance))} (${item.balanceMode === 'credit' ? 'بستانکار' : 'بدهکار'})</span>`;
-                  else if (r.balance < 0) balTxt = `<span class="amt-creditor-red">${Num.money(Math.abs(r.balance))} (${item.balanceMode === 'credit' ? 'بدهکار' : 'بستانکار'})</span>`;
+                  if (r.balance > 0) balTxt = `<span class="amt-debtor-black">${Num.money(Math.abs(r.balance))} (${item.balanceMode === 'credit' ? 'بس' : 'بد'})</span>`;
+                  else if (r.balance < 0) balTxt = `<span class="amt-creditor-red">${Num.money(Math.abs(r.balance))} (${item.balanceMode === 'credit' ? 'بد' : 'بس'})</span>`;
                   return `<tr style="${isOp ? 'background:var(--bg-subtle);font-weight:700;' : ''}">
                     <td>${isOp ? '-' : Num.format(realRowNo)}</td><td>${isOp ? '-' : Num.formatText(r.date)}</td>
                     <td>${isOp ? '-' : `<span class="rec-code-badge">${UI.esc(r.docCode || '-')}</span>`}</td>
@@ -9108,6 +9276,147 @@
           `);
         },
 
+
+
+        bulkContractForm() {
+          const b=DB.activeBuilding();if(!b)return;
+          this._bulkContractRowCount=0;
+          UI.openModal('ثبت گروهی قراردادهای پیمانکاران',`
+            <p class="ccf-note">هر ردیف پس از ذخیره یک قرارداد مستقل خواهد بود. ردیف ناقص ذخیره نمی‌شود و خطای آن جداگانه اعلام خواهد شد.</p>
+            <div class="form-group"><label>ساختمان</label><input class="form-control" readonly value="${UI.esc(b.name)}"></div>
+            <div id="ccBulkRows"></div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="Modals.addBulkContractRow()">+ افزودن ردیف قرارداد</button>
+          `,`<button class="btn btn-outline" onclick="UI.closeModal()">انصراف</button><button class="btn btn-teal" onclick="Actions.saveBulkContracts()">ذخیره قراردادهای معتبر</button>`);
+          this.addBulkContractRow();this.addBulkContractRow();
+        },
+        addBulkContractRow() {
+          const host=document.getElementById('ccBulkRows');if(!host)return;
+          const i=++this._bulkContractRowCount;
+          const vendors=(DB.state.contractors||[]).filter(v=>v.active!==false);
+          const heads=(DB.state.expenseHeads||[]).filter(h=>h.active!==false);
+          const htmlRow=`<div class="card cc-bulk-row" data-row="${i}" style="padding:11px;margin:9px 0">
+            <div style="display:flex;justify-content:space-between;align-items:center"><strong>قرارداد شماره ${Num.format(i)}</strong><button class="btn btn-danger btn-sm" onclick="this.closest('.cc-bulk-row').remove()">حذف ردیف</button></div>
+            <div class="form-grid" style="margin-top:8px">
+              <div class="form-group"><label>عنوان قرارداد *</label><input class="form-control" data-field="title"></div>
+              <div class="form-group"><label>پیمانکار *</label><select class="form-control" data-field="vendor"><option value="">انتخاب پیمانکار</option>${vendors.map(v=>`<option value="${v.id}">${UI.esc(v.name)}</option>`).join('')}</select></div>
+              <div class="form-group"><label>عنوان خدمت *</label><input class="form-control" data-field="service"></div>
+              <div class="form-group"><label>سرفصل هزینه *</label><select class="form-control" data-field="head"><option value="">انتخاب سرفصل</option>${heads.map(h=>`<option value="${h.id}">${UI.esc(h.code+' - '+h.title)}</option>`).join('')}</select></div>
+              <div class="form-group"><label>مبلغ ثابت *</label>${Num.renderMoneyInput(`ccBulkAmount${i}`,0,true)}</div>
+              <div class="form-group"><label>تناوب</label><select class="form-control" data-field="frequency"><option value="monthly">ماهانه</option><option value="weekly">هفتگی</option><option value="quarterly">فصلی</option><option value="annual">سالانه</option><option value="bimonthly">هر دو ماه</option><option value="semiannual">شش‌ماهه</option></select></div>
+              <div class="form-group"><label>تاریخ شروع *</label>${Jalali.renderField(`ccBulkStart${i}`,Jalali.todayStr(),true)}</div>
+              <div class="form-group"><label>اولین سررسید *</label>${Jalali.renderField(`ccBulkDue${i}`,Jalali.todayStr(),true)}</div>
+            </div></div>`;
+          host.insertAdjacentHTML('beforeend',htmlRow);
+        },
+
+        contractForm(id = null, copyFromId = null, targetBuildingId = null) {
+          const c=id?(DB.state.contractorContracts||[]).find(x=>x.id===id):copyFromId?(DB.state.contractorContracts||[]).find(x=>x.id===copyFromId):null;
+          const building=DB.activeBuilding();if(!building)return;
+          const vendors=(DB.state.contractors||[]).filter(v=>v.active!==false);const heads=(DB.state.expenseHeads||[]).filter(h=>h.active!==false);
+          const period=c?.frequency||'monthly';const pricingValue=c?.pricingModel||'fixed';
+          UI.openModal(id?'ویرایش قرارداد پیمانکار':'تعریف قرارداد جدید',`
+            <style>.ccf-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:11px}.ccf-grid .form-group{min-width:0;margin:0}.ccf-grid label{font-size:12px}.ccf-grid .r1a{grid-column:span 8}.ccf-grid .r1b{grid-column:span 4}.ccf-grid .r2{grid-column:span 4}.ccf-grid .r3{grid-column:span 3}.ccf-grid .r4a{grid-column:span 7}.ccf-grid .r4b{grid-column:span 5}.ccf-grid .r5a{grid-column:span 4}.ccf-grid .r5b{grid-column:span 4}.ccf-grid .r5c{grid-column:span 4}.ccf-grid .wide{grid-column:1/-1}.ccf-grid input,.ccf-grid select{min-height:40px}.ccf-grid #ccNewService{min-height:42px}.ccf-note{font-size:11px;color:var(--text-muted);line-height:1.8}@media(max-width:720px){.ccf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ccf-grid>[class*="r"]{grid-column:span 1}.ccf-grid .wide{grid-column:1/-1}}</style>
+            <input type="hidden" id="ccNewBuilding" value="${targetBuildingId||c?.buildingId||building.id}">
+            <div class="ccf-grid">
+              <div class="form-group r1a"><label>نام پیمانکار *</label><select id="ccNewVendor" class="form-control"><option value="">انتخاب پیمانکار</option>${vendors.map(v=>`<option value="${v.id}" ${c?.contractorId===v.id?'selected':''}>${UI.esc(v.name)}</option>`).join('')}</select></div>
+              <div class="form-group r1b"><label>یادآوری پیش از سررسید</label><select id="ccNewReminder" class="form-control">${[['0','بدون یادآوری قبلی'],['1','۱ روز قبل'],['3','۳ روز قبل'],['7','۷ روز قبل'],['custom','تعداد دلخواه']].map(([v,t])=>`<option value="${v}" ${(v==='custom'?Number(c?.reminderDays||0)>7:String(c?.reminderDays??3)===v)?'selected':''}>${t}</option>`).join('')}</select><input id="ccNewCustomReminder" class="form-control" type="number" min="1" max="365" value="${c?.reminderDays||10}" placeholder="تعداد روز" style="display:${Number(c?.reminderDays||0)>7?'block':'none'};margin-top:5px" oninput="this.dataset.custom='1'"></div>
+              <div class="form-group r2"><label>عنوان قرارداد *</label><input id="ccNewTitle" class="form-control" value="${UI.esc(c?.title||'')}" placeholder="عنوان قرارداد"></div>
+              <div class="form-group r2"><label>شماره قرارداد</label><input id="ccNewNumber" class="form-control" value="${UI.esc(c?.contractNumber||'')}"></div>
+              <div class="form-group r2"><label>تاریخ ثبت قرارداد</label>${Jalali.renderField('ccNewContractDate',c?.contractDate||Jalali.todayStr(),false)}</div>
+              <div class="form-group r3"><label>تاریخ شروع قرارداد *</label>${Jalali.renderField('ccNewStart',c?.startDate||Jalali.todayStr(),true)}</div>
+              <div class="form-group r3"><label>تاریخ پایان قرارداد</label>${Jalali.renderField('ccNewEnd',c?.endDate||'',false)}</div>
+              <div class="form-group r3"><label>تاریخ اولین سررسید *</label>${Jalali.renderField('ccNewFirstDue',c?.firstDueDate||c?.nextDueDate||Jalali.todayStr(),true)}</div>
+              <div class="form-group r3"><label>تناوب خدمت *</label><select id="ccNewFrequency" class="form-control">${[['daily','روزانه'],['weekly','هفتگی'],['monthly','ماهانه'],['bimonthly','هر دو ماه'],['quarterly','فصلی'],['semiannual','شش‌ماهه'],['annual','سالانه'],['interval','فاصله دلخواه']].map(([v,t])=>`<option value="${v}" ${period===v?'selected':''}>${t}</option>`).join('')}</select><input id="ccNewInterval" class="form-control" type="number" min="1" value="${c?.intervalDays||45}" placeholder="فاصله به روز" style="display:${period==='interval'?'block':'none'};margin-top:5px"></div>
+              <div class="form-group r4a"><label>عنوان خدمت *</label><input id="ccNewService" class="form-control" value="${UI.esc(c?.serviceTitle||'')}" placeholder="شرح خدمت یا سرویس مورد قرارداد"></div>
+              <div class="form-group r4b"><label>سرفصل هزینه *</label><select id="ccNewHead" class="form-control"><option value="">انتخاب سرفصل هزینه</option>${heads.map(h=>`<option value="${h.id}" ${c?.headId===h.id?'selected':''}>${UI.esc(h.code+' - '+h.title)}</option>`).join('')}</select></div>
+              <div class="form-group r5a"><label>روش محاسبه مالی *</label><select id="ccNewPricing" class="form-control" onchange="document.getElementById('ccPercentWrap').style.display=this.value==='fixed_invoice_percent'?'':'none'"><option value="fixed" ${pricingValue==='fixed'?'selected':''}>فقط مبلغ ثابت</option><option value="fixed_invoice" ${pricingValue==='fixed_invoice'?'selected':''}>ثابت + مبلغ فاکتور</option><option value="fixed_invoice_percent" ${pricingValue==='fixed_invoice_percent'?'selected':''}>ثابت + فاکتور + درصد</option></select></div>
+              <div class="form-group r5b"><label>مبلغ ثابت قرارداد (${UI.esc(Num.getCurrency())}) *</label>${Num.renderMoneyInput('ccNewBase',c?.baseAmount||0,true)}</div>
+              <div class="form-group r5c" id="ccPercentWrap" style="display:${pricingValue==='fixed_invoice_percent'?'block':'none'}"><label>درصد از مبلغ فاکتور</label><input id="ccNewPercent" class="form-control" type="number" min="0" max="100" step="0.01" value="${c?.percent||''}" placeholder="مثلاً ۱۰"></div>
+              <div class="form-group wide"><label>شرح و توضیحات</label><textarea id="ccNewNotes" class="form-control" rows="3">${UI.esc(c?.notes||'')}</textarea></div>${id?`<div class="form-group wide"><label>علت تغییر مبلغ / شرایط قرارداد (در صورت تغییر مبلغ الزامی است)</label><textarea id="ccNewChangeReason" class="form-control" rows="2" placeholder="علت تغییر مبلغ یا شرایط"></textarea></div>`:''}
+              <div class="form-group wide"><label>فایل قرارداد، الحاقیه‌ها و مدارک (PDF / JPG / PNG)</label><input id="ccNewFiles" type="file" class="form-control" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"><div class="ccf-note">حداکثر حجم هر فایل ۱۰ مگابایت است. فایل‌های قبلی حذف نمی‌شوند.</div>${Attachments.renderList(c?.attachments||[])}</div>
+            </div><p class="ccf-note">هر قرارداد شامل یک خدمت مشخص است. برنامه سررسیدهای بعدی مستقل از زمان ثبت هزینه محاسبه می‌شود.</p>
+          `,`<button class="btn btn-outline" onclick="UI.closeModal()">انصراف</button><button class="btn btn-teal" onclick="Actions.saveContract('${id||''}','${copyFromId||''}')">ذخیره قرارداد</button>`,true);
+          const rem=document.getElementById('ccNewReminder');rem?.addEventListener('change',()=>{const x=document.getElementById('ccNewCustomReminder');if(x)x.style.display=rem.value==='custom'?'block':'none'});
+          const freq=document.getElementById('ccNewFrequency');freq?.addEventListener('change',()=>{const x=document.getElementById('ccNewInterval');if(x)x.style.display=freq.value==='interval'?'block':'none'});
+        },
+
+        contractDetail(id) {
+          const c=(DB.state.contractorContracts||[]).find(x=>x.id===id);if(!c)return;
+          Actions.syncContractOccurrences(c.buildingId);
+          const v=DB.state.contractors.find(x=>x.id===c.contractorId);
+          const occ=(DB.state.contractorServiceOccurrences||[]).filter(o=>o.contractId===id).sort((a,z)=>z.dueDate.localeCompare(a.dueDate));
+          const history=(DB.state.contractorContractHistory||[]).filter(h=>h.contractId===id).sort((a,z)=>z.date.localeCompare(a.date));
+          const status=c.status==='ended'?'خاتمه‌یافته':c.status==='inactive'?'غیرفعال':c.status==='paused'||c.active===false?'متوقف':'فعال';
+          const method=c.pricingModel==='fixed'?'فقط مبلغ ثابت':c.pricingModel==='fixed_invoice'?'ثابت + فاکتور':'ثابت + فاکتور + درصد';
+          UI.openModal('پرونده قرارداد',`
+            <div class="card" style="padding:13px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>${UI.esc(c.title)}</strong><span class="badge-pill ${c.status==='ended'?'badge-neutral':c.status==='paused'?'badge-warning':'badge-success'}">${status}</span></div><div style="font-size:12px;color:var(--text-muted);margin-top:6px">${UI.esc(v?.name||'-')} · ${UI.esc(c.serviceTitle||'')}</div></div>
+            <div class="form-grid"><div><small>شماره قرارداد</small><strong style="display:block">${UI.esc(c.contractNumber||'-')}</strong></div><div><small>سرفصل</small><strong style="display:block">${UI.esc(DB.state.expenseHeads.find(h=>h.id===c.headId)?.title||'-')}</strong></div><div><small>بازه اعتبار</small><strong style="display:block">${UI.esc(c.startDate||'-')} تا ${UI.esc(c.endDate||'بدون تاریخ پایان')}</strong></div><div><small>مبلغ ثابت</small><strong style="display:block">${Num.money(c.baseAmount||0)}</strong></div><div><small>روش محاسبه</small><strong style="display:block">${method}</strong></div><div><small>تناوب</small><strong style="display:block">${UI.esc(c.periodLabel||c.frequency||'-')}</strong></div></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0"><button class="btn btn-yellow btn-sm" onclick="UI.closeModal();Modals.contractForm('${id}')">ویرایش</button><button class="btn btn-danger btn-sm" onclick="Actions.deleteContractRecord('${id}')">حذف قرارداد</button>${c.status==='paused'||c.status==='inactive'||c.active===false?`<button class="btn btn-teal btn-sm" onclick="Actions.setContractStatus('${id}','active')">فعال‌سازی مجدد</button>`:c.status==='ended'?'':`<button class="btn btn-outline btn-sm" onclick="Actions.confirmContractDeactivate('${id}')">غیرفعال‌سازی</button><button class="btn btn-outline btn-sm" onclick="Actions.confirmContractPause('${id}')">توقف موقت</button><button class="btn btn-danger btn-sm" onclick="Actions.endContract('${id}')">خاتمه قرارداد</button>`}<button class="btn btn-outline btn-sm" onclick="Actions.renewContract('${id}')">تمدید قرارداد</button><button class="btn btn-outline btn-sm" onclick="Actions.copyContract('${id}')">کپی برای ساختمان دیگر</button></div>
+            <h4 style="font-size:13px;margin:12px 0 7px">نوبت‌های خدمات</h4>
+            <div class="table-wrap"><table><thead><tr><th>سررسید</th><th>مبلغ مبنا</th><th>وضعیت</th><th>سند هزینه</th><th>عملیات</th></tr></thead><tbody>${occ.map(o=>`<tr><td>${Num.formatText(o.dueDate)}</td><td>${Num.money(o.calculatedAmount||o.baseAmountSnapshot||c.baseAmount||0)}</td><td>${UI.esc(Actions.occurrenceStatusLabel(o))}</td><td>${o.currentExpenseId?(DB.state.expenses.find(e=>e.id===o.currentExpenseId)?.recordCode||'ثبت‌شده'):'-'}</td><td><button class="btn btn-outline btn-sm" onclick="Modals.occurrenceDetail('${o.id}')">مشاهده / پیگیری</button></td></tr>`).join('')||'<tr><td colspan="5">نوبتی ثبت نشده است.</td></tr>'}</tbody></table></div>
+            <h4 style="font-size:13px;margin:14px 0 7px">مدارک قرارداد</h4>${Attachments.renderList(c.attachments||[])}
+            <h4 style="font-size:13px;margin:14px 0 7px">تاریخچه تغییرات</h4><div class="table-wrap"><table><thead><tr><th>تاریخ و ساعت</th><th>انجام‌دهنده</th><th>رویداد</th><th>شرح</th></tr></thead><tbody>${history.map(h=>`<tr><td>${Num.formatText(h.date)} ${UI.esc(h.time||'')}</td><td>${UI.esc(h.performedBy||'مدیر ساختمان')}</td><td>${UI.esc(h.type)}</td><td>${UI.esc(h.description||'-')}</td></tr>`).join('')||'<tr><td colspan="4">تغییری ثبت نشده است.</td></tr>'}</tbody></table></div>
+          `,`<button class="btn btn-outline" onclick="UI.closeModal()">بستن</button>`);
+        },
+
+        occurrenceDetail(id) {
+          const o=(DB.state.contractorServiceOccurrences||[]).find(x=>x.id===id);if(!o)return;
+          const c=(DB.state.contractorContracts||[]).find(x=>x.id===o.contractId);
+          const vendor=DB.state.contractors.find(v=>v.id===(o.contractorIdSnapshot||c?.contractorId));
+          const invoices=(DB.state.contractorServiceInvoices||[]).filter(x=>x.occurrenceId===id);
+          const expense=o.currentExpenseId?DB.state.expenses.find(e=>e.id===o.currentExpenseId):null;
+          UI.openModal('پرونده نوبت خدمت',`
+            <div class="card" style="padding:12px;margin-bottom:10px"><strong>${UI.esc(c?.title||'قرارداد خاتمه‌یافته')}</strong><div style="font-size:12px;color:var(--text-muted);margin-top:4px">${UI.esc(o.serviceTitle||c?.serviceTitle||'')} · ${UI.esc(o.contractorNameSnapshot||vendor?.name||'-')}</div><div style="margin-top:7px">سررسید: <strong>${Num.formatText(o.dueDate)}</strong> · وضعیت: <strong>${UI.esc(Actions.occurrenceStatusLabel(o))}</strong></div></div>
+            <div class="form-grid"><div><small>مبلغ ثابت</small><strong style="display:block">${Num.money(o.baseAmountSnapshot||c?.baseAmount||0)}</strong></div><div><small>روش محاسبه</small><strong style="display:block">${UI.esc(c?.pricingModel==='fixed'?'مبلغ ثابت':c?.pricingModel==='fixed_invoice'?'ثابت + فاکتور':'ثابت + فاکتور + درصد')}</strong></div><div><small>مبلغ فاکتورها</small><strong style="display:block">${Num.money(invoices.reduce((s,x)=>s+Number(x.amount||0),0))}</strong></div><div><small>مبلغ محاسبه‌شده</small><strong style="display:block">${Num.money(Actions.calculateOccurrenceAmount(o,c,invoices))}</strong></div></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0">
+              ${['scheduled','due'].includes(o.status)?`<button class="btn btn-teal btn-sm" onclick="Actions.setOccurrenceStatus('${id}','in_progress')">شروع انجام خدمت</button>`:''}
+              ${['scheduled','due','in_progress','followup'].includes(o.status)?`<button class="btn btn-outline btn-sm" onclick="Modals.followupForm('${id}')">تعویق / پیگیری مجدد</button><button class="btn btn-teal btn-sm" onclick="Actions.completeOccurrence('${id}')">ثبت انجام خدمت</button><button class="btn btn-danger btn-sm" onclick="Modals.cancelOccurrenceForm('${id}')">لغو نوبت</button>`:''}
+              ${o.status==='done_waiting_cost'?`<button class="btn btn-teal btn-sm" onclick="Actions.openContractExpense('${id}')">انتقال به ثبت هزینه</button>`:''}
+              ${expense?`<button class="btn btn-outline btn-sm" onclick="UI.closeModal();Modals.expenseDetail('${expense.id}')">مشاهده سند ${UI.esc(expense.recordCode||'')}</button><button class="btn btn-yellow btn-sm" onclick="UI.closeModal();Modals.expenseForm('${expense.id}')">ویرایش سند هزینه</button>`:''}
+              <button class="btn btn-outline btn-sm" onclick="Modals.invoiceForm('${id}')">+ افزودن فاکتور</button>
+            </div>
+            <h4 style="font-size:13px;margin:10px 0 6px">فاکتورها و پیوست‌ها</h4>
+            <div class="table-wrap"><table><thead><tr><th>شماره فاکتور</th><th>تاریخ</th><th>مبلغ</th><th>فایل‌ها</th><th>عملیات</th></tr></thead><tbody>${invoices.map(x=>`<tr><td>${UI.esc(x.invoiceNo||'-')}</td><td>${Num.formatText(x.date)}</td><td>${Num.money(x.amount)}</td><td>${Attachments.renderList(x.attachments||[])}</td><td><button class="btn btn-yellow btn-sm" onclick="Modals.invoiceForm('${id}','${x.id}')">ویرایش</button><button class="btn btn-danger btn-sm" onclick="Actions.deleteServiceInvoice('${x.id}')">حذف</button></td></tr>`).join('')||'<tr><td colspan="5">فاکتوری ثبت نشده است؛ وجود فاکتور الزامی نیست.</td></tr>'}</tbody></table></div>
+            <h4 style="font-size:13px;margin:12px 0 6px">گزارش انجام خدمت / توضیحات</h4><p style="font-size:12px;line-height:1.8">${UI.esc(o.completionNote||o.followupNote||'بدون توضیحات')}</p>
+            <h4 style="font-size:13px;margin:12px 0 6px">تاریخچه پیگیری نوبت</h4><div class="table-wrap"><table><thead><tr><th>تاریخ و ساعت</th><th>انجام‌دهنده</th><th>رویداد</th><th>شرح</th></tr></thead><tbody>${(DB.state.contractorOccurrenceHistory||[]).filter(h=>h.occurrenceId===id).sort((a,z)=>(z.date||'').localeCompare(a.date||'')||(z.time||'').localeCompare(a.time||'')).map(h=>`<tr><td>${Num.formatText(h.date)} ${UI.esc(h.time||'')}</td><td>${UI.esc(h.performedBy||'مدیر ساختمان')}</td><td>${UI.esc(h.type)}</td><td>${UI.esc(h.description||'-')}</td></tr>`).join('')||'<tr><td colspan="4">سابقه‌ای ثبت نشده است.</td></tr>'}</tbody></table></div>
+            <h4 style="font-size:13px;margin:12px 0 6px">پیوست‌های نوبت</h4>${Attachments.renderList(o.attachments||[])}
+            <div class="ccf-note" style="margin-top:10px">ثبت هزینه فقط یک بار مجاز است. ویرایش همان سند امکان‌پذیر است؛ ثبت مجدد تنها پس از حذف سند از مسیر حسابداری و آزادشدن ارتباط نوبت امکان دارد.</div>
+          `,`<button class="btn btn-outline" onclick="UI.closeModal()">بستن</button>`);
+        },
+
+        invoiceForm(occurrenceId, invoiceId='') {
+          const occurrence=(DB.state.contractorServiceOccurrences||[]).find(x=>x.id===occurrenceId);
+          if(occurrence?.status==='closed')return UI.toast('پس از ثبت نهایی هزینه، فاکتورها قابل تغییر نیستند. ابتدا سند هزینه را از مسیر حسابداری حذف کنید تا نوبت دوباره باز شود.','warning');
+          const old=invoiceId?(DB.state.contractorServiceInvoices||[]).find(x=>x.id===invoiceId):null;
+          UI.openModal(old?'ویرایش فاکتور نوبت خدمت':'افزودن فاکتور به نوبت خدمت',`
+            <div class="form-grid"><div class="form-group"><label>شماره فاکتور</label><input id="ccInvNo" class="form-control" value="${UI.esc(old?.invoiceNo||'')}"></div><div class="form-group"><label>تاریخ فاکتور *</label>${Jalali.renderField('ccInvDate',old?.date||Jalali.todayStr(),true)}</div><div class="form-group"><label>مبلغ فاکتور *</label>${Num.renderMoneyInput('ccInvAmount',old?.amount||0,true)}</div><div class="form-group" style="grid-column:1/-1"><label>فایل فاکتور (PDF / JPG / PNG)</label><input id="ccInvFiles" class="form-control" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">${Attachments.renderList(old?.attachments||[])}</div></div>
+            <p class="ccf-note">برای هر نوبت می‌توان چند فاکتور ثبت کرد. مبلغ فاکتورها طبق روش مالی قرارداد محاسبه می‌شود؛ فاکتور اجباری نیست.</p>
+          `,`<button class="btn btn-outline" onclick="UI.closeModal()">انصراف</button><button class="btn btn-teal" onclick="Actions.saveServiceInvoice('${occurrenceId}','${invoiceId}')">ذخیره فاکتور</button>`);
+        },
+
+        contractorCallLog(id){const o=(DB.state.contractorServiceOccurrences||[]).find(x=>x.id===id);if(!o)return;const logs=(DB.state.contractorOccurrenceHistory||[]).filter(h=>h.occurrenceId===id&&['تماس با پیمانکار','پیگیری تماس'].includes(h.type)).sort((a,z)=>(z.date||'').localeCompare(a.date||'')||(z.time||'').localeCompare(a.time||''));UI.openModal('پیگیری تماس‌ها و مکالمات پیمانکار',`<div class="form-grid"><div class="form-group"><label>تاریخ تماس</label>${Jalali.renderField('ccCallDate',Jalali.todayStr(),true)}</div><div class="form-group"><label>ساعت تماس</label><input id="ccCallTime" class="form-control" type="time" value="${Jalali.nowTimeStr()}"></div><div class="form-group" style="grid-column:1/-1"><label>نتیجه مکالمه و توضیحات *</label><textarea id="ccCallNote" class="form-control" rows="3" placeholder="پاسخ پیمانکار، زمان مراجعه، توافق و اقدام بعدی"></textarea></div></div><h4 style="font-size:13px;margin:12px 0 6px">سوابق تماس‌های این نوبت</h4><div class="table-wrap"><table><thead><tr><th>تاریخ و ساعت</th><th>شرح مکالمه</th></tr></thead><tbody>${logs.map(h=>`<tr><td>${Num.formatText(h.date)} ${UI.esc(h.time||'')}</td><td>${UI.esc(h.description||'-')}</td></tr>`).join('')||'<tr><td colspan="2">هنوز تماسی ثبت نشده است.</td></tr>'}</tbody></table></div>`,`<button class="btn btn-outline" onclick="UI.closeModal()">بستن</button><button class="btn btn-teal" onclick="Actions.saveContractorCall('${id}')">ثبت مکالمه</button>`);},
+        followupForm(id) {
+          UI.openModal('ثبت پیگیری مجدد',`<div class="form-group"><label>تاریخ پیگیری بعدی *</label>${Jalali.renderField('ccFollowDate',Jalali.addDays(Jalali.todayStr(),3),true)}</div><div class="form-group"><label>توضیحات پیگیری</label><textarea id="ccFollowNote" class="form-control" rows="3"></textarea></div>`,`<button class="btn btn-outline" onclick="UI.closeModal()">انصراف</button><button class="btn btn-teal" onclick="Actions.saveOccurrenceFollowup('${id}')">ثبت پیگیری</button>`);
+        },
+        cancelOccurrenceForm(id) {
+          UI.openModal('لغو نوبت خدمت',`<div class="form-group"><label>علت لغو نوبت *</label><textarea id="ccCancelReason" class="form-control" rows="3"></textarea></div>`,`<button class="btn btn-outline" onclick="UI.closeModal()">انصراف</button><button class="btn btn-danger" onclick="Actions.cancelOccurrence('${id}')">ثبت لغو نوبت</button>`);
+        },
+
+        contractorDirectory() {
+          const vendors=DB.state.contractors||[];
+          UI.openModal('بانک مشترک پیمانکاران',`
+            <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px"><button class="btn btn-teal" onclick="UI.closeModal();Modals.contractorForm()">+ افزودن پیمانکار</button><button class="btn btn-outline" onclick="UI.closeModal();UI.navigateTo('def_contractors')">مدیریت کامل پیمانکاران و فروشندگان</button></div>
+            <div class="table-wrap"><table><thead><tr><th>نام پیمانکار</th><th>فعالیت</th><th>تماس</th><th>پرونده</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>${vendors.map(v=>`<tr><td>${UI.esc(v.name)}</td><td>${UI.esc(v.activity||'-')}</td><td>${UI.esc(v.mobile||'-')}</td><td>${UI.esc(v.nationalId||v.companyId||'-')}</td><td>${v.active===false?'غیرفعال':'فعال'}</td><td><button class="btn btn-outline btn-sm" onclick="Modals.contractorProfileForm('${v.id}')">تکمیل پرونده</button></td></tr>`).join('')||'<tr><td colspan="6">پیمانکاری ثبت نشده است.</td></tr>'}</tbody></table></div>
+            <p class="ccf-note">این بانک از فهرست مشترک پیمانکاران مدیرا استفاده می‌کند و اطلاعات پایه پیمانکار در ساختمان‌های مختلف تکرار نمی‌شود.</p>
+          `,`<button class="btn btn-outline" onclick="UI.closeModal()">بستن</button>`);
+        },
+        contractorProfileForm(id) {
+          const v=DB.state.contractors.find(x=>x.id===id);if(!v)return;
+          UI.openModal('تکمیل پرونده پیمانکار',`
+            <div class="form-grid"><div class="form-group"><label>نوع پیمانکار</label><select id="ccVendorType" class="form-control"><option value="person" ${v.vendorType==='person'?'selected':''}>شخص حقیقی</option><option value="company" ${v.vendorType==='company'?'selected':''}>شخص حقوقی</option></select></div><div class="form-group"><label>کد ملی / شناسه ملی</label><input id="ccVendorNational" class="form-control" value="${UI.esc(v.nationalId||v.companyId||'')}"></div><div class="form-group"><label>نام شخص رابط</label><input id="ccVendorContact" class="form-control" value="${UI.esc(v.contactPerson||'')}"></div><div class="form-group"><label>شماره تماس جایگزین</label><input id="ccVendorAlt" class="form-control" value="${UI.esc(v.altMobile||'')}"></div><div class="form-group" style="grid-column:1/-1"><label>نشانی</label><input id="ccVendorAddress" class="form-control" value="${UI.esc(v.address||'')}"></div><div class="form-group" style="grid-column:1/-1"><label>توضیحات</label><textarea id="ccVendorNotes" class="form-control" rows="2">${UI.esc(v.contractNotes||'')}</textarea></div><div class="form-group" style="grid-column:1/-1"><label>مدارک پیمانکار (PDF / JPG / PNG)</label><input id="ccVendorFiles" class="form-control" type="file" multiple accept=".pdf,.jpg,.jpeg,.png">${Attachments.renderList(v.contractAttachments||[])}</div></div>
+          `,`<button class="btn btn-outline" onclick="UI.closeModal()">انصراف</button><button class="btn btn-teal" onclick="Actions.saveContractorProfile('${id}')">ذخیره پرونده</button>`);
+        },
+
         contractorForm(id = null) {
           const c = id ? DB.state.contractors.find(x => x.id === id) : null;
           const hasOpeningAmt = Number(c?.openingAmount || 0) > 0;
@@ -9163,11 +9472,13 @@
             const rows = ledger.rows.filter(r => r.isOpening || Jalali.isInRange(r.date, fromD, toD));
             let sDeb = 0, sCred = 0, realRowNo = 0;
 
+            // همسان‌سازی نمایش مانده پیمانکار با کارتکس واحدها:
+            // در کارتکس پیمانکار مانده مثبت = بستانکار و مانده منفی = بدهکار است.
             const finalBalHtml = ledger.balance > 0
-              ? `<span style="color:var(--text);">${Num.money(ledger.balance)} (بستانکار)</span>`
+              ? `<span class="amt-creditor-red">${Num.money(Math.abs(ledger.balance))} (بس)</span>`
               : (ledger.balance < 0
-                  ? `<span style="color:var(--danger);">${Num.money(ledger.balance)} (بدهکار)</span>`
-                  : `<span class="amt-settled-green">تسویه</span>`);
+                  ? `<span class="amt-debtor-black">${Num.money(Math.abs(ledger.balance))} (بد)</span>`
+                  : `<span class="amt-settled-green" style="font-weight:900;">تسویه</span>`);
 
             document.getElementById('clBodyBox').innerHTML = `
               <div class="table-wrap">
@@ -9192,9 +9503,9 @@
                           const isOp = r.isOpening === true;
                           if (!isOp) realRowNo += 1;
 
-                          let balHtml = `<span class="amt-settled-green">تسویه</span>`;
-                          if (r.balance > 0) balHtml = `<span style="color:var(--text);">${Num.money(r.balance)} (بستانکار)</span>`;
-                          else if (r.balance < 0) balHtml = `<span style="color:var(--danger);">${Num.money(r.balance)} (بدهکار)</span>`;
+                          let balHtml = `<span class="amt-settled-green" style="font-weight:900;">تسویه</span>`;
+                          if (r.balance > 0) balHtml = `<span class="amt-creditor-red">${Num.money(Math.abs(r.balance))} (بس)</span>`;
+                          else if (r.balance < 0) balHtml = `<span class="amt-debtor-black">${Num.money(Math.abs(r.balance))} (بد)</span>`;
 
                           return `
                             <tr style="${isOp ? 'background:var(--bg-subtle);font-weight:700;' : ''}">
@@ -9203,8 +9514,8 @@
                               <td>${isOp ? '-' : `<span class="rec-code-badge">${UI.esc(r.docCode || '-')}</span>`}</td>
                               <td><strong>${UI.esc(r.type)}</strong></td>
                               <td>${UI.esc(r.desc)}</td>
-                              <td>${r.debit > 0 ? Num.money(r.debit) : '-'}</td>
-                              <td>${r.credit > 0 ? Num.money(r.credit) : '-'}</td>
+                              <td style="color:var(--text);">${r.debit > 0 ? Num.money(r.debit) : '-'}</td>
+                              <td style="color:var(--success);">${r.credit > 0 ? Num.money(r.credit) : '-'}</td>
                               <td>${balHtml}</td>
                             </tr>
                           `;
@@ -9214,8 +9525,8 @@
                   <tfoot>
                     <tr>
                       <td colspan="5">جمع گردش بازه و مانده نهایی پیمانکار</td>
-                      <td>${Num.money(sDeb)}</td>
-                      <td>${Num.money(sCred)}</td>
+                      <td style="color:var(--text);">${Num.money(sDeb)}</td>
+                      <td style="color:var(--success);">${Num.money(sCred)}</td>
                       <td>${finalBalHtml}</td>
                     </tr>
                   </tfoot>
@@ -10438,10 +10749,20 @@
           `);
         },
 
-        expenseForm(id = null) {
+        expenseForm(id = null, contractContext = null) {
           const b = DB.activeBuilding();
           if (!b) return;
           const e = id ? DB.state.expenses.find(x => x.id === id) : null;
+          if (!contractContext && e?.contractOccurrenceId) {
+            contractContext = { contractOccurrenceId:e.contractOccurrenceId, contractId:e.contractId, contractorId:e.contractorId, headId:e.headId, amount:e.amount, calculatedAmount:e.contractCalculatedAmount ?? e.amount, editing:true, invoiceFiles:[], occurrenceFiles:[] };
+          }
+          this._contractExpenseContext = contractContext || null;
+          if (contractContext?.contractOccurrenceId) {
+            const linkedOccurrence = (DB.state.contractorServiceOccurrences || []).find(o => o.id === contractContext.contractOccurrenceId);
+            if (!contractContext.editing && linkedOccurrence?.currentExpenseId && DB.state.expenses.some(x => x.id === linkedOccurrence.currentExpenseId)) {
+              return UI.toast('برای این نوبت قبلاً هزینه ثبت شده است؛ همان سند را مشاهده یا ویرایش کنید.', 'warning');
+            }
+          }
           const groups = [...DB.state.expenseGroups]
             .filter(g => g.active !== false || g.id === e?.groupId)
             .sort((a, z) => Num.toLatin(a.code).localeCompare(Num.toLatin(z.code)));
@@ -10455,8 +10776,9 @@
             return c >= 300 && c < 330;
           });
 
-          const selGrpId = e?.groupId || currentGroups[0]?.id || groups[0]?.id || '';
-          const contractors = DB.state.contractors.filter(c => c.active !== false || c.id === e?.contractorId);
+          const contractHead = contractContext?.headId ? DB.state.expenseHeads.find(h=>h.id===contractContext.headId) : null;
+          const selGrpId = e?.groupId || contractHead?.groupId || currentGroups[0]?.id || groups[0]?.id || '';
+          const contractors = DB.state.contractors.filter(c => c.active !== false || c.id === e?.contractorId || c.id === contractContext?.contractorId);
           const accounts = DB.forBuilding('accounts').filter(a => a.active !== false);
 
           const renderGroupOptions = () => {
@@ -10476,6 +10798,7 @@
           };
 
           UI.openModal(e ? `ویرایش هزینه / فاکتور (${e.recordCode || ''})` : 'ثبت هزینه / فاکتور جدید', `
+            ${contractContext ? `<div class="card" style="padding:11px;margin-bottom:10px;border-right:4px solid var(--teal)"><strong>ثبت هزینه از قرارداد</strong><p style="font-size:12px;line-height:1.8;margin:5px 0">مبلغ محاسبه‌شده: <b>${Num.money(contractContext.calculatedAmount||0)}</b>. این سند پس از ثبت نهایی مانند سایر هزینه‌های مدیرا در حسابداری ادامه پیدا می‌کند.</p><div class="form-group"><label>علت اختلاف مبلغ (در صورت تغییر مبلغ محاسبه‌شده)</label><input id="mExpContractReason" class="form-control" placeholder="در صورت اصلاح مبلغ، علت را وارد کنید"></div></div>` : ''}
             <div class="form-grid">
               <div class="form-group">
                 <label>۱. گروه هزینه *</label>
@@ -10489,22 +10812,22 @@
               </div>
               <div class="form-group" style="grid-column:1 / -1;">
                 <label>۳. عنوان دقیق هزینه / شرح فاکتور *</label>
-                <input type="text" id="mExpTitle" class="form-control" value="${UI.esc(e?.title || '')}" placeholder="مثال: تعویض کنتاکتور تابلو آسانسور" />
+                <input type="text" id="mExpTitle" class="form-control" value="${UI.esc(contractContext?.title || e?.title || '')}" placeholder="مثال: تعویض کنتاکتور تابلو آسانسور" />
               </div>
               <div class="form-group">
                 <label>پیمانکار / فروشنده</label>
                 <select id="mExpCon" class="form-control">
                   <option value="">-- خرید متفرقه / بدون پیمانکار --</option>
-                  ${contractors.map(c => `<option value="${c.id}" ${e?.contractorId === c.id ? 'selected' : ''}>${UI.esc(c.name)}</option>`).join('')}
+                  ${contractors.map(c => `<option value="${c.id}" ${(contractContext?.contractorId || e?.contractorId) === c.id ? 'selected' : ''}>${UI.esc(c.name)}</option>`).join('')}
                 </select>
               </div>
               <div class="form-group">
                 <label>تاریخ فاکتور *</label>
-                ${Jalali.renderField('mExpDate', e?.date || Jalali.todayStr(), true)}
+                ${Jalali.renderField('mExpDate', contractContext?.date || e?.date || Jalali.todayStr(), true)}
               </div>
               <div class="form-group">
                 <label>مبلغ کل هزینه / فاکتور *</label>
-                ${Num.renderMoneyInput('mExpAmt', e?.amount || 0, true)}
+                ${Num.renderMoneyInput('mExpAmt', contractContext?.amount ?? e?.amount ?? 0, true)}
               </div>
               <div class="form-group">
                 <label>مبلغ بیعانه پرداختی (اختیاری)</label>
@@ -10554,7 +10877,7 @@
           `);
 
           this._preserveExpenseOverridesOnce = Boolean(e);
-          this._filterHeadsByGroup(e?.headId || '');
+          this._filterHeadsByGroup(contractContext?.headId || e?.headId || '');
         },
 
         _applyHeadAllocationDefault() {
@@ -11505,6 +11828,282 @@
             return;
           }
           this.confirmDeleteRecord('persons', id);
+        },
+
+
+        contractAddMonths(date, months, day=null) {
+          const p=Jalali.parse(date);if(!p)return '';
+          const total=p.jy*12+(p.jm-1)+Number(months||0);
+          const jy=Math.floor(total/12),jm=(total%12)+1;
+          const jd=Math.min(Number(day||p.jd),Jalali.monthLength(jy,jm));
+          return `${jy}/${String(jm).padStart(2,'0')}/${String(jd).padStart(2,'0')}`;
+        },
+        contractNextDate(c, previous) {
+          const f=c.frequency||'monthly';
+          if(f==='daily')return Jalali.addDays(previous,1);
+          if(f==='weekly')return Jalali.addDays(previous,7);
+          if(f==='interval')return Jalali.addDays(previous,Math.max(1,Number(c.intervalDays||45)));
+          const months={monthly:1,bimonthly:2,quarterly:3,semiannual:6,annual:12}[f]||1;
+          const p=Jalali.parse(previous);return this.contractAddMonths(previous,months,Number(c.monthDay||p?.jd||1));
+        },
+        syncContractOccurrences(buildingId) {
+          DB.state.contractorServiceOccurrences=DB.state.contractorServiceOccurrences||[];
+          DB.state.contractorContractHistory=DB.state.contractorContractHistory||[];
+          let changed=false;
+          const today=Jalali.todayStr();
+          (DB.state.contractorContracts||[]).filter(c=>c.buildingId===buildingId&&c.status!=='ended'&&c.status!=='paused'&&c.active!==false).forEach(c=>{
+            const existing=(DB.state.contractorServiceOccurrences||[]).filter(o=>o.contractId===c.id).sort((a,z)=>a.dueDate.localeCompare(z.dueDate));
+            let due=existing.length?this.contractNextDate(c,existing[existing.length-1].dueDate):Jalali.normalize(c.firstDueDate||c.nextDueDate||'');
+            if(!due)return;
+            let made=0, guard=0;
+            while(guard++<120 && made<48 && (!c.endDate||Jalali.compare(due,c.endDate)<=0)){
+              const key=`${c.id}|${due}`;
+              if(!(DB.state.contractorServiceOccurrences||[]).some(o=>o.uniqueKey===key)){
+                DB.state.contractorServiceOccurrences.push({id:DB.uid('cco'),uniqueKey:key,buildingId,contractId:c.id,dueDate:due,status:'scheduled',serviceTitle:c.serviceTitle,contractorIdSnapshot:c.contractorId,contractorNameSnapshot:(DB.state.contractors||[]).find(v=>v.id===c.contractorId)?.name||'',baseAmountSnapshot:Number(c.baseAmount||0),pricingModelSnapshot:c.pricingModel,percentSnapshot:Number(c.percent||0),createdAt:today,attachments:[]});changed=true;
+              }
+              const next=this.contractNextDate(c,due);if(!next||next===due)break;due=next;made++;
+              if(Jalali.compare(due,Jalali.addDays(today,550))>0)break;
+            }
+          });
+          if(changed)DB.save();
+        },
+        occurrenceStatusLabel(o) {
+          const s=o.status==='scheduled'&&Jalali.compare(o.dueDate,Jalali.todayStr())<=0?'due':o.status;
+          return ({scheduled:'برنامه‌ریزی‌شده',due:'سررسیدشده',in_progress:'در حال انجام',followup:'نیازمند پیگیری',done_waiting_cost:'انجام‌شده، در انتظار ثبت هزینه',closed:'بسته‌شده / ثبت نهایی هزینه',cancelled:'لغوشده'})[s]||s;
+        },
+        addContractHistory(contractId,type,description,oldValue=null,newValue=null) {
+          DB.state.contractorContractHistory=DB.state.contractorContractHistory||[];
+          DB.state.contractorContractHistory.push({id:DB.uid('cch'),contractId,date:Jalali.todayStr(),time:Jalali.nowTimeStr(),performedBy:'مدیر ساختمان',type,description,oldValue,newValue});
+        },
+
+        saveBulkContracts() {
+          const b=DB.activeBuilding();if(!b)return;
+          const rows=[...document.querySelectorAll('#ccBulkRows .cc-bulk-row')];
+          let saved=0;const errors=[];
+          rows.forEach((row,index)=>{
+            const get=k=>row.querySelector(`[data-field="${k}"]`)?.value||'';
+            const title=get('title').trim(),contractorId=get('vendor'),serviceTitle=get('service').trim(),headId=get('head');
+            const startDate=Jalali.normalize(document.getElementById(`ccBulkStart${row.dataset.row}`)?.value||'');
+            const firstDueDate=Jalali.normalize(document.getElementById(`ccBulkDue${row.dataset.row}`)?.value||'');
+            const baseAmount=Num.toBaseRial(document.getElementById(`ccBulkAmount${row.dataset.row}`)?.value||0);
+            if(!title||!contractorId||!serviceTitle||!headId||!startDate||!firstDueDate||baseAmount<=0){errors.push(`ردیف ${index+1}: اطلاعات ضروری ناقص است.`);return;}
+            if(Jalali.compare(firstDueDate,startDate)<0){errors.push(`ردیف ${index+1}: اولین سررسید قبل از تاریخ شروع است.`);return;}
+            const frequency=get('frequency')||'monthly';
+            const id=DB.uid('cc');
+            DB.state.contractorContracts.push({id,buildingId:b.id,title,contractorId,serviceTitle,headId,startDate,firstDueDate,endDate:'',frequency,periodLabel:({monthly:'ماهانه',weekly:'هفتگی',quarterly:'فصلی',annual:'سالانه',bimonthly:'هر دو ماه',semiannual:'شش‌ماهه'})[frequency],baseAmount,pricingModel:'fixed',percent:0,reminderDays:3,status:'active',active:true,attachments:[],notes:'',createdAt:Jalali.todayStr()});
+            this.addContractHistory(id,'ایجاد قرارداد','ثبت گروهی قرارداد.');
+            saved++;
+          });
+          if(!saved)return UI.toast(errors.join(' ' )||'هیچ ردیف معتبری برای ذخیره وجود ندارد.','error');
+          DB.save();UI.closeModal();UI.renderCurrentPage();UI.toast(`${Num.format(saved)} قرارداد مستقل ذخیره شد.${errors.length?' '+errors.join(' '):''}`,errors.length?'warning':'success');
+        },
+
+        saveContract(id,copyFromId='') {
+          const buildingId=document.getElementById('ccNewBuilding')?.value||'';
+          const title=document.getElementById('ccNewTitle')?.value.trim()||'';
+          const contractorId=document.getElementById('ccNewVendor')?.value||'';
+          const serviceTitle=document.getElementById('ccNewService')?.value.trim()||'';
+          const headId=document.getElementById('ccNewHead')?.value||'';
+          const startDate=Jalali.normalize(document.getElementById('ccNewStart')?.value||'');
+          const endDate=Jalali.normalize(document.getElementById('ccNewEnd')?.value||'');
+          let firstDueDate=Jalali.normalize(document.getElementById('ccNewFirstDue')?.value||'');
+          const scheduleMode=document.getElementById('ccNewScheduleMode')?.value||'first_due';
+          const baseAmount=Num.toBaseRial(document.getElementById('ccNewBase')?.value||0);
+          const pricingModel=document.getElementById('ccNewPricing')?.value||'fixed';
+          const percent=Number(Num.toLatin(document.getElementById('ccNewPercent')?.value||0));
+          const frequency=document.getElementById('ccNewFrequency')?.value||'monthly';
+          const intervalDays=Number(document.getElementById('ccNewInterval')?.value||45);
+          const monthDay=Number(document.getElementById('ccNewMonthDay')?.value||0);
+          const reminderRaw=document.getElementById('ccNewReminder')?.value||'3';
+          const reminderDays=reminderRaw==='custom'?Number(document.getElementById('ccNewCustomReminder')?.value||0):Number(reminderRaw);
+          const changeReason=document.getElementById('ccNewChangeReason')?.value.trim()||'';
+          if(scheduleMode==='start_based') {
+            const schedule={frequency,intervalDays,monthDay};
+            firstDueDate=this.contractNextDate(schedule,startDate);
+          }
+          if(!buildingId||!title||!contractorId||!serviceTitle||!headId||!startDate||!firstDueDate||baseAmount<=0)return UI.toast('ساختمان، عنوان، پیمانکار، خدمت، سرفصل، تاریخ‌ها و مبلغ ثابت الزامی است.','error');
+          if(endDate&&Jalali.compare(endDate,startDate)<0)return UI.toast('تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.','error');
+          if(Jalali.compare(firstDueDate,startDate)<0)return UI.toast('اولین سررسید نمی‌تواند قبل از تاریخ شروع قرارداد باشد.','error');
+          if(frequency==='interval'&&intervalDays<1)return UI.toast('فاصله دلخواه باید حداقل یک روز باشد.','error');
+          if(monthDay<0||monthDay>31)return UI.toast('روز مشخص ماه باید بین ۱ تا ۳۱ باشد.','error');
+          if(pricingModel==='fixed_invoice_percent'&&(percent<0||percent>100))return UI.toast('درصد فاکتور باید بین صفر تا ۱۰۰ باشد.','error');
+          if(reminderDays<0||reminderDays>365)return UI.toast('تعداد روز یادآوری معتبر نیست.','error');
+          const inputFiles=Attachments.readFilesFromInput('ccNewFiles');
+          inputFiles.then(files=>{
+            if(files.some(f=>f.size>10*1024*1024))return UI.toast('حجم هر فایل نباید بیشتر از ۱۰ مگابایت باشد.','error');
+            const old=id?(DB.state.contractorContracts||[]).find(x=>x.id===id):null;
+            const data={buildingId,title,contractorId,scheduleMode,contractNumber:document.getElementById('ccNewNumber')?.value.trim()||'',contractDate:Jalali.normalize(document.getElementById('ccNewContractDate')?.value||''),startDate,endDate,serviceTitle,headId,frequency,periodLabel:({daily:'روزانه',weekly:'هفتگی',monthly:'ماهانه',bimonthly:'هر دو ماه',quarterly:'فصلی',semiannual:'شش‌ماهه',annual:'سالانه',interval:`هر ${Num.format(intervalDays)} روز`})[frequency]||frequency,intervalDays,monthDay,firstDueDate,baseAmount,pricingModel,percent:pricingModel==='fixed_invoice_percent'?percent:0,reminderDays,notes:document.getElementById('ccNewNotes')?.value||'',attachments:[...(old?.attachments||[]),...files],status:old?.status||(old?.active===false?'paused':'active'),active:old?.status==='paused'||old?.active===false?false:true};
+            if(old){
+              if(old.buildingId!==buildingId)return UI.toast('قرارداد به ساختمان دیگر منتقل نمی‌شود؛ برای ساختمان مقصد از گزینه «کپی برای ساختمان دیگر» استفاده کنید.','error');
+              const oldSnapshot=JSON.parse(JSON.stringify(old));
+              if(Number(old.baseAmount||0)!==Number(baseAmount||0)&&!changeReason)return UI.toast('برای تغییر مبلغ ثابت قرارداد، ثبت علت تغییر الزامی است.','error');
+              const fields=[['عنوان قرارداد','title'],['پیمانکار','contractorId'],['سرفصل هزینه','headId'],['مبلغ ثابت','baseAmount'],['روش محاسبه','pricingModel'],['درصد','percent'],['تناوب','frequency'],['اولین سررسید','firstDueDate'],['تاریخ پایان','endDate']];
+              const changes=fields.filter(([label,key])=>String(old[key]??'')!==String(data[key]??'')).map(([label,key])=>`${label}: ${String(old[key]??'-')} ← ${String(data[key]??'-')}`);
+              Object.assign(old,data,{updatedAt:Jalali.todayStr()});
+              if(changes.length)this.addContractHistory(id,'ویرایش قرارداد',`${changes.join(' | ')}${changeReason?' | علت: '+changeReason:''}`,oldSnapshot,JSON.parse(JSON.stringify(old)));
+              // فقط نوبت‌های آینده برنامه‌ریزی‌شده بازسازی می‌شوند؛ نوبت‌های گذشته و باز حفظ می‌شوند.
+              DB.state.contractorServiceOccurrences=(DB.state.contractorServiceOccurrences||[]).filter(o=>!(o.contractId===id&&o.status==='scheduled'&&Jalali.compare(o.dueDate,Jalali.todayStr())>0));
+            } else {
+              const newId=DB.uid('cc');
+              const source=copyFromId?(DB.state.contractorContracts||[]).find(x=>x.id===copyFromId):null;
+              DB.state.contractorContracts=DB.state.contractorContracts||[];
+              DB.state.contractorContracts.push({id:newId,...data,createdAt:Jalali.todayStr(),parentContractId:source?.id||null});
+              this.addContractHistory(newId,'ایجاد قرارداد','قرارداد جدید ثبت شد.');
+            }
+            DB.save();UI.closeModal();UI.renderCurrentPage();UI.toast(old?'قرارداد به‌روزرسانی شد.':'قرارداد با موفقیت ثبت شد.');
+          });
+        },
+        setContractStatus(id,status) {
+          const c=(DB.state.contractorContracts||[]).find(x=>x.id===id);if(!c)return;
+          const old=c.status;c.status=status;c.active=status==='active';
+          this.addContractHistory(id,status==='paused'?'توقف موقت':status==='inactive'?'غیرفعال‌سازی':status==='active'?'فعال‌سازی مجدد':'تغییر وضعیت',`وضعیت قرارداد از ${old||'فعال'} به ${status} تغییر کرد.`);
+          DB.save();UI.closeModal();UI.renderCurrentPage();UI.toast(status==='paused'?'قرارداد متوقف شد.':status==='inactive'?'قرارداد غیرفعال شد.':'قرارداد فعال شد.');
+        },
+        endContract(id) {
+          const c=(DB.state.contractorContracts||[]).find(x=>x.id===id);if(!c)return;
+          const open=(DB.state.contractorServiceOccurrences||[]).filter(o=>o.contractId===id&&!['closed','cancelled'].includes(o.status));
+          UI.openModal('خاتمه قرارداد',`<p>با خاتمه قرارداد، نوبت‌های آینده برنامه‌ریزی‌شده متوقف می‌شوند؛ اما نوبت‌های سررسیدشده، در حال انجام، نیازمند پیگیری و در انتظار ثبت هزینه در داشبورد باقی می‌مانند.</p><p>تعداد نوبت‌های باز: <strong>${Num.format(open.length)}</strong></p><div class="form-group"><label>علت خاتمه *</label><textarea id="ccEndReason" class="form-control" rows="2"></textarea></div>`,`<button class="btn btn-outline" onclick="UI.closeModal()">انصراف</button><button class="btn btn-danger" onclick="Actions.confirmEndContract('${id}')">خاتمه قرارداد</button>`);
+        },
+        confirmEndContract(id) {
+          const c=(DB.state.contractorContracts||[]).find(x=>x.id===id);if(!c)return;
+          const reason=document.getElementById('ccEndReason')?.value.trim()||'';if(!reason)return UI.toast('ثبت علت خاتمه الزامی است.','error');
+          c.status='ended';c.active=false;c.endedAt=Jalali.todayStr();c.endReason=reason;
+          // نوبت‌های آینده و باز خودکار لغو نمی‌شوند؛ مدیر درباره هر نوبت تصمیم می‌گیرد.
+          this.addContractHistory(id,'خاتمه قرارداد',reason);
+          DB.save();UI.closeModal();UI.renderCurrentPage();UI.toast('قرارداد خاتمه یافت؛ نوبت‌های باز قبلی حفظ شدند.');
+        },
+        copyContract(id) {
+          const c=(DB.state.contractorContracts||[]).find(x=>x.id===id);if(!c)return;
+          UI.openModal('کپی قرارداد برای ساختمان دیگر',`<div class="form-group"><label>ساختمان مقصد *</label><select id="ccCopyBuilding" class="form-control">${DB.state.buildings.filter(b=>b.id!==c.buildingId).map(b=>`<option value="${b.id}">${UI.esc(b.name)}</option>`).join('')}</select></div><p class="ccf-note">اطلاعات پیمانکار و شرایط قرارداد کپی می‌شود، اما قرارداد، نوبت‌ها و اسناد مالی جدید مستقل خواهند بود.</p>`,`<button class="btn btn-outline" onclick="UI.closeModal()">انصراف</button><button class="btn btn-teal" onclick="Actions.openContractCopyForm('${id}')">ادامه و ویرایش</button>`);
+        },
+        openContractCopyForm(id) {
+          const target=document.getElementById('ccCopyBuilding')?.value||'';if(!target)return UI.toast('ساختمان مقصد را انتخاب کنید.','error');
+          UI.closeModal();Modals.contractForm(null,id,target);
+        },
+        renewContract(id) {
+          const c=(DB.state.contractorContracts||[]).find(x=>x.id===id);if(!c)return;
+          UI.openModal('تمدید قرارداد',`<p>تمدید خودکار انجام نمی‌شود. با تأیید شما، یک قرارداد جدید بر اساس مشخصات فعلی ایجاد می‌شود و سوابق نسخه قبلی دست‌نخورده باقی می‌ماند.</p><div class="form-group"><label>تاریخ شروع دوره جدید *</label>${Jalali.renderField('ccRenewStart',Jalali.addDays(c.endDate||Jalali.todayStr(),1),true)}</div><div class="form-group"><label>تاریخ پایان دوره جدید</label>${Jalali.renderField('ccRenewEnd','',false).replace(/value="[^"]*"/,'value=""')}</div>`,`<button class="btn btn-outline" onclick="UI.closeModal()">انصراف</button><button class="btn btn-teal" onclick="Actions.createRenewedContract('${id}')">ایجاد نسخه تمدیدی</button>`);
+        },
+        createRenewedContract(id) {
+          const c=(DB.state.contractorContracts||[]).find(x=>x.id===id);if(!c)return;
+          const start=Jalali.normalize(document.getElementById('ccRenewStart')?.value||''),end=Jalali.normalize(document.getElementById('ccRenewEnd')?.value||'');
+          if(!start||end&&Jalali.compare(end,start)<0)return UI.toast('تاریخ‌های تمدید معتبر نیستند.','error');
+          const n={...c,id:DB.uid('cc'),startDate:start,firstDueDate:start,endDate:end,status:'active',active:true,parentContractId:c.id,createdAt:Jalali.todayStr(),renewedFrom:c.id,attachments:[...(c.attachments||[])]};
+          c.status='ended';c.active=false;c.renewedBy=n.id;
+          DB.state.contractorContracts.push(n);this.addContractHistory(c.id,'تمدید قرارداد',`قرارداد قبلی خاتمه و نسخه تمدیدی ${n.id} ایجاد شد.`);this.addContractHistory(n.id,'ایجاد نسخه تمدیدی',`تمدید قرارداد ${c.title}`);DB.save();UI.closeModal();UI.renderCurrentPage();UI.toast('نسخه تمدیدی قرارداد ایجاد شد؛ شرایط آن قابل ویرایش است.');
+        },
+        calculateOccurrenceAmount(o,c,invoices=[]) {
+          const base=Number(o.baseAmountSnapshot??c?.baseAmount??0);
+          const invoiceTotal=invoices.reduce((s,x)=>s+Number(x.amount||0),0);
+          const model=o.pricingModelSnapshot||c?.pricingModel||'fixed';
+          if(model==='fixed')return base;
+          if(model==='fixed_invoice')return base+invoiceTotal;
+          return base+invoiceTotal+Math.round(invoiceTotal*Number(o.percentSnapshot??c?.percent??0)/100);
+        },
+        confirmOccurrenceTransition(id,status){const o=(DB.state.contractorServiceOccurrences||[]).find(x=>x.id===id);if(!o)return;UI.openModal('تأیید تغییر وضعیت',`<p>آیا از انتقال این خدمت به وضعیت «در حال انجام» اطمینان دارید؟</p><p class="ccf-note">در صورت تأیید، وضعیت در داشبورد تغییر می‌کند و این اقدام در سوابق ثبت خواهد شد.</p>`,`<button class="btn btn-outline" onclick="UI.closeModal()">انصراف</button><button class="btn btn-teal" onclick="Actions.setOccurrenceStatus('${id}','${status}')">بله، تأیید می‌کنم</button>`);},
+        confirmContractPause(id){const c=(DB.state.contractorContracts||[]).find(x=>x.id===id);if(!c)return;UI.openModal('توقف قرارداد',`<p>آیا از توقف قرارداد «${UI.esc(c.title)}» اطمینان دارید؟ نوبت‌های باز حذف نمی‌شوند و سوابق آن‌ها حفظ خواهد شد.</p>`,`<button class="btn btn-outline" onclick="UI.closeModal()">انصراف</button><button class="btn btn-danger" onclick="Actions.setContractStatus('${id}','paused')">تأیید توقف قرارداد</button>`);},
+        confirmContractDeactivate(id){const c=(DB.state.contractorContracts||[]).find(x=>x.id===id);if(!c)return;UI.openModal('غیرفعال‌سازی قرارداد',`<p>قرارداد «${UI.esc(c.title)}» غیرفعال شود؟ یادآوری‌های آینده غیرفعال می‌شوند و سوابق حفظ خواهند شد.</p>`,`<button class="btn btn-outline" onclick="UI.closeModal()">انصراف</button><button class="btn btn-teal" onclick="Actions.setContractStatus('${id}','inactive')">تأیید غیرفعال‌سازی</button>`);},
+        deleteContractRecord(id){const c=(DB.state.contractorContracts||[]).find(x=>x.id===id);if(!c)return;const has= (DB.state.contractorServiceOccurrences||[]).some(o=>o.contractId===id)|| (DB.state.expenses||[]).some(e=>e.contractId===id||e.contractOccurrenceId);if(has)return UI.toast('این قرارداد سابقه خدمت یا سند حسابداری دارد؛ حذف آن مجاز نیست. از توقف یا خاتمه قرارداد استفاده کنید.','warning');UI.openModal('حذف قرارداد',`<p>قرارداد «${UI.esc(c.title)}» حذف شود؟ این عملیات قابل بازگشت نیست.</p>`,`<button class="btn btn-outline" onclick="UI.closeModal()">انصراف</button><button class="btn btn-danger" onclick="Actions.confirmDeleteContractRecord('${id}')">حذف قطعی</button>`);},
+        confirmDeleteContractRecord(id){const c=(DB.state.contractorContracts||[]).find(x=>x.id===id);if(!c)return;DB.state.contractorContracts=DB.state.contractorContracts.filter(x=>x.id!==id);DB.state.contractorContractHistory=(DB.state.contractorContractHistory||[]).filter(x=>x.contractId!==id);DB.save();UI.closeModal();UI.renderCurrentPage();UI.toast('قرارداد حذف شد.');},
+        setOccurrenceStatus(id,status) {
+          const o=(DB.state.contractorServiceOccurrences||[]).find(x=>x.id===id);if(!o)return;
+          o.status=status;o.updatedAt=Jalali.todayStr();this.addOccurrenceHistory(o.id,status==='in_progress'?'شروع خدمت':'تغییر وضعیت',this.occurrenceStatusLabel(o));
+          DB.save();UI.closeModal();Modals.occurrenceDetail(id);
+        },
+        addOccurrenceHistory(id,type,description) {
+          DB.state.contractorOccurrenceHistory=DB.state.contractorOccurrenceHistory||[];
+          DB.state.contractorOccurrenceHistory.push({id:DB.uid('coh'),occurrenceId:id,date:Jalali.todayStr(),time:Jalali.nowTimeStr(),performedBy:'مدیر ساختمان',type,description});
+        },
+        saveContractorCall(id){const o=(DB.state.contractorServiceOccurrences||[]).find(x=>x.id===id);if(!o)return;const date=Jalali.normalize(document.getElementById('ccCallDate')?.value||'');const time=document.getElementById('ccCallTime')?.value||Jalali.nowTimeStr();const note=document.getElementById('ccCallNote')?.value.trim()||'';if(!date||!note)return UI.toast('تاریخ و شرح مکالمه الزامی است.','error');DB.state.contractorOccurrenceHistory=DB.state.contractorOccurrenceHistory||[];DB.state.contractorOccurrenceHistory.push({id:DB.uid('coh'),occurrenceId:id,date,time,performedBy:'مدیر ساختمان',type:'تماس با پیمانکار',description:note});if(o.contractId)this.addContractHistory(o.contractId,'تماس با پیمانکار',`${date} ${time} ـ ${note}`);DB.save();UI.closeModal();Modals.contractorCallLog(id);UI.toast('سابقه تماس ثبت شد.');},
+        saveOccurrenceFollowup(id) {
+          const o=(DB.state.contractorServiceOccurrences||[]).find(x=>x.id===id);if(!o)return;
+          const date=Jalali.normalize(document.getElementById('ccFollowDate')?.value||''),note=document.getElementById('ccFollowNote')?.value.trim()||'';
+          if(!date||Jalali.compare(date,Jalali.todayStr())<0)return UI.toast('تاریخ پیگیری باید امروز یا در آینده باشد.','error');
+          o.status='followup';o.nextFollowupDate=date;o.followupNote=note;this.addOccurrenceHistory(id,'تعیین پیگیری مجدد',`${date} ${note}`);DB.save();UI.closeModal();Modals.occurrenceDetail(id);
+        },
+        completeOccurrence(id) {
+          const o=(DB.state.contractorServiceOccurrences||[]).find(x=>x.id===id);if(!o)return;
+          UI.openModal('ثبت انجام خدمت',`<div class="form-group"><label>تاریخ اتمام خدمت *</label>${Jalali.renderField('ccCompletionDate',Jalali.todayStr(),true)}</div><div class="form-group"><label>توضیحات انجام خدمت</label><textarea id="ccCompletionNote" class="form-control" rows="3" placeholder="شرح خدمت انجام‌شده، قطعات مصرفی یا نکات مهم"></textarea></div><div class="form-group"><label>پیوست گزارش انجام خدمت (اختیاری)</label><input id="ccCompletionFiles" class="form-control" type="file" multiple accept=".pdf,.jpg,.jpeg,.png"></div>`,`<button class="btn btn-outline" onclick="UI.closeModal()">انصراف</button><button class="btn btn-teal" onclick="Actions.saveOccurrenceCompletion('${id}')">ثبت انجام خدمت</button>`);
+        },
+        async saveOccurrenceCompletion(id) {
+          const o=(DB.state.contractorServiceOccurrences||[]).find(x=>x.id===id);if(!o)return;
+          const files=await Attachments.readFilesFromInput('ccCompletionFiles');if(files.some(f=>f.size>10*1024*1024))return UI.toast('حجم هر فایل نباید بیشتر از ۱۰ مگابایت باشد.','error');
+          const completedDate=Jalali.normalize(document.getElementById('ccCompletionDate')?.value||'');if(!completedDate)return UI.toast('تاریخ اتمام خدمت الزامی است.','error');o.status='done_waiting_cost';o.completedAt=completedDate;o.completionNote=document.getElementById('ccCompletionNote')?.value.trim()||'';o.attachments=[...(o.attachments||[]),...files];
+          this.addOccurrenceHistory(id,'انجام خدمت',o.completionNote||'خدمت انجام شد.');DB.save();UI.closeModal();Modals.occurrenceDetail(id);
+        },
+        async cancelOccurrence(id) {
+          const o=(DB.state.contractorServiceOccurrences||[]).find(x=>x.id===id);if(!o)return;
+          const reason=document.getElementById('ccCancelReason')?.value.trim()||'';if(!reason)return UI.toast('ثبت علت لغو الزامی است.','error');
+          o.status='cancelled';o.cancelReason=reason;o.cancelledAt=Jalali.todayStr();this.addOccurrenceHistory(id,'لغو نوبت',reason);DB.save();UI.closeModal();UI.renderCurrentPage();UI.toast('نوبت لغو شد و سابقه آن حفظ گردید.');
+        },
+        async saveServiceInvoice(occurrenceId,invoiceId='') {
+          const o=(DB.state.contractorServiceOccurrences||[]).find(x=>x.id===occurrenceId);if(!o)return;
+          const invoiceNo=document.getElementById('ccInvNo')?.value.trim()||'';
+          const date=Jalali.normalize(document.getElementById('ccInvDate')?.value||'');
+          const amount=Num.toBaseRial(document.getElementById('ccInvAmount')?.value||0);
+          const files=await Attachments.readFilesFromInput('ccInvFiles');
+          if(!date||amount<=0)return UI.toast('تاریخ و مبلغ معتبر فاکتور الزامی است.','error');
+          if(files.some(f=>f.size>10*1024*1024))return UI.toast('حجم هر فایل نباید بیشتر از ۱۰ مگابایت باشد.','error');
+          DB.state.contractorServiceInvoices=DB.state.contractorServiceInvoices||[];
+          if(invoiceId){const x=DB.state.contractorServiceInvoices.find(a=>a.id===invoiceId);if(!x)return;x.invoiceNo=invoiceNo;x.date=date;x.amount=amount;x.attachments=[...(x.attachments||[]),...files];}
+          else DB.state.contractorServiceInvoices.push({id:DB.uid('csi'),occurrenceId,contractId:o.contractId,buildingId:o.buildingId,invoiceNo,date,amount,attachments:files,createdAt:Jalali.todayStr()});
+          this.addOccurrenceHistory(occurrenceId,invoiceId?'ویرایش فاکتور':'افزودن فاکتور',`${invoiceNo||'بدون شماره'} ـ ${Num.money(amount)}`);
+          DB.save();UI.closeModal();Modals.occurrenceDetail(occurrenceId);
+        },
+        deleteServiceInvoice(id) {
+          const x=(DB.state.contractorServiceInvoices||[]).find(a=>a.id===id);if(!x)return;
+          const occurrence=(DB.state.contractorServiceOccurrences||[]).find(o=>o.id===x.occurrenceId);
+          if(occurrence?.status==='closed')return UI.toast('پس از ثبت نهایی هزینه، فاکتور قابل حذف نیست. ابتدا سند هزینه را از مسیر حسابداری حذف کنید.','warning');
+          UI.openModal('حذف فاکتور',`<p>آیا از حذف فاکتور «${UI.esc(x.invoiceNo||'بدون شماره')}» اطمینان دارید؟</p>`,`<button class="btn btn-outline" onclick="UI.handleModalBack()">انصراف</button><button class="btn btn-danger" onclick="Actions.confirmDeleteServiceInvoice('${id}')">حذف فاکتور</button>`);
+        },
+        confirmDeleteServiceInvoice(id) {
+          const x=(DB.state.contractorServiceInvoices||[]).find(a=>a.id===id);if(!x)return;
+          DB.state.contractorServiceInvoices=DB.state.contractorServiceInvoices.filter(a=>a.id!==id);this.addOccurrenceHistory(x.occurrenceId,'حذف فاکتور',x.invoiceNo||'');DB.save();UI.closeModal();Modals.occurrenceDetail(x.occurrenceId);
+        },
+        openContractExpense(occurrenceId) {
+          const o=(DB.state.contractorServiceOccurrences||[]).find(x=>x.id===occurrenceId);if(!o)return;const c=(DB.state.contractorContracts||[]).find(x=>x.id===o.contractId);if(!c)return;const invoices=(DB.state.contractorServiceInvoices||[]).filter(x=>x.occurrenceId===occurrenceId);const amount=this.calculateOccurrenceAmount(o,c,invoices);
+          UI.openModal('تأیید نهایی اطلاعات هزینه',`<div class="card" style="padding:12px"><strong>${UI.esc(c.title)}</strong><div style="font-size:12px;color:var(--text-muted);margin-top:5px">${UI.esc(c.serviceTitle||'')} · ${UI.esc(DB.state.contractors.find(v=>v.id===c.contractorId)?.name||'-')}</div><div style="margin-top:10px">تاریخ اتمام خدمت: <strong>${Num.formatText(o.completedAt||o.dueDate)}</strong></div><div>مبلغ ثابت قرارداد: <strong>${Num.money(o.baseAmountSnapshot||c.baseAmount||0)}</strong></div><div>جمع فاکتورها: <strong>${Num.money(invoices.reduce((a,x)=>a+Number(x.amount||0),0))}</strong></div><div>مبلغ نهایی محاسبه‌شده: <strong>${Num.money(amount)}</strong></div><div>تعداد فاکتورهای پیوست‌شده: <strong>${Num.format(invoices.length)}</strong></div></div><p style="font-size:12px;line-height:1.8">با تأیید، اطلاعات به فرم استاندارد ثبت هزینه مدیرا منتقل می‌شود. ثبت سند نهایی و ایجاد بدهی پیمانکار مطابق روال حسابداری فعلی انجام خواهد شد.</p>`,`<button class="btn btn-outline" onclick="UI.closeModal()">بازگشت برای بررسی</button><button class="btn btn-teal" onclick="Actions.openContractExpenseConfirmed('${occurrenceId}')">تأیید و ادامه ثبت هزینه</button>`,true);
+        },
+        openContractExpenseConfirmed(occurrenceId) {
+          const o=(DB.state.contractorServiceOccurrences||[]).find(x=>x.id===occurrenceId);if(!o)return;
+          const c=(DB.state.contractorContracts||[]).find(x=>x.id===o.contractId);if(!c)return;
+          if(o.status!=='done_waiting_cost')return UI.toast('ابتدا انجام خدمت را ثبت کنید.','warning');
+          if(o.currentExpenseId&&DB.state.expenses.some(e=>e.id===o.currentExpenseId))return UI.toast('برای این نوبت قبلاً سند هزینه ثبت شده است؛ همان سند را مشاهده یا ویرایش کنید.','warning');
+          const head=DB.state.expenseHeads.find(h=>h.id===c.headId);if(!head)return UI.toast('سرفصل هزینه قرارداد در کدینگ فعلی پیدا نشد.','error');
+          const invoices=(DB.state.contractorServiceInvoices||[]).filter(x=>x.occurrenceId===occurrenceId);
+          const amount=this.calculateOccurrenceAmount(o,c,invoices);
+          const invoiceFiles=invoices.flatMap(x=>x.attachments||[]);
+          UI.closeModal();
+          Modals.expenseForm(null,{contractOccurrenceId:o.id,contractId:c.id,buildingId:c.buildingId,contractorId:o.contractorIdSnapshot||c.contractorId,headId:c.headId,groupId:head.groupId,title:`${c.serviceTitle||c.title} - ${o.dueDate}`,date:o.completedAt||o.dueDate,amount,calculatedAmount:amount,invoiceFiles,occurrenceFiles:o.attachments||[]});
+        },
+        saveContractorProfile(id) {
+          const v=DB.state.contractors.find(x=>x.id===id);if(!v)return;
+          const files=Attachments.readFilesFromInput('ccVendorFiles');
+          files.then(newFiles=>{
+            if(newFiles.some(f=>f.size>10*1024*1024))return UI.toast('حجم هر فایل نباید بیشتر از ۱۰ مگابایت باشد.','error');
+            Object.assign(v,{vendorType:document.getElementById('ccVendorType')?.value||'person',nationalId:document.getElementById('ccVendorNational')?.value.trim()||'',contactPerson:document.getElementById('ccVendorContact')?.value.trim()||'',altMobile:document.getElementById('ccVendorAlt')?.value.trim()||'',address:document.getElementById('ccVendorAddress')?.value.trim()||'',contractNotes:document.getElementById('ccVendorNotes')?.value||'',contractAttachments:[...(v.contractAttachments||[]),...newFiles]});
+            DB.save();UI.closeModal();Modals.contractorDirectory();UI.toast('پرونده پیمانکار ذخیره شد.');
+          });
+        },
+        exportContractReport(type) {
+          const buildings=DB.state.buildings||[];
+          const contracts=DB.state.contractorContracts||[];
+          const vendor=id=>DB.state.contractors.find(v=>v.id===id)?.name||'';
+          const rows=[['ساختمان','عنوان قرارداد','پیمانکار','خدمت','سرفصل هزینه','شروع','پایان','مبلغ ثابت','روش محاسبه','وضعیت قرارداد','تعداد نوبت','هزینه ثبت‌شده','در انتظار ثبت هزینه','نوبت‌های تأخیردار']];
+          contracts.forEach(c=>{
+            const occ=(DB.state.contractorServiceOccurrences||[]).filter(o=>o.contractId===c.id);
+            const registered=occ.reduce((sum,o)=>sum+(o.currentExpenseId?(Number(DB.state.expenses.find(e=>e.id===o.currentExpenseId)?.amount||0)):0),0);
+            const waiting=occ.filter(o=>o.status==='done_waiting_cost').reduce((sum,o)=>sum+this.calculateOccurrenceAmount(o,c,(DB.state.contractorServiceInvoices||[]).filter(x=>x.occurrenceId===o.id)),0);
+            const overdue=occ.filter(o=>!['closed','cancelled'].includes(o.status)&&Jalali.compare(o.dueDate,Jalali.todayStr())<0).length;
+            rows.push([buildings.find(b=>b.id===c.buildingId)?.name||'',c.title,vendor(c.contractorId),c.serviceTitle,DB.state.expenseHeads.find(h=>h.id===c.headId)?.title||'',c.startDate,c.endDate,Num.money(c.baseAmount||0),c.pricingModel==='fixed'?'فقط مبلغ ثابت':c.pricingModel==='fixed_invoice'?'ثابت + فاکتور':'ثابت + فاکتور + درصد',c.status==='ended'?'خاتمه‌یافته':c.status==='paused'?'متوقف':'فعال',occ.length,Num.money(registered),Num.money(waiting),overdue]);
+          });
+          if(type==='print'){
+            const w=window.open('','_blank');if(!w)return UI.toast('مرورگر اجازه باز کردن پنجره چاپ را نداد.','warning');
+            w.document.write(`<html dir="rtl"><meta charset="utf-8"><title>گزارش قراردادها</title><style>body{font-family:Tahoma;padding:20px}table{width:100%;border-collapse:collapse;font-size:11px}td,th{border:1px solid #bbb;padding:6px;text-align:right}h2{font-size:18px}</style><h2>گزارش تجمیعی قراردادهای پیمانکاران</h2><table>${rows.map((r,i)=>`<tr>${r.map(x=>i?`<td>${UI.esc(String(x??''))}</td>`:`<th>${UI.esc(String(x??''))}</th>`).join('')}</tr>`).join('')}</table></html>`);
+            w.document.close();w.focus();w.print();return;
+          }
+          const csv='\uFEFF'+rows.map(r=>r.map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+          const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Modira_Contractor_Contracts_Report.csv';a.click();URL.revokeObjectURL(url);
         },
 
         saveContractor(id) {
@@ -12462,6 +13061,13 @@
           const contractorId = document.getElementById('mExpCon')?.value || '';
           const date = Jalali.normalize(document.getElementById('mExpDate')?.value || '');
           const amount = Num.toBaseRial(document.getElementById('mExpAmt')?.value || 0);
+          const contractContext = Modals._contractExpenseContext || null;
+          const existingContractExpense = id ? DB.state.expenses.find(x=>x.id===id) : null;
+          const contractAdjustmentReason = document.getElementById('mExpContractReason')?.value.trim() || '';
+          const contractAmountBaseline = existingContractExpense ? Number(existingContractExpense.amount||0) : Number(contractContext?.calculatedAmount||0);
+          if (contractContext && amount !== contractAmountBaseline && !contractAdjustmentReason) {
+            return UI.toast('در صورت تغییر مبلغ محاسبه‌شده یا مبلغ سند قبلی، ثبت علت اختلاف الزامی است.', 'error');
+          }
           const depositAmount = Num.toBaseRial(document.getElementById('mExpPaidAmt')?.value || 0);
           const previousExpense = id ? DB.state.expenses.find(x=>x.id===id) : null;
           const hasBulkSettlementHistory = id ? DB.state.payments.some(p=>(p.invoiceAllocations||[]).some(a=>a.expenseId===id)) : false;
@@ -12549,6 +13155,27 @@
 
           // ثبت/همگام‌سازی سند بیعانه با فاکتور؛ مبلغ بیعانه بدون حساب پرداخت معتبر نیست.
           const savedExpense = id ? DB.state.expenses.find(x => x.id === id) : DB.state.expenses[DB.state.expenses.length - 1];
+          if (savedExpense && contractContext?.contractOccurrenceId) {
+            const occurrence = (DB.state.contractorServiceOccurrences || []).find(o => o.id === contractContext.contractOccurrenceId);
+            if (occurrence) {
+              if (occurrence.currentExpenseId && occurrence.currentExpenseId !== savedExpense.id && DB.state.expenses.some(x => x.id === occurrence.currentExpenseId)) {
+                return UI.toast('برای این نوبت سند هزینه دیگری ثبت شده است؛ ثبت مجدد مجاز نیست.', 'error');
+              }
+              savedExpense.contractOccurrenceId = occurrence.id;
+              savedExpense.contractId = occurrence.contractId;
+              savedExpense.contractCalculatedAmount = Number(contractContext.calculatedAmount || 0);
+              savedExpense.contractAmountAdjustmentReason = contractAdjustmentReason || savedExpense.contractAmountAdjustmentReason || '';
+              const sourceFiles = [...(contractContext.invoiceFiles || []), ...(contractContext.occurrenceFiles || [])];
+              const existingIds = new Set((savedExpense.attachments || []).map(x => x.id));
+              savedExpense.attachments = [...(savedExpense.attachments || []), ...sourceFiles.filter(x => !existingIds.has(x.id))];
+              occurrence.currentExpenseId = savedExpense.id;
+              occurrence.status = 'closed';
+              occurrence.closedAt = Jalali.todayStr();
+              occurrence.closedExpenseCode = savedExpense.recordCode || '';
+              Actions.addOccurrenceHistory(occurrence.id, id ? 'ویرایش سند هزینه' : 'ثبت نهایی هزینه', `${savedExpense.recordCode || ''} ـ مبلغ ${Num.money(amount)}${contractAdjustmentReason ? ' ـ علت اختلاف: '+contractAdjustmentReason : ''}`);
+            }
+            Modals._contractExpenseContext = null;
+          }
           if (savedExpense) {
             DB.state.payments.filter(p=>p.expenseId===savedExpense.id && p.expensePaymentType==='settlement').forEach(p=>{p.contractorId=savedExpense.contractorId;});
             const linkedDeposit = DB.state.payments.find(p => p.expenseId === savedExpense.id && p.expensePaymentType === 'deposit');
@@ -12949,6 +13576,14 @@
             UI.toast('این پرداخت به فاکتور متصل است و حذف مستقل آن مجاز نیست؛ ابتدا از صفحه فاکتور وضعیت آن را بررسی کنید.', 'warning');
             return;
           }
+          if (collectionName === 'contractors') {
+            const hasContracts=(DB.state.contractorContracts||[]).some(c=>c.contractorId===id);
+            const hasExpenses=(DB.state.expenses||[]).some(e=>e.contractorId===id);
+            if(hasContracts||hasExpenses){
+              UI.toast('این پیمانکار سابقه قرارداد یا سند مالی دارد و قابل حذف نیست؛ از گزینه غیرفعال‌سازی استفاده کنید.','warning');
+              return;
+            }
+          }
           if (collectionName === 'expenses') {
             const linked = DB.state.payments.some(p => p.expenseId === id || (p.invoiceAllocations || []).some(a => a.expenseId === id));
             if (linked) {
@@ -12974,6 +13609,15 @@
           const removed = arr[idx];
           const label = removed.title || removed.name || removed.fullName || removed.desc || removed.recordCode || '';
           AuditEngine.log('حذف', collectionName, removed, `حذف «${label}» (${removed.recordCode || ''})`);
+          if (collectionName === 'expenses' && removed.contractOccurrenceId) {
+            const occurrence = (DB.state.contractorServiceOccurrences || []).find(o => o.id === removed.contractOccurrenceId);
+            if (occurrence && occurrence.currentExpenseId === removed.id) {
+              occurrence.currentExpenseId = null;
+              occurrence.status = 'done_waiting_cost';
+              occurrence.reopenedAfterExpenseDeleteAt = Jalali.todayStr();
+              Actions.addOccurrenceHistory(occurrence.id, 'حذف سند هزینه', `سند ${removed.recordCode || ''} حذف شد؛ امکان ثبت مجدد هزینه فعال شد.`);
+            }
+          }
           arr.splice(idx, 1);
 
           if (collectionName === 'buildings' && DB.state.settings.activeBuildingId === id) {
