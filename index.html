@@ -11905,6 +11905,38 @@
           const months={monthly:1,bimonthly:2,quarterly:3,semiannual:6,annual:12}[f]||1;
           const p=Jalali.parse(previous);return this.contractAddMonths(previous,months,Number(c.monthDay||p?.jd||1));
         },
+        rebuildContractOccurrences(contractId) {
+          const c=(DB.state.contractorContracts||[]).find(x=>x.id===contractId);if(!c)return false;
+          DB.state.contractorServiceOccurrences=DB.state.contractorServiceOccurrences||[];
+          DB.state.tasks=DB.state.tasks||[];
+          const today=Jalali.todayStr();
+          // فقط نوبت‌های برنامه‌ریزی‌نشده/انجام‌نشده‌ای که هنوز در آینده‌اند بازسازی می‌شوند.
+          // نوبت‌های انجام‌شده، در انتظار ثبت هزینه، شروع‌شده، پیگیری‌شده و سوابق گذشته دست‌نخورده می‌مانند.
+          const removedIds=new Set();
+          DB.state.contractorServiceOccurrences=DB.state.contractorServiceOccurrences.filter(o=>{
+            const rebuild=o.contractId===contractId&&o.status==='scheduled'&&Jalali.compare(o.dueDate||'',today)>=0;
+            if(rebuild)removedIds.add(o.id);
+            return !rebuild;
+          });
+          if(removedIds.size){
+            DB.state.tasks=DB.state.tasks.filter(t=>!(removedIds.has(t.contractOccurrenceId)&&t.autoContractReminderKey&&t.status==='در انتظار'));
+          }
+          let due=Jalali.normalize(c.firstDueDate||c.nextDueDate||'');
+          if(!due)return removedIds.size>0;
+          const vendor=(DB.state.contractors||[]).find(v=>v.id===c.contractorId);
+          let made=0,guard=0,changed=removedIds.size>0;
+          while(guard++<240&&made<96&&(!c.endDate||Jalali.compare(due,c.endDate)<=0)){
+            const key=`${c.id}|${due}`;
+            if(!(DB.state.contractorServiceOccurrences||[]).some(o=>o.uniqueKey===key||o.contractId===c.id&&o.dueDate===due)){
+              DB.state.contractorServiceOccurrences.push({id:DB.uid('cco'),uniqueKey:key,buildingId:c.buildingId,contractId:c.id,dueDate:due,status:'scheduled',serviceTitle:c.serviceTitle,contractorIdSnapshot:c.contractorId,contractorNameSnapshot:vendor?.name||'',baseAmountSnapshot:Number(c.baseAmount||0),pricingModelSnapshot:c.pricingModel,percentSnapshot:Number(c.percent||0),createdAt:today,attachments:[]});
+              changed=true;
+            }
+            const next=this.contractNextDate(c,due);if(!next||next===due)break;due=next;made++;
+            if(Jalali.compare(due,Jalali.addDays(today,550))>0)break;
+          }
+          if(changed)DB.save();
+          return changed;
+        },
         syncContractOccurrences(buildingId) {
           DB.state.contractorServiceOccurrences=DB.state.contractorServiceOccurrences||[];
           DB.state.contractorContractHistory=DB.state.contractorContractHistory||[];
@@ -12025,12 +12057,13 @@
               if(old.buildingId!==buildingId)return UI.toast('قرارداد به ساختمان دیگر منتقل نمی‌شود؛ برای ساختمان مقصد از گزینه «کپی برای ساختمان دیگر» استفاده کنید.','error');
               const oldSnapshot=JSON.parse(JSON.stringify(old));
               if(Number(old.baseAmount||0)!==Number(baseAmount||0)&&!changeReason)return UI.toast('برای تغییر مبلغ ثابت قرارداد، ثبت علت تغییر الزامی است.','error');
-              const fields=[['عنوان قرارداد','title'],['پیمانکار','contractorId'],['سرفصل هزینه','headId'],['مبلغ ثابت','baseAmount'],['روش محاسبه','pricingModel'],['درصد','percent'],['تناوب','frequency'],['اولین سررسید','firstDueDate'],['تاریخ پایان','endDate']];
+              const fields=[['عنوان قرارداد','title'],['پیمانکار','contractorId'],['سرفصل هزینه','headId'],['مبلغ ثابت','baseAmount'],['روش محاسبه','pricingModel'],['درصد','percent'],['تاریخ شروع','startDate'],['تاریخ پایان','endDate'],['تناوب','frequency'],['فاصله دوره','intervalDays'],['روز مشخص ماه','monthDay'],['حالت محاسبه سررسید','scheduleMode'],['اولین سررسید','firstDueDate']];
               const changes=fields.filter(([label,key])=>String(old[key]??'')!==String(data[key]??'')).map(([label,key])=>`${label}: ${String(old[key]??'-')} ← ${String(data[key]??'-')}`);
+              const scheduleFields=['startDate','endDate','firstDueDate','frequency','intervalDays','monthDay','scheduleMode'];
+              const scheduleChanged=scheduleFields.some(key=>String(old[key]??'')!==String(data[key]??''));
               Object.assign(old,data,{updatedAt:Jalali.todayStr()});
               if(changes.length)this.addContractHistory(id,'ویرایش قرارداد',`${changes.join(' | ')}${changeReason?' | علت: '+changeReason:''}`,oldSnapshot,JSON.parse(JSON.stringify(old)));
-              // فقط نوبت‌های آینده برنامه‌ریزی‌شده بازسازی می‌شوند؛ نوبت‌های گذشته و باز حفظ می‌شوند.
-              DB.state.contractorServiceOccurrences=(DB.state.contractorServiceOccurrences||[]).filter(o=>!(o.contractId===id&&o.status==='scheduled'&&Jalali.compare(o.dueDate,Jalali.todayStr())>0));
+              if(scheduleChanged)this.rebuildContractOccurrences(id);
             } else {
               const newId=DB.uid('cc');
               const source=copyFromId?(DB.state.contractorContracts||[]).find(x=>x.id===copyFromId):null;
